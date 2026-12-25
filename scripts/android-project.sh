@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Makes the Android project (src-tauri/gen/android) and puts Client Vault's own
+# parts in it. Used by the build and by the device check, so both test the same.
+# Needs NDK_HOME.
+set -euo pipefail
+if [ ! -d src-tauri/gen/android ]; then npx tauri android init --ci; fi
+npx tauri icon app-shell/icon/icon.json
+# Keep the app clear of the status bar and the back/home/recent-apps buttons.
+act=$(find src-tauri/gen/android/app/src/main -name MainActivity.kt)
+[ "$(echo "$act" | grep -c .)" = 1 ] || { echo "::error::expected one MainActivity.kt, found: $act"; exit 1; }
+cp app-shell/android/MainActivity.kt "$act"
+# The phone's key store, for unlocking with a PIN or staying signed in.
+cp app-shell/android/DeviceKeysPlugin.kt "$(dirname "$act")/"
+# The vault is saved in the app's own storage now. Keep Android from
+# copying that storage to the person's Google account.
+m=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+sed -i -E 's/ android:(allowBackup|fullBackupContent|dataExtractionRules)="[^"]*"//g; s/<application/<application android:allowBackup="false"/' "$m"
+grep -q 'android:allowBackup="false"' "$m" || { echo "::error::could not switch off backups in $m"; exit 1; }
+grep -n -A8 '<application' "$m"
+# Target Android 15 (API 35) rather than the newest SDK, so phone
+# installers that read the app before installing (e.g. Xiaomi
+# HyperOS) see a target they know. Raise this when phones catch up.
+g=src-tauri/gen/android/app/build.gradle.kts
+grep -nE 'targetSdk|compileSdk|minSdk' "$g" || true
+sed -i -E 's/targetSdk = [0-9]+/targetSdk = 35/' "$g"
+grep -q 'targetSdk = 35' "$g" || { echo "::error::could not set targetSdk in $g"; exit 1; }

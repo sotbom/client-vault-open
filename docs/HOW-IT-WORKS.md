@@ -1,0 +1,56 @@
+# How it works
+
+## The parts
+
+- `prototype/index.html` is the whole screen part of the app: one page in plain JavaScript, with no build step. The name is from its first days as a clickable prototype.
+- `prototype/vault/` holds saving, encryption and sync, as plain scripts.
+- `src-tauri/` is the Tauri 2 shell for Windows and Android, with the few things a page can't do: the device's key store, and requests to Cloudflare.
+- `app-shell/` connects the page to the shell: saving files, and the update screen.
+- `scripts/prepare-frontend.mjs` puts the page, its libraries and the service code into `dist/` before each build. Change `prototype/`, never `dist/`.
+- `cloud/own/` is the sync service that the app installs in a person's own Cloudflare account.
+- `cloud/worker/` is an older, shared service for people with an account, and for in-app updates. Whoever publishes the app can run it. Nobody needs it to use the app.
+
+## Reading a chat
+
+The import looks at what a file is, not at its name. It reads Android and iPhone exports, 12 and 24 hour times, either date order, messages of several lines, attachments, edits and deleted messages, and zips inside zips. Importing the same chat again adds only what is new.
+
+## The AI-safe copy
+
+Names, phone numbers, emails, amounts and links that give someone away are replaced on the device. Photos, documents and full links go in unless you take them out, and the app says which files go in as they are, because only text is cleaned. The vault always keeps every file.
+
+## Encryption
+
+- The first device makes a random 32-byte **vault key**. Everything saved or sent is locked with keys made from it (HKDF, AES-256-GCM), each tied to its place, so pieces can't be swapped.
+- A **password** locks the vault key with Argon2id (64 MB, 3 passes). A **PIN** locks it with Argon2id and the device's own key store. **Nothing** uses the key store alone. The key store is Android Keystore or Windows data protection (DPAPI).
+- Five wrong PINs delete the key from that device. The recovery key brings it back.
+- The **recovery key** (160 random bits) can open the vault key too. The service only ever sees a proof made from it.
+- On Windows, DPAPI doesn't stop someone who already uses the same Windows account. The app says so, and suggests a password there.
+
+What Cloudflare can see: how many devices there are, when they sync, and how much is stored. It can't see names, messages or files. A dishonest service could hold data back, but not read it, change it or invent it.
+
+## A vault in your own Cloudflare
+
+The person makes a key on Cloudflare's page, which opens with the permissions filled in, and copies it. The app then creates a database (D1), a file store (KV) and the service, all called `client-vault-sync`, and touches nothing else in the account. A new web address can take a few minutes to open. The key stays in memory only.
+
+The service holds one vault. A one-time setup pass makes it, once. After that a device needs its own long random pass, or the recovery key to get one. Everyone else gets the same refusal.
+
+It stays inside Cloudflare's free plan: about 950 MB of files, 950 file pieces a day (the rest goes up the next day) and ten devices.
+
+## Sync
+
+What is in the vault is split into small items. After each change the app compares them with the last saved state and sends the differences, each with a stamp. For one item, the later stamp wins. Messages, files, links and notes are named by their content, so adding on two devices keeps both. Leaving something out never deletes it elsewhere.
+
+When you add a new kind of data, add it to `flatten()` and `place()` in `prototype/vault/state.js`, or it is neither saved nor synced. `cloud/own/worker.js` and `cloud/worker/src/accounts.js` speak the same language to `sync.js`, so change them together.
+
+## The look
+
+Everything uses the tokens at the top of the page's CSS. The light and dark values appear twice, once forced and once by system setting, so change both. Animate only `transform` and `opacity`, because the app has to run well on modest phones.
+
+## Tests
+
+- `npm test`: reading chats, the AI-safe copy, encryption, and several devices syncing through the real service code, with a pretend Cloudflare.
+- `cd cloud/worker && npm ci && npm test`: the shared service.
+- `tests/ui/`: walks through the screens in Chrome, in light and dark, on phone and desktop sizes. It fails on script errors, requests to the web and sideways scrolling.
+- `tests/device/`: starts the real app on Windows and in an Android emulator.
+
+All chats and names in the tests are made up. Never commit a real chat.

@@ -1,0 +1,51 @@
+[package]
+name = "client-vault"
+version = "0.1.0"
+description = "Client Vault: WhatsApp client work into an Obsidian vault"
+authors = ["sotbom"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+# The _lib suffix avoids a name clash with the binary on Windows.
+name = "client_vault_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# Only for the device check in CI: opens the web view's debugging port.
+devtools = ["tauri/devtools"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+base64 = "0.23"
+# Requests to the person's own Cloudflare account (src/cloud.rs).
+# With ring, which the updater uses too: the default library needs extra build
+# tools for Android and Windows.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# The updater plugin is for desktop only. Android updates go through the
+# app's own update check, which opens the new APK for Android's installer.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"
+
+# Windows' own protection (DPAPI) for the key behind a PIN or "only once".
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

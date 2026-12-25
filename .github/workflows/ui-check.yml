@@ -1,0 +1,44 @@
+name: Screen check
+
+# Draws every screen of the app in Chrome (the same engine as Android's and
+# Windows' web view) at phone and desktop sizes, in light and dark. Fails on
+# script errors, requests to the web and sideways scrolling. The pictures are
+# attached to the run.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['prototype/**', 'app-shell/**', 'tests/**', 'cloud/worker/**', 'scripts/prepare-frontend.mjs', '.github/workflows/ui-check.yml']
+
+concurrency:
+  group: ui-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    name: Every screen, phone and desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run frontend
+      - run: npm i --no-save playwright-core@1.56.1
+      - run: node tests/ui/shots.mjs
+      - run: node tests/ui/defaults.mjs
+      # Two people's worth of screens: signs up on a phone, signs in on a PC and
+      # syncs, against the real service code running next to it.
+      - run: CV_UPDATE_URL=http://127.0.0.1:8788 npm run frontend
+      - run: node tests/ui/accounts.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots
+          retention-days: 14

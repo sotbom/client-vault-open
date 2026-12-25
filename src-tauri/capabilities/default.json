@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the main window may do: save files the user picks, open links in the browser, use the device's key store, read a copied Cloudflare key when asked, and set up the person's own Cloudflare account.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "fs:default",
+    "fs:allow-write-file",
+    "opener:default",
+    "allow-key-available",
+    "allow-key-seal",
+    "allow-key-open",
+    "allow-key-forget",
+    "allow-cloud-send",
+    "clipboard-manager:allow-read-text",
+    "clipboard-manager:allow-write-text"
+  ]
+}

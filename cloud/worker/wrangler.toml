@@ -1,0 +1,23 @@
+# Client Vault update service: tells each install whether a newer version
+# exists and serves the files. Deployed by .github/workflows/build.yml.
+# The workflow creates the D1 database and R2 bucket if they don't exist yet
+# and fills in database_id, so nothing here needs editing by hand.
+name = "client-vault-updates"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "client-vault"
+database_id = "__D1_DATABASE_ID__"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "client-vault-releases"
+
+# People's encrypted vault files, apart from the app builds.
+[[r2_buckets]]
+binding = "VAULT"
+bucket_name = "client-vault-data"

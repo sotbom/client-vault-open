@@ -1,0 +1,103 @@
+name: Device check
+
+# Starts the real app on Windows and in an Android 15 emulator and checks the
+# parts a browser can't show: the content rules, the device's key store and
+# that saved data survives a restart. Runs on pull requests that touch them.
+on:
+  pull_request:
+    paths: ['src-tauri/**', 'app-shell/**', 'prototype/vault/**', 'tests/device/**', 'scripts/**', 'package-lock.json', '.github/workflows/device-check.yml']
+
+concurrency:
+  group: device-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Your own service, from the repository variable. Without one, that part is skipped.
+  CV_UPDATE_URL: ${{ vars.CV_UPDATE_URL }}
+  VERSION: 0.0.1
+
+jobs:
+  windows:
+    name: The app on Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: node scripts/ci-config.mjs windows
+      - name: Open the web view's debugging port, in this build only
+        run: node -e "const f=require('fs'),c='src-tauri/tauri.windows.conf.json',b=JSON.parse(f.readFileSync('src-tauri/tauri.conf.json')),j=JSON.parse(f.readFileSync(c));j.app={...j.app,windows:b.app.windows.map(w=>({...w,additionalBrowserArgs:'--remote-debugging-port=9333 --remote-allow-origins=*'}))};f.writeFileSync(c,JSON.stringify(j))"
+        shell: bash
+      - run: npx tauri build --debug --no-bundle
+      - name: Test the Windows key protection
+        run: cargo test --lib
+        working-directory: src-tauri
+      - name: Run it twice
+        shell: bash
+        run: |
+          app=$(ls src-tauri/target/debug/client-vault.exe)
+          "$app" > app.log 2>&1 & node tests/device/smoke.mjs 9333 first || { cat app.log; tasklist | grep -iE 'client-vault|webview'; exit 1; }
+          taskkill //IM client-vault.exe //F; sleep 4
+          "$app" & node tests/device/smoke.mjs 9333 again
+          taskkill //IM client-vault.exe //F
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-app, path: shots, retention-days: 14 }
+
+  android:
+    name: The app on Android 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: x86_64-linux-android }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: node scripts/ci-config.mjs android
+      - name: Create the Android project
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"; echo "NDK_HOME=$NDK_HOME" >> "$GITHUB_ENV"
+          bash scripts/android-project.sh
+      # A release build, shrunk like the real one, with the debugging port on
+      # and a throwaway signature.
+      - name: Build
+        run: |
+          npx tauri android build --apk --target x86_64 --features devtools
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*release*' -name '*.apk' | head -n 1)
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          keytool -genkeypair -keystore t.jks -storepass throwaway -keypass throwaway -alias t -keyalg RSA -validity 2 -dname CN=test
+          "$bt/zipalign" -f 4 "$apk" aligned.apk
+          "$bt/apksigner" sign --ks t.jks --ks-pass pass:throwaway --out app.apk aligned.apk
+      - name: Allow the emulator to use the processor directly
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # The emulator needs over 7 GB for its phone storage, and this machine has
+      # about 5 GB left after the build.
+      - name: Make room for the emulator
+        run: sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift; df -h /home
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          disk-size: 3G
+          cores: 4
+          emulator-boot-timeout: 300
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash tests/device/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-app, path: shots, retention-days: 14 }

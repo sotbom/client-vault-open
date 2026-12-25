@@ -1,0 +1,380 @@
+name: Build apps
+
+# Pull requests: test the update service and build both apps to check they compile.
+# Merges to main (or "Run workflow" on main):
+#   1. deploy the Cloudflare update service (Worker + D1 + R2), if connected;
+#   2. build the Windows installer and the Android APK, version 0.2.<run number>;
+#   3. publish both as a GitHub pre-release;
+#   4. upload them to Cloudflare, so every installed app sees "update available".
+# "Run workflow" on any other branch makes a test version instead: the same
+# builds, offered only to devices whose owner switched on "Get test versions".
+# It leaves the update service itself alone, because everyone uses that one.
+# Cloudflare and signing steps skip themselves until the secrets in
+# docs/RELEASING.md exist. Nothing here needs editing when features are added.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  D1_NAME: client-vault
+  R2_BUCKET: client-vault-releases
+  VAULT_BUCKET: client-vault-data
+
+jobs:
+  setup:
+    name: Setup and update service
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.flags.outputs.version }}
+      publish: ${{ steps.flags.outputs.publish }}
+      channel: ${{ steps.flags.outputs.channel }}
+      cloud: ${{ steps.flags.outputs.cloud }}
+      updater: ${{ steps.flags.outputs.updater }}
+      android_signing: ${{ steps.flags.outputs.android_signing }}
+      update_url: ${{ steps.deploy.outputs.update_url || steps.find.outputs.update_url }}
+      d1_id: ${{ steps.deploy.outputs.d1_id || steps.find.outputs.d1_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decide what this run does
+        id: flags
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SIGN_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || vars.TAURI_UPDATER_PUBKEY }}
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          version="0.2.${{ github.run_number }}"
+          publish=false; channel=none
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            publish=true
+            if [ "${{ github.ref }}" = "refs/heads/main" ]; then channel=release; else channel=test; fi
+          fi
+          cloud=false; updater=false; android_signing=false
+          if [ "$publish" = true ] && [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then cloud=true; fi
+          if [ "$cloud" = true ] && [ -n "$SIGN_KEY" ] && [ -n "$PUBKEY" ]; then updater=true; fi
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then android_signing=true; fi
+          {
+            echo "version=$version"; echo "publish=$publish"; echo "channel=$channel"; echo "cloud=$cloud"
+            echo "updater=$updater"; echo "android_signing=$android_signing"
+          } >> "$GITHUB_OUTPUT"
+          echo "Version $version | publish=$publish | for=$channel | cloudflare=$cloud | windows updater=$updater | android signing=$android_signing"
+          if [ "$channel" = test ] && [ "$cloud" = false ]; then echo "::error::A test version needs Cloudflare. See docs/RELEASING.md."; exit 1; fi
+          if [ "$publish" = true ] && [ "$cloud" = false ]; then
+            echo "::notice::Cloudflare isn't connected yet, so in-app updates are off. See docs/RELEASING.md."
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            cloud/worker/package-lock.json
+            package-lock.json
+      - name: Test the update service
+        working-directory: cloud/worker
+        run: |
+          npm ci
+          npm test
+      - name: Test the chat import, accounts and sync
+        run: |
+          npm ci
+          npm test
+      - name: Deploy the update service to Cloudflare
+        id: deploy
+        if: steps.flags.outputs.cloud == 'true' && steps.flags.outputs.channel == 'release'
+        working-directory: cloud/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL_OVERRIDE: ${{ vars.CV_UPDATE_URL }}
+        run: |
+          set -euo pipefail
+          find_d1() { npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);const m=a.find(x=>x.name===process.argv[1]);process.stdout.write(m?m.uuid:"")})' "$D1_NAME"; }
+          d1_id=$(find_d1)
+          if [ -z "$d1_id" ]; then
+            echo "Creating the D1 database $D1_NAME"
+            npx wrangler d1 create "$D1_NAME"
+            d1_id=$(find_d1)
+          fi
+          [ -n "$d1_id" ] || { echo "::error::Could not find or create the D1 database. Check the API token permissions in docs/RELEASING.md."; exit 1; }
+          for bucket in "$R2_BUCKET" "$VAULT_BUCKET"; do
+            if ! npx wrangler r2 bucket info "$bucket" >/dev/null 2>&1; then
+              echo "Creating the R2 bucket $bucket"
+              npx wrangler r2 bucket create "$bucket" || { echo "::error::Could not create the R2 bucket. Turn on R2 in the Cloudflare dashboard (docs/RELEASING.md step 2)."; exit 1; }
+            fi
+          done
+          sed -i "s/__D1_DATABASE_ID__/$d1_id/" wrangler.toml
+          npx wrangler d1 migrations apply "$D1_NAME" --remote
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url="${URL_OVERRIDE:-}"
+          if [ -z "$url" ]; then url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -n 1 || true); fi
+          [ -n "$url" ] || { echo "::error::The Worker deployed but has no workers.dev address. Open Workers & Pages in the Cloudflare dashboard once to pick a workers.dev subdomain (docs/RELEASING.md step 2)."; exit 1; }
+          echo "Update service: $url"
+          echo "update_url=$url" >> "$GITHUB_OUTPUT"
+          echo "d1_id=$d1_id" >> "$GITHUB_OUTPUT"
+      # A test version only looks up the service that main deployed. It changes
+      # nothing there, so a branch can't break updates or sync for everyone.
+      - name: Find the update service (test version)
+        id: find
+        if: steps.flags.outputs.cloud == 'true' && steps.flags.outputs.channel == 'test'
+        working-directory: cloud/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL_OVERRIDE: ${{ vars.CV_UPDATE_URL }}
+        run: |
+          set -euo pipefail
+          d1_id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=JSON.parse(s).find(x=>x.name===process.argv[1]);process.stdout.write(m?m.uuid:"")})' "$D1_NAME")
+          [ -n "$d1_id" ] || { echo "::error::The database $D1_NAME isn't there yet. Release from main first."; exit 1; }
+          sed -i "s/__D1_DATABASE_ID__/$d1_id/" wrangler.toml
+          npx wrangler d1 execute "$D1_NAME" --remote --command "SELECT channel FROM releases LIMIT 1" >/dev/null || { echo "::error::The released update service doesn't know test versions yet. Release the test switch from main first."; exit 1; }
+          url="${URL_OVERRIDE:-}"
+          if [ -z "$url" ]; then
+            name=$(sed -n 's/^name *= *"\(.*\)"/\1/p' wrangler.toml | head -n 1)
+            sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).result.subdomain||""))')
+            [ -n "$sub" ] || { echo "::error::Could not find the workers.dev address."; exit 1; }
+            url="https://$name.$sub.workers.dev"
+          fi
+          curl -fsS "$url/" >/dev/null
+          echo "Update service: $url"
+          echo "update_url=$url" >> "$GITHUB_OUTPUT"
+          echo "d1_id=$d1_id" >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: Windows installer
+    needs: setup
+    runs-on: windows-latest
+    env:
+      CV_UPDATE_URL: ${{ needs.setup.outputs.update_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Set version and updater settings
+        shell: bash
+        env:
+          VERSION: ${{ needs.setup.outputs.version }}
+          UPDATER: ${{ needs.setup.outputs.updater }}
+          PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || vars.TAURI_UPDATER_PUBKEY }}
+        run: node scripts/ci-config.mjs windows
+      - name: Build
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ needs.setup.outputs.updater == 'true' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ needs.setup.outputs.updater == 'true' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        run: npx tauri build
+      - name: Collect installer
+        shell: bash
+        run: |
+          mkdir out
+          name="Client-Vault-setup-${{ needs.setup.outputs.version }}.exe"
+          exe=$(ls src-tauri/target/release/bundle/nsis/*.exe | head -n 1)
+          cp "$exe" "out/$name"
+          if [ -f "$exe.sig" ]; then cp "$exe.sig" "out/$name.sig"; fi
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: out/*
+          if-no-files-found: error
+
+  android:
+    name: Android APK
+    needs: setup
+    runs-on: ubuntu-latest
+    env:
+      CV_UPDATE_URL: ${{ needs.setup.outputs.update_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Set version
+        env:
+          VERSION: ${{ needs.setup.outputs.version }}
+        run: node scripts/ci-config.mjs android
+      - name: Create the Android project
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          echo "NDK_HOME=$NDK_HOME" >> "$GITHUB_ENV"
+          echo "Using NDK at $NDK_HOME"
+          bash scripts/android-project.sh
+      - name: Build signed release APK
+        if: needs.setup.outputs.android_signing == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          npx tauri android build --apk --target aarch64 armv7
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*release*' -name '*.apk' | head -n 1)
+          echo "Unsigned: $apk"
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          mkdir out
+          "$bt/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KEY_PASS \
+            --out "out/Client-Vault-${{ needs.setup.outputs.version }}.apk" "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" verify -v "out/Client-Vault-${{ needs.setup.outputs.version }}.apk" | grep -E "Verifie|scheme"
+          "$bt/aapt2" dump badging "out/Client-Vault-${{ needs.setup.outputs.version }}.apk" | grep -E "^package|sdkVersion|targetSdkVersion|native-code"
+          rm -f "$RUNNER_TEMP/release.jks"
+          ls -la out
+      - name: Build debug APK (no signing key yet)
+        if: needs.setup.outputs.android_signing != 'true'
+        run: |
+          npx tauri android build --debug --apk --target aarch64 armv7
+          mkdir out
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          echo "Found: $apk"
+          cp "$apk" "out/Client-Vault-${{ needs.setup.outputs.version }}-debug.apk"
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish (GitHub pre-release and Cloudflare)
+    if: needs.setup.outputs.publish == 'true'
+    needs: [setup, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: GitHub pre-release
+        if: needs.setup.outputs.channel == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.setup.outputs.version }}
+          UPDATER: ${{ needs.setup.outputs.updater }}
+          CLOUD: ${{ needs.setup.outputs.cloud }}
+          ANDROID_SIGNED: ${{ needs.setup.outputs.android_signing }}
+        run: |
+          ls -la out
+          CV_UPDATE_URL="${{ needs.setup.outputs.update_url }}" node scripts/release-notes.mjs > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" out/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Test build $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+      - uses: actions/setup-node@v4
+        if: needs.setup.outputs.cloud == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloud/worker/package-lock.json
+      - name: Upload to Cloudflare so installed apps get the update
+        if: needs.setup.outputs.cloud == 'true'
+        working-directory: cloud/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VERSION: ${{ needs.setup.outputs.version }}
+          RUN: ${{ github.run_number }}
+          CHANNEL: ${{ needs.setup.outputs.channel }}
+          COMMIT: ${{ github.sha }}
+          UPDATER: ${{ needs.setup.outputs.updater }}
+          ANDROID_SIGNED: ${{ needs.setup.outputs.android_signing }}
+          FILES_DIR: ${{ github.workspace }}/out
+          KEEP: "5"
+        run: |
+          set -euo pipefail
+          npm ci
+          sed -i "s/__D1_DATABASE_ID__/${{ needs.setup.outputs.d1_id }}/" wrangler.toml
+          # Counts on from the 0.1 builds, which had their own run numbers.
+          export BUILD=$((200000 + RUN))
+          node ../../scripts/publish-cloudflare.mjs
+      - name: Check that only test devices are offered this test version
+        if: needs.setup.outputs.cloud == 'true' && needs.setup.outputs.channel == 'test'
+        working-directory: cloud/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL: ${{ needs.setup.outputs.update_url }}
+          VERSION: ${{ needs.setup.outputs.version }}
+          UPDATER: ${{ needs.setup.outputs.updater }}
+          ANDROID_SIGNED: ${{ needs.setup.outputs.android_signing }}
+        run: |
+          set -euo pipefail
+          for path in updates/windows/x86_64/0.0.0 updates/android/aarch64/0.0.0 latest; do
+            body=$(curl -fsS --retry 3 --retry-delay 5 "$URL/$path")
+            if grep -qF "\"$VERSION\"" <<< "$body"; then echo "::error::$path offers the test version to everyone"; exit 1; fi
+          done
+          echo "Everyone else is not offered $VERSION."
+          key=$(npx wrangler d1 execute "$D1_NAME" --remote --json --command "SELECT value FROM config WHERE key = 'test_key'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s.slice(s.indexOf("[")));process.stdout.write(r[0].results[0]?.value||"")})')
+          if [ -z "$key" ]; then echo "::notice::Nobody has switched on test versions yet, so no device is offered this one."; exit 0; fi
+          echo "::add-mask::$key"
+          check() { body=$(curl -fsS -H "x-cv-test: $key" "$URL/updates/$1/0.0.0"); grep -qF "\"$VERSION\"" <<< "$body" || { echo "::error::$1 does not offer $VERSION to test devices"; exit 1; }; echo "$1: test devices are offered $VERSION"; }
+          if [ "$UPDATER" = true ]; then check windows/x86_64; fi
+          if [ "$ANDROID_SIGNED" = true ]; then check android/aarch64; fi
+      - name: Check that installed apps can see this build
+        if: needs.setup.outputs.cloud == 'true' && needs.setup.outputs.channel == 'release'
+        env:
+          URL: ${{ needs.setup.outputs.update_url }}
+          VERSION: ${{ needs.setup.outputs.version }}
+          UPDATER: ${{ needs.setup.outputs.updater }}
+          ANDROID_SIGNED: ${{ needs.setup.outputs.android_signing }}
+        run: |
+          set -euo pipefail
+          check() {
+            body=$(curl -fsS --retry 3 --retry-delay 5 "$URL/updates/$1/0.0.0")
+            echo "$1: $body"
+            got=$(echo "$body" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.stdout.write(j.version+" "+j.url)})')
+            [ "${got%% *}" = "$VERSION" ] || { echo "::error::$1 offers ${got%% *}, expected $VERSION"; exit 1; }
+            curl -fsSI "${got#* }" | grep -iE '^(HTTP|content-length)'
+          }
+          if [ "$UPDATER" = true ]; then check windows/x86_64; fi
+          if [ "$ANDROID_SIGNED" = true ]; then check android/aarch64; fi
+          for p in android windows; do curl -fsS -o /dev/null -w "download/$p -> %{redirect_url}\n" "$URL/download/$p"; done
+          if [ "$ANDROID_SIGNED" = true ]; then
+            curl -fsSL -D headers.txt -o phone.apk "$URL/download/android"
+            grep -iE '^(content-type|content-encoding|content-length|content-disposition)' headers.txt
+            a=$(sha256sum phone.apk | cut -d' ' -f1); b=$(sha256sum "out/Client-Vault-$VERSION.apk" | cut -d' ' -f1)
+            echo "downloaded $a"; echo "built      $b"
+            [ "$a" = "$b" ] || { echo "::error::the APK phones download differs from the built one"; exit 1; }
+          fi
+          # Accounts: the service answers, and refuses anyone who isn't signed in.
+          code=$(curl -sS -o me.json -w '%{http_code}' "$URL/v1/me"); cat me.json; echo
+          [ "$code" = 401 ] || { echo "::error::accounts answered $code, expected 401"; exit 1; }
+          curl -fsS -X POST -H 'content-type: application/json' -d '{"login":"release-check"}' "$URL/v1/prelogin" | grep -q '"salt"' || { echo "::error::accounts can't reach their database"; exit 1; }
+          echo "Update service OK at $URL"

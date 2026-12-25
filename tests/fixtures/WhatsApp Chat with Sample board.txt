@@ -1,0 +1,15 @@
+26/08/2026, 9:38 pm - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+26/08/2026, 9:38 pm - Sara Client created group "Sample board"
+26/08/2026, 9:38 pm - Sara Client added you
+26/08/2026, 9:38 pm - Sara Client: @⁨Sam Designer⁩
+26/08/2026, 9:39 pm - Sara Client: Desired board:
+
+A small test board with two connectors.
+
+Second paragraph of the same message.
+26/08/2026, 9:41 pm - Sam Designer: Got it, I'll send a quote tomorrow
+26/08/2026, 9:42 pm - Sara Client: <Media omitted>
+27/08/2026, 10:05 am - Sam Designer: Quote attached
+27/08/2026, 10:06 am - Sam Designer: <Media omitted>
+27/08/2026, 12:15 pm - Sara Client: This message was deleted
+27/08/2026, 12:16 pm - Sara Client: Looks good <This message was edited>
