@@ -80,6 +80,10 @@ Open your repository on GitHub → **Settings** → **Secrets and variables** �
 | `ANDROID_KEY_ALIAS` | `clientvault` |
 | `ANDROID_KEY_PASSWORD` | only if you gave the key a different password from the keystore |
 
+If you already release from another repository, use the **same** keys and the same Cloudflare account, or installed apps can't take the update. The workflow checks this before it publishes. Then take the secrets out of the old repository, so that only one of them can publish.
+
+In a public repository, also open **Settings** → **Actions** → **General** and choose **Require approval for all external contributors**. Pull requests from forks never see your secrets, and nothing is published from them. Everyone can read the logs, and can download the files of a run.
+
 ## 7. Run it once
 
 GitHub → **Actions** → **Build apps** → **Run workflow** (branch `main`). The first run creates the D1 database (`client-vault`), the R2 bucket (`client-vault-releases`) and the Worker (`client-vault-updates`) in your Cloudflare account, then publishes the apps.
@@ -109,5 +113,6 @@ Put your database's id in `wrangler.toml` first (`npx wrangler d1 list` shows it
 
 - `.github/workflows/build.yml`: builds, deploys and publishes on every merge.
 - `cloud/worker/`: the update service, accounts and encrypted sync (Cloudflare Worker), the D1 tables and wrangler config. The workflow makes a second R2 bucket, `client-vault-data`, for people's encrypted files.
+- `scripts/check-update.mjs`: stops a build with another key or an older version, before anything is published.
 - `scripts/publish-cloudflare.mjs`: uploads each build to R2, records it in D1 and removes builds older than the newest 5.
 - `app-shell/updates.js`: the in-app update banner.

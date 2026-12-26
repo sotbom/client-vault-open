@@ -1,7 +1,7 @@
 // Prints the GitHub pre-release notes for a CI build.
 // Env: VERSION, CLOUD, UPDATER, ANDROID_SIGNED.
 const { VERSION, CLOUD, UPDATER, ANDROID_SIGNED, CV_UPDATE_URL } = process.env;
-const lines = [`Test build ${VERSION}.`, ''];
+const lines = [`Client Vault ${VERSION}, an early build.`, ''];
 lines.push('- **Windows**: `Client-Vault-setup-' + VERSION + '.exe`. Windows may warn because the installer isn\'t code-signed: choose More info, then Run anyway.');
 if (ANDROID_SIGNED === 'true') {
   lines.push('- **Android**: `Client-Vault-' + VERSION + '.apk` (ARM phones, 64-bit and 32-bit). Installs over the previous signed build.');
