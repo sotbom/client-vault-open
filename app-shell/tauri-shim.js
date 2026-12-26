@@ -32,6 +32,19 @@
       await T.core.invoke('share_send', { piece: { name: o.name, type: type, to: o.to || '' } });
     }
   };
+  // On Windows: the icons of the apps that are installed here, by the names in
+  // the Start menu. { WhatsApp: { src: 'data:…', tile: '#fff' } }. tile: what
+  // to put behind an icon that is see-through and would vanish on some colours.
+  if (T.core && !phone) window.CVIcons = async function (names) {
+    var got = await T.core.invoke('app_icons', { names: names }), out = {};
+    for (var n in got) {
+      var u = Uint8ClampedArray.from(atob(got[n]), function (c) { return c.charCodeAt(0); }), side = Math.sqrt(u.length / 4), c = document.createElement('canvas'), full = 0, light = 0;
+      for (var i = 0; i < u.length; i += 4) if (u[i + 3] > 200) { full++; light += .2126 * u[i] + .7152 * u[i + 1] + .0722 * u[i + 2]; }
+      c.width = c.height = side; c.getContext('2d').putImageData(new ImageData(u, side, side), 0, 0); light /= full || 1;
+      out[n] = { src: c.toDataURL('image/png'), tile: full > side * side * .72 ? '' : light < 90 ? '#fff' : light > 215 ? '#17211d' : '' };
+    }
+    return out;
+  };
   if (T.opener && !phone) window.CVOpen = async function (path, url) {
     if (path) await T.opener.revealItemInDir(path).catch(function () {});
     await T.opener.openUrl(url);

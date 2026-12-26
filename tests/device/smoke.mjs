@@ -55,8 +55,16 @@ if (shot?.result?.data) { mkdirSync('shots', { recursive: true }); writeFileSync
 if (phase === 'first') {
   if (await run(() => /Android/.test(navigator.userAgent))) {
     const s = await run(async () => { const o = { apps: null, err: '' }; try { o.apps = await window.CVShare.apps(); await window.CVShare.send({ name: 'CV_Motor-driver_[2026-12-26].zip', data: new Blob([new Uint8Array(3200000).fill(7)], { type: 'application/zip' }) }); } catch (e) { o.err = String(e.message || e); } return o; });
-    check(s.apps && !s.err, `the phone's share sheet opens with the file (apps seen: ${JSON.stringify(s.apps)}${s.err ? ', ' + s.err : ''})`);
-  } else check(await run(() => typeof window.CVOpen === 'function' && !window.CVShare), 'a computer saves the file and opens its folder instead');
+    const icons = Object.entries(s.apps || {}).map(([k, a]) => [k, a.icon || '']);
+    check(icons.every(([, b]) => Buffer.from(b, 'base64').subarray(1, 4).toString() === 'PNG'), `and each app comes with its own icon (${icons.map(([k, b]) => `${k}: ${b.length}`).join(', ') || 'no such app here'})`);
+    mkdirSync('shots', { recursive: true }); for (const [k, b] of icons) writeFileSync(`shots/icon-${k}.png`, Buffer.from(b, 'base64'));
+    check(s.apps && !s.err, `the phone's share sheet opens with the file (apps seen: ${JSON.stringify(Object.fromEntries(Object.entries(s.apps || {}).map(([k, a]) => [k, { ...a, icon: undefined }])))}${s.err ? ', ' + s.err : ''})`);
+  } else {
+    check(await run(() => typeof window.CVOpen === 'function' && !window.CVShare), 'a computer saves the file and opens its folder instead');
+    const names = ['Microsoft Edge', 'Google Chrome', 'Google Drive', 'No Such App 7'], got = await run((n) => window.CVIcons(n), names), found = Object.keys(got);
+    check(found.length && !got['No Such App 7'] && found.every((n) => /^data:image\/png;base64,/.test(got[n].src) && got[n].src.length > 900), `the icons of installed apps are read (${found.map((n) => `${n}: ${got[n].src.length} ${got[n].tile}`).join(', ') || 'none found'})`);
+    mkdirSync('shots', { recursive: true }); for (const n of found) writeFileSync(`shots/icon-${n.replace(/ /g, '-')}.png`, Buffer.from(got[n].src.split(',')[1], 'base64'));
+  }
 }
 const rules = log.filter((t) => /Content Security Policy|Refused to|Uncaught/i.test(t) && !/example\.com/.test(t)); check(!rules.length, 'no script errors and nothing blocked by the content rules' + (rules.length ? ': ' + rules.join(' | ').slice(0, 800) : ''));
 ws.close(); process.exit(bad.length ? 1 : 0);

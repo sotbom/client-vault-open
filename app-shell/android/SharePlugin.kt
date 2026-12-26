@@ -10,6 +10,8 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.util.Base64
 import androidx.core.content.FileProvider
 import app.tauri.annotation.Command
@@ -18,6 +20,7 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 
@@ -50,6 +53,14 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
   private fun takes(pkg: String, type: String) =
     activity.packageManager.queryIntentActivities(intent(type).setPackage(pkg), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
 
+  // The app's own icon, as the phone shows it. So the app needs no logo files.
+  private fun icon(pkg: String): String? = try {
+    val side = 144; val bmp = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    val d = activity.packageManager.getApplicationIcon(pkg); d.setBounds(0, 0, side, side); d.draw(Canvas(bmp))
+    val out = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, out); bmp.recycle()
+    Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+  } catch (e: Exception) { null }
+
   @Command
   fun put(invoke: Invoke) {
     try {
@@ -66,7 +77,7 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
     for ((key, pkgs) in known) for (pkg in pkgs) {
       val zip = takes(pkg, "application/zip"); val text = takes(pkg, "text/plain")
       if (!zip && !text || out.has(key)) continue
-      val one = JSObject(); one.put("zip", zip); one.put("text", text); one.put("pkg", pkg); out.put(key, one)
+      val one = JSObject(); one.put("zip", zip); one.put("text", text); one.put("pkg", pkg); icon(pkg)?.let { one.put("icon", it) }; out.put(key, one)
     }
     val all = JSObject(); all.put("apps", out); invoke.resolve(all)
   }
