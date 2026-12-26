@@ -4,7 +4,7 @@
 
 - `prototype/index.html` is the whole screen part of the app: one page in plain JavaScript, with no build step. The name is from its first days as a clickable prototype.
 - `prototype/vault/` holds saving, encryption and sync, as plain scripts.
-- `src-tauri/` is the Tauri 2 shell for Windows and Android, with the few things a page can't do: the device's key store, and requests to Cloudflare.
+- `src-tauri/` is the Tauri 2 shell for Windows and Android, with the few things a page can't do: the device's key store, handing a finished file to another app, and requests to Cloudflare.
 - `app-shell/` connects the page to the shell: saving files, and the update screen.
 - `scripts/prepare-frontend.mjs` puts the page, its libraries and the service code into `dist/` before each build. Change `prototype/`, never `dist/`.
 - `cloud/own/` is the sync service that the app installs in a person's own Cloudflare account.
@@ -12,11 +12,11 @@
 
 ## Reading a chat
 
-The import looks at what a file is, not at its name. It reads Android and iPhone exports, 12 and 24 hour times, either date order, messages of several lines, attachments, edits and deleted messages, and zips inside zips. Importing the same chat again adds only what is new.
+The import looks at what a file is, not at its name. It reads Android and iPhone exports, 12 and 24 hour times, either date order, messages of several lines, attachments, edits and deleted messages, and zips inside zips. One export is one item: a file that a message points at stays with that message, whole, also when it is a zip. Importing the same chat again adds only what is new.
 
 ## The AI-safe copy
 
-Names, phone numbers, emails, amounts and links that give someone away are replaced on the device. Photos, documents and full links go in unless you take them out, and the app says which files go in as they are, because only text is cleaned. The vault always keeps every file.
+Names, phone numbers, emails, amounts and links that give someone away are replaced on the device. Photos, documents and full links go in unless you take them out, and the app says which files go in as they are, because only text is cleaned. The vault always keeps every file. The words `Claude`, `Altium` and other tool names stay, unless someone in the chat has that name. The file is a zip, or one text file for apps that take no zip.
 
 ## Encryption
 
@@ -35,6 +35,20 @@ The person makes a key on Cloudflare's page, which opens with the permissions fi
 The service holds one vault. A one-time setup pass makes it, once. After that a device needs its own long random pass, or the recovery key to get one. Everyone else gets the same refusal.
 
 It stays inside Cloudflare's free plan: about 950 MB of files, 950 file pieces a day (the rest goes up the next day) and ten devices.
+
+**Up to 10 GB.** The person turns on R2 in their Cloudflare account, which needs a payment method there, and copies one more key. New files then go to R2, and older ones are read from where they are. The app stops 1 GB before the free 10 GB unless the person chooses another limit. Cloudflare has no spending limit of its own.
+
+**Another device** joins with a code that is good for ten minutes, or with the recovery key.
+
+**Moving a vault** into it is a copy, made on the device. The old one is only read, the app compares everything at the end, and it can go on after a stop.
+
+`VERSION` in `cloud/own/worker.js` says how new an installed service is. When a feature needs a newer one, the app asks for a key once and puts the new code in place. Tables are only added, never changed.
+
+## Making room
+
+- **Archive** takes a chat out of the list and deletes nothing.
+- **Free up this phone** removes files from one device, and only those that the cloud has just confirmed. They open from the cloud on a tap.
+- **Delete everywhere** goes through `desk.remove()` in `prototype/vault/desk.js`, which keeps files that another chat still uses. The change is sent first, and then the service is asked to delete the files. A device that is offline clears itself when it next connects.
 
 ## Sync
 

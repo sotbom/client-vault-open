@@ -35,7 +35,12 @@ jobs:
       # Two people's worth of screens: signs up on a phone, signs in on a PC and
       # syncs, against the real service code running next to it.
       - run: CV_UPDATE_URL=http://127.0.0.1:8788 npm run frontend
-      - run: node tests/ui/accounts.mjs
+      # Side by side, because one after the other takes over 20 minutes.
+      - run: |
+          PORT=8801 node tests/ui/accounts.mjs moving,space & a=$!
+          PORT=8802 node tests/ui/accounts.mjs walk,erase & b=$!
+          PORT=8803 node tests/ui/accounts.mjs tried,more & c=$!
+          bad=0; for p in $a $b $c; do wait $p || bad=1; done; exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
         with:

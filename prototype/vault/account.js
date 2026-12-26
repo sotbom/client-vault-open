@@ -28,6 +28,21 @@
   const clearShelf = (shelf) => shelf.db.write(['chg', 'snap', 'file', 'part', 'up'].map((s) => ['clear', s]).concat([['del', 'meta', 'gen']]));
 
   class Accounts {
+    // What a move to another vault needs of this one (move.js).
+    async source(secret) {
+      if (!this.rec) return { kind: 'local' };
+      const uid = this.rec.uid, vk = await this.peek(secret); let token = this.token;
+      if (!token) try { const db = await this.stores.open(this.prefix + uid), t = await db.get('meta', 'token'); if (t) token = await (await C.openVault(uid, vk)).openLocal('token', t); db.close(); } catch (e) { /* without it, only what is on this device comes along */ }
+      return { kind: 'acct', uid, vk, token };
+    }
+    // The vault key by itself, to bring this vault into another one. `secret` is
+    // the password or PIN, when this device asks for one.
+    async peek(secret) {
+      const r = this.rec; if (this.vk) return this.vk.slice();
+      if (this.asks === 'nothing') try { return await this.keys.open(r.box); } catch (e) { throw C.fail('keys_lost'); }
+      if (this.asks === 'pin') return this.pinVault(secret);
+      const p = await C.fromPassword(this.kdf, secret, r.salt, r.kdf); try { return await C.unwrapVault(p.wrapKey, r.uid, 'password', r.wrap); } catch (e) { throw C.fail('wrong_password'); }
+    }
     constructor({ api, stores, kdf, keys, device }) { Object.assign(this, { api, stores, kdf, keys: keys || null, device: device || 'This device', slot: 'acct', prefix: 'cv-u-' }); this.rec = null; this.vk = null; this.token = ''; this.shelf = null; }
 
     async boot() { this.dev = await this.stores.open(DEVICE); this.rec = (await this.dev.get('meta', this.slot)) || null; return this.rec; }
@@ -161,8 +176,10 @@
     async signOut() { if (this.token) try { await this.post('logout', {}); } catch (e) { /* it runs out by itself */ } await this.forget(); }
     // Deletes the cloud copy. What is in the vault stays on this device, without
     // an account, so it is copied (files still in the cloud included) first.
-    async deleteAccount(password) {
+    // keep: false leaves nothing here either.
+    async deleteAccount(password, keep = true) {
       const auth = await this.check(password); await this.api.call('GET', 'me', { token: this.token });
+      if (!keep) { for (let i = 0; i < 50; i++) if ((await this.post('delete', { auth })).ok) break; return this.forget(); }
       const to = await this.local(), had = (await to.load()).ops.length;
       try {
         await copyShelf(this.shelf, to);

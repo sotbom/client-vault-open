@@ -1,5 +1,6 @@
 mod cloud;
 mod keys;
+mod share;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -13,11 +14,14 @@ pub fn run() {
             keys::key_seal,
             keys::key_open,
             keys::key_forget,
-            cloud::cloud_send
+            cloud::cloud_send,
+            share::share_apps,
+            share::share_put,
+            share::share_send
         ]);
 
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(keys::plugin());
+    let builder = builder.plugin(keys::plugin()).plugin(share::plugin());
 
     // Desktop: in-app updates. The update address and the signing public key
     // are filled in by the build (see .github/workflows/build.yml). Without

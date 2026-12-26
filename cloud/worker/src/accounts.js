@@ -5,7 +5,7 @@
 // chat, name or file name. Devices encrypt first (prototype/vault/core.js).
 //
 // Signing up needs an invite code. The first owner signs up with a one-time
-// owner code that only the GitHub workflow "Client Vault owner code" makes, so
+// owner code that the publisher makes on their own computer (docs/RELEASING.md), so
 // nobody can become the owner just by being first. The owner then sees and
 // changes the invite code and the limits inside the app.
 
@@ -234,8 +234,8 @@ async function deleteAccount(env, request, s, now) {
 /* ---------- the owner's settings ---------- */
 async function ownerView(env) {
   const c = await config(env);
-  const { results } = await env.DB.prepare('SELECT login, owner, created, used FROM users ORDER BY created').all();
-  return reply({ invite: c.invite || '', signups: c.signups === 'on', needInvite: c.need_invite !== 'off', capMb: +c.cap_mb, maxUsers: +c.max_users, totalMb: +c.total_mb, people: results.map((p) => ({ ...p, owner: !!p.owner })) });
+  const { results } = await env.DB.prepare('SELECT login, moved, owner, created, used FROM users ORDER BY created').all();
+  return reply({ invite: c.invite || '', signups: c.signups === 'on', needInvite: c.need_invite !== 'off', capMb: +c.cap_mb, maxUsers: +c.max_users, totalMb: +c.total_mb, people: results.map((p) => ({ ...p, owner: !!p.owner, moved: !!p.moved })) });
 }
 async function ownerSet(env, request) {
   const b = await body(request), set = [];
@@ -320,6 +320,21 @@ async function putPart(env, request, url, s, bid, i, now) {
   await env.DB.prepare('UPDATE users SET used = used + ?2 WHERE uid = ?1').bind(s.uid, size).run();
   return reply({ ok: true }, 201);
 }
+// Files that nothing in the vault uses any more (cloud/own/worker.js does the same).
+async function dropBlobs(env, request, s) {
+  const b = await body(request);
+  if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 40) throw new Stop(400, 'bad_request');
+  const ids = JSON.stringify(b.ids.map((x) => text(x, 43, 43, BID)));
+  const { results } = await env.DB.prepare('DELETE FROM blobs WHERE uid = ?1 AND (bid, i) IN (SELECT bid, i FROM blobs WHERE uid = ?1 AND bid IN (SELECT value FROM json_each(?2)) ORDER BY bid, i LIMIT 400) RETURNING bid, i, size').bind(s.uid, ids).all();
+  if (!results.length) return reply({ more: false });
+  await env.DB.prepare('UPDATE users SET used = MAX(0, used - ?2) WHERE uid = ?1').bind(s.uid, results.reduce((n, r) => n + r.size, 0)).run();
+  await env.VAULT.delete(results.map((r) => `${s.uid}/${r.bid}/${r.i}`));
+  return reply({ more: results.length === 400 });
+}
+async function listBlobs(env, url, s) {
+  const { results } = await env.DB.prepare('SELECT bid, SUM(size) AS n FROM blobs WHERE uid = ?1 AND bid > ?2 GROUP BY bid ORDER BY bid LIMIT 2000').bind(s.uid, (url.searchParams.get('after') || '').slice(0, 43)).all();
+  return reply({ files: results.map((r) => [r.bid, r.n]), next: results.length === 2000 ? results[1999].bid : '' });
+}
 async function getPart(env, s, bid, i) {
   const o = await env.VAULT.get(`${s.uid}/${bid}/${i}`);
   if (!o) throw new Stop(404, 'not_found');
@@ -344,6 +359,7 @@ export async function accounts(request, env, now = Date.now()) {
     switch (at) {
       case 'GET me': return await me(env, s, now);
       case 'POST logout': await env.DB.prepare('DELETE FROM sessions WHERE id = ?1').bind(s.id).run(); return reply({ ok: true });
+      case 'POST moved': await env.DB.prepare('UPDATE users SET moved = ?1 WHERE uid = ?2 AND moved IS NULL').bind(now, s.uid).run(); return reply({ ok: true });
       case 'POST password': return await changePassword(env, request, s, now);
       case 'POST recovery': return await changeRecovery(env, request, s, now);
       case 'POST delete': return await deleteAccount(env, request, s, now);
@@ -359,6 +375,8 @@ export async function accounts(request, env, now = Date.now()) {
       }
     }
     if (p[0] === 'blobs' && p[1] === 'check' && request.method === 'POST') return await checkBlobs(env, request, s);
+    if (p[0] === 'blobs' && p[1] === 'drop' && p.length === 2 && request.method === 'POST') return await dropBlobs(env, request, s);
+    if (p[0] === 'blobs' && p.length === 1 && request.method === 'GET') return await listBlobs(env, url, s);
     if (p[0] === 'blobs' && p.length === 3 && BID.test(p[1]) && /^\d{1,3}$/.test(p[2])) {
       if (request.method === 'PUT') return await putPart(env, request, url, s, p[1], +p[2], now);
       if (request.method === 'GET') return await getPart(env, s, p[1], +p[2]);

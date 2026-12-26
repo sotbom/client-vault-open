@@ -10,5 +10,5 @@ if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(id || '') || !/^[\p{L}\p{N}][
 const conf = readFileSync(at('src-tauri/tauri.conf.json'), 'utf8'), was = JSON.parse(conf);
 const swap = (file, pairs) => { let s = readFileSync(at(file), 'utf8'); for (const [a, b] of pairs) { if (!s.includes(a)) throw new Error(`${file}: "${a}" was not found`); s = s.split(a).join(b); } writeFileSync(at(file), s); };
 swap('src-tauri/tauri.conf.json', [[`"identifier": "${was.identifier}"`, `"identifier": "${id}"`], [`"productName": "${was.productName}"`, `"productName": "${name}"`], [`"title": "${was.productName}"`, `"title": "${name}"`]]);
-for (const f of ['src-tauri/src/keys.rs', 'app-shell/android/MainActivity.kt', 'app-shell/android/DeviceKeysPlugin.kt', 'tests/device/android.sh']) swap(f, [[was.identifier, id]]);
+for (const f of ['src-tauri/src/keys.rs', 'src-tauri/src/share.rs', 'app-shell/android/MainActivity.kt', 'app-shell/android/DeviceKeysPlugin.kt', 'app-shell/android/SharePlugin.kt', 'tests/device/android.sh']) swap(f, [[was.identifier, id]]);
 console.log(`Your app is now "${name}" (${id}). The words inside the app are in prototype/index.html.`);

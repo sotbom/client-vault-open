@@ -2,11 +2,11 @@
 // page, saves it, and puts changes from other devices into the page.
 (function (g) {
   'use strict';
-  const { Ledger, msgOut } = g.CVState, { refsIn } = g.CVAccount;
+  const { Ledger, msgOut } = g.CVState;
 
   class Desk {
     // app: what Ledger needs, plus late(list) (messages to add to a project) and drawn() (redraw)
-    constructor(app) { this.app = app; this.shelf = null; this.ledger = null; this.queue = []; this.chain = Promise.resolve(); this.timer = 0; this.pays = new Map(); this.onSaved = null; this.onError = null; }
+    constructor(app) { this.app = app; this.shelf = null; this.ledger = null; this.queue = []; this.chain = Promise.resolve(); this.timer = 0; this.pays = new Map(); this.freed = new Set(); this.onSaved = null; this.onError = null; }
     // Work on the vault happens one step at a time.
     lock(f) { const p = this.chain.then(f); this.chain = p.catch(() => {}); return p; }
 
@@ -20,6 +20,7 @@
         L.take(ops); if (first.length) await shelf.save(first);
         await this.payloads(L.ents.keys());
         const late = L.place(L.ents.keys(), this.need); if (late.length) { this.app.late(late); await this.write(); }
+        this.freed = new Set(); if (shelf.box && (await shelf.db.keys('meta')).some((k) => String(k).startsWith('free|'))) for (const r of this.files()) if (await shelf.isFree(await shelf.key(r.h))) this.freed.add(r.h);
         return { bad };
       });
     }
@@ -45,6 +46,30 @@
         if (body !== null) it._pay = await this.shelf.putFile(new Blob([JSON.stringify(body)], { type: 'application/json' }));
       }
     }
+    // Removes something for good, everywhere: change() takes it out of the page.
+    // Files that nothing else uses go from this device now, and from the cloud
+    // and the other devices with the next sync.
+    remove(change, wipe) {
+      return this.lock(async () => {
+        await this.write(); const before = this.ledger.uses(); change(); await this.write({ wipe: wipe || false });
+        const after = this.ledger.uses(); let n = 0; for (const [h, x] of before) if (!after.has(h)) { await this.shelf.drop(x.ref, true); n += x.ref.n; }
+        if (!this.shelf.box) await this.shelf.fold(this.ledger); this.onSaved?.(1); return n;
+      });
+    }
+    // Things the page already let go of: their files go too, unless something
+    // else uses them.
+    release(refs) {
+      const list = refs.filter(Boolean); if (!this.shelf) return Promise.resolve(0);
+      return this.lock(async () => { await this.write(); const used = this.ledger.uses(); let n = 0; for (const r of list) if (!used.has(r.h)) { await this.shelf.drop(r, true); n += r.n; } this.onSaved?.(1); return n; });
+    }
+    // What this device itself holds of these files, in bytes.
+    async here(refs) { let n = 0; for (const r of refs) if (await this.shelf.hasFile(r)) n += r.n; return n; }
+    // Files that another device removed leave this one too. One that is still
+    // used here is offered to the cloud again, in case it was deleted there.
+    async tidy(before) {
+      const after = this.ledger.uses();
+      for (const [h, x] of before) { const y = after.get(h); if (!y) await this.shelf.drop(x.ref, false); else if (y.n < x.n) await this.shelf.again(x.ref); }
+    }
     async write(opt) {
       await this.stow(); this.queue.push(...this.ledger.commit(opt));
       const n = this.queue.length; if (n) { const q = this.queue; await this.shelf.save(q); this.queue = this.queue.slice(q.length); }
@@ -60,15 +85,15 @@
     merge(ops) {
       return this.lock(async () => {
         if (!this.shelf) return; const L = this.ledger;
-        await this.stow(); const keys = L.take(ops); await this.payloads(keys);
+        await this.stow(); this.queue.push(...L.commit()); const less = ops.some((o) => Array.isArray(o) && (o[2] === null || o[2]?.x || o[2]?.g || o[2]?.gn || o[2]?.done)), before = less ? L.uses() : null, keys = L.take(ops); await this.payloads(keys);
         this.queue.push(...L.commit());
         if (!keys.size && !L.waiting.size) return;
         const late = L.place(keys, this.need); if (late.length) this.app.late(late);
-        await this.write(); this.app.drawn();
+        await this.write(); if (before) await this.tidy(before); this.app.drawn();
       });
     }
     fold() { return this.lock(async () => { if (this.shelf) { await this.write(); await this.shelf.fold(this.ledger); } }); }
-    files() { return this.ledger ? refsIn(this.ledger.all()) : []; }
+    files() { return this.ledger ? [...this.ledger.uses().values()].map((x) => x.ref) : []; }
     isPayload(ref) { return ref.t === 'application/json'; }
   }
   g.CVDesk = { Desk };

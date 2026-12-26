@@ -42,6 +42,20 @@
       const vk = await C.unwrapVault(k.wrapKey, r.uid, 'recovery', r.recWrap);
       await this.begin({ uid: r.uid, address: at, recWrap: r.recWrap, savedKey: true }, vk, r.token, api);
     }
+    // With a code that another device in the vault shows, or left in the old vault.
+    async joinCode({ address, code }) {
+      const at = cleanAddress(address); if (!at) throw C.fail('bad_address');
+      const k = await C.fromCode(code), api = this.makeApi(urlOf(at)), r = await api.call('POST', 'join', { json: { proof: k.proof, device: this.device }, slow: true });
+      const vk = await C.unwrapVault(k.wrapKey, r.uid, 'code', r.box);
+      await this.begin({ uid: r.uid, address: at, recWrap: r.recWrap, savedKey: true }, vk, r.token, api);
+    }
+    // kind: 'device' works once, within ten minutes. 'move' is for the devices of a vault that moved here.
+    async invite(kind = 'device') {
+      const code = C.newCode(), k = await C.fromCode(code), r = await this.post('invites', { kind, proof: k.proof, box: await C.wrapVault(k.wrapKey, this.rec.uid, 'code', this.vk) });
+      return { code, expires: r.expires };
+    }
+    // Which version of the service this vault has. The app can put in a newer one.
+    async version() { return (await this.api.call('GET', 'hello', { token: this.token })).version || 1; }
     async begin(rec, vk, token, api) {
       if (this.rec && this.rec.uid !== rec.uid) await this.forget();
       this.api = api; await this.keep({ mode: 'password', wrap: null, pinBox: null, pinSalt: null, box: null, tries: 0, why: '', ...rec });
@@ -70,10 +84,17 @@
       const a = await this.fresh(secret, this.rec.uid, this.vk); await this.keep({ salt: a.salt, kdf: a.kdf, wrap: a.wrap }); return super.setMethod('password');
     }
     async newRecovery() { const r = await this.freshRecovery(this.rec.uid, this.vk); await this.post('recovery', { recAuth: r.recAuth, recWrap: r.recWrap }); await this.keep({ savedKey: false, recWrap: r.recWrap }); return r.key; }
+    // Empties the cloud and tells the other devices. Answers whether locked files
+    // are left there, because Cloudflare stopped for the day.
+    async deleteAccount() {
+      let r = { next: '' }; for (let i = 0; i < 2000; i++) { r = await this.api.call('POST', 'delete', { token: this.token, json: { next: r.next || '' }, slow: true }); if (r.ok) break; }
+      await this.signOut(); return { left: !!r.left };
+    }
     // Removed from another device: nothing kept here may open the vault.
-    async shutOut(why) { if (why === 'removed') { await this.keep({ wrap: null, pinBox: null, pinSalt: null, box: null, recWrap: null, why }); try { await this.keys?.forget?.(); } catch (e) { /* gone */ } } await this.setToken(''); }
+    async shutOut(why) { if (why === 'deleted') return this.forget(); if (why === 'removed') { await this.keep({ wrap: null, pinBox: null, pinSalt: null, box: null, recWrap: null, why }); try { await this.keys?.forget?.(); } catch (e) { /* gone */ } } await this.setToken(''); }
     // These belong to an account with a password at the service.
-    signUp() { throw new Error('not here'); } signIn() { throw new Error('not here'); } recover() { throw new Error('not here'); } resume() { throw new Error('not here'); } changePassword() { throw new Error('not here'); } deleteAccount() { throw new Error('not here'); }
+    signUp() { throw new Error('not here'); } signIn() { throw new Error('not here'); } recover() { throw new Error('not here'); } resume() { throw new Error('not here'); } changePassword() { throw new Error('not here'); }
   }
-  g.CVOwn = { Own, cleanAddress, urlOf, fetcher, WORKER };
+  // VERSION is the oldest service this app works with, not the newest there is.
+  g.CVOwn = { Own, cleanAddress, urlOf, fetcher, WORKER, VERSION: 2 };
 })(globalThis);

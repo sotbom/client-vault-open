@@ -52,7 +52,7 @@ test('what goes wrong is named, and says where', async () => {
   assert.deepEqual((await at({ fail: (p) => p.includes('/kv/') && [500, 1, 'oops'] })).slice(0, 2), ['files', 'cf_down']);
   assert.deepEqual((await at({ notReady: 1e9 })).slice(0, 2), ['wait', 'cf_slow']);
   const [, , s] = await at({ fail: (p) => p.includes('/kv/') && [400, 42, `Broken for ${ACCOUNT} and me@example.com at https://x.test/a`] }), r = s.report();
-  assert.match(r, /FAIL Creating the file storage .*cf_other, 400, cf 42/); assert.ok(!/a{32}|example\.com|x\.test/.test(r), r);
+  assert.match(r, /FAIL Making a place for your files .*cf_other, 400, cf 42/); assert.ok(!/a{32}|example\.com|x\.test/.test(r), r);
   s.key = ''; assert.equal(s.report(), r, 'the same once the key is forgotten');
 });
 
@@ -140,4 +140,96 @@ test('many and large changes come in pages, once each and in order', async () =>
   const mine = got.slice(-53); assert.deepEqual(mine.map((c) => c.body[0]).slice(0, 3), ['A', 'B', 'C']); assert.deepEqual(mine.slice(3).map((c) => +c.body.replace(/x/g, '')), Array.from({ length: 50 }, (_, i) => i)); assert.ok(pages > 1);
   assert.equal(new Set(got.map((c) => c.id)).size, got.length); assert.equal(db.prepare('SELECT notes FROM vault').get().notes, db.prepare('SELECT SUM(LENGTH(body)) AS n FROM changes').get().n);
   await assert.rejects(api.call('POST', 'changes', { ...t, json: { changes: [{ id: id(), body: "x' OR 1=1 --".repeat(3) }] } }), says('bad_request'));
+});
+
+/* ---------- the bigger storage ---------- */
+const pic = (n, x) => new Blob([new Uint8Array(n).fill(x)], { type: 'image/jpeg' });
+const grow = async (cf, address, key) => { const s = setup(cf, key); await s.accounts(); s.cap = await s.grow(ACCOUNT, address); return s; };
+const live = async (d) => { for (let i = 0; i < 5; i++) try { return await d.sync.call('GET', 'me'); } catch (e) { /* a new version takes a moment */ } throw new Error('not there'); };
+const files = (d) => Promise.all(d.S.clients.flatMap((c) => c.projects.flatMap((p) => [...d.S.store[p.id].atts.values()])).map(async (a) => [a.name, (a.blob.get ? await a.blob.get() : a.blob).size])).then((l) => JSON.stringify(l.sort()));
+
+test('ten times the room: new files go to R2, the old ones stay where they are, and both open', async () => {
+  const { cf, phone, pc, kv, recoveryKey } = await pair(); phone.P.fileItem(importChat(phone), true); await both(phone, pc); const before = [...kv.keys()], was = await live(phone); assert.deepEqual([was.cap, was.big], [950e6, false]);
+  cf.r2 = new Map(); const s = await grow(cf, phone.acct.address), me = await live(phone); assert.deepEqual([s.cap, me.cap, me.big, me.used], [9e9, 9e9, true, was.used]);
+  assert.deepEqual(s.log.map((l) => [l.id, l.ok]), [['key', true], ['r2', true], ['bucket', true], ['swap', true]]); const box = cf.r2.get(NAME); assert.equal(box.size, 0); assert.deepEqual([...kv.keys()], before);
+  phone.P.fileItem(importChat(phone, 'Nova Medical', undefined, [['IMG-1.jpg', pic(9e6, 5)]]), true); await both(phone, pc); assert.equal(box.size, 3); assert.deepEqual([...kv.keys()], before, 'nothing new in the small one');
+  const third = await new Device(new Cloud(), { name: 'Tablet' }).own(cf); await third.acct.join({ address: phone.acct.address, recoveryKey }); await third.useOwn(); await third.go(); assert.equal(await files(third), await files(phone)); assert.match(await files(third), /IMG-1\.jpg",9000000/);
+  // past what the small one can hold, and past its uploads of a day
+  const db = [...cf.dbs.values()][0].db; db.prepare('UPDATE vault SET used = 2000000000, day = ?, day_n = 950').run(new Date(cf.now).toISOString().slice(0, 10)); importChat(phone, 'Third', undefined, [['c.jpg', pic(900, 4)]]); await both(phone, pc);
+  db.exec('UPDATE vault SET used = 9000000000'); importChat(phone, 'Fourth', undefined, [['d.jpg', pic(901, 4)]]); await assert.rejects(phone.go(), says('full_account')); assert.equal(phone.sync.state.files, 1);
+});
+
+test('a full vault goes on by itself once there is more room', async () => {
+  const { cf, phone, pc, db } = await pair(); db.exec('UPDATE vault SET used = 950000000'); phone.P.fileItem(importChat(phone), true); await assert.rejects(phone.go(), says('full_account')); await pc.go(); const n = phone.sync.state.files; assert.ok(n > 0);
+  cf.r2 = new Map(); await grow(cf, phone.acct.address); await live(phone); await both(phone, pc); assert.equal(phone.sync.state.files, 0); assert.equal(await files(pc), await files(phone));
+});
+
+test('nothing changes while R2 is off, is used by something else, or the key is not right', async () => {
+  const { cf, phone, pc } = await pair(), at = phone.acct.address, same = async (code) => { const n = cf.log.filter((l) => /^(PUT|POST|DELETE)$/.test(l.method) && l.url.includes('api.cloudflare.com')).length; await assert.rejects(grow(cf, at), says(code)); assert.equal(cf.log.filter((l) => /^(PUT|POST|DELETE)$/.test(l.method) && l.url.includes('api.cloudflare.com')).length, n); };
+  await same('cf_r2_off'); cf.r2 = new Map([['theirs', new Map()]]); cf.other = 7.5e9; await same('cf_r2_used'); cf.r2key = false; await same('cf_refused'); cf.r2key = true;
+  await assert.rejects(grow(cf, 'vault-other'), says('cf_other_account')); assert.deepEqual([...cf.r2.keys()], ['theirs']);
+  cf.other = 4e9; const s = await grow(cf, at); assert.equal(s.cap, 5e9, 'what others use is left out'); assert.equal((await live(phone)).cap, 5e9);
+  cf.other = 6e9; const t = await grow(cf, at); assert.equal(t.cap, 5e9, 'a second time counts itself for nothing'); await live(phone); importChat(phone); await both(phone, pc);
+  // stopped after the bucket was made: trying again goes on from there
+  const b = await pair(); b.cf.r2 = new Map(); b.cf.fail = (p) => p.startsWith('PUT /accounts/A/workers/scripts') && [500, 1, 'oops']; await assert.rejects(grow(b.cf, b.phone.acct.address), says('cf_down')); assert.equal((await b.phone.sync.call('GET', 'me')).big, false); b.cf.fail = null; await grow(b.cf, b.phone.acct.address); assert.equal((await live(b.phone)).big, true);
+});
+
+test('a later update keeps the bigger storage, and R2 going away is said plainly', async () => {
+  const { cf, phone, pc } = await pair(); cf.r2 = new Map(); await grow(cf, phone.acct.address); await live(phone); phone.P.fileItem(importChat(phone), true); await both(phone, pc); const n = cf.r2.get(NAME).size; assert.ok(n > 0);
+  const s = setup(cf); await s.accounts(); await s.update(ACCOUNT, phone.acct.address); const me = await live(phone); assert.deepEqual([me.big, me.cap], [true, 9e9]); assert.equal(cf.r2.get(NAME).size, n); await both(phone, pc);
+  const box = cf.r2.get(NAME); cf.r2.delete(NAME); importChat(phone, 'Nova Medical', undefined, [['x.jpg', pic(700, 6)]]); await assert.rejects(phone.go(), says('big_off')); cf.r2.set(NAME, box); await both(phone, pc);
+});
+
+test('deleting the cloud empties the bigger storage too, and a key without R2 deletes nothing', async () => {
+  const { cf, phone } = await pair(); cf.r2 = new Map([['theirs', new Map([['a', 1]])]]); await grow(cf, phone.acct.address); await live(phone); phone.P.fileItem(importChat(phone), true); await phone.go(); const box = cf.r2.get(NAME); for (let i = 0; i < 2300; i++) box.set('x' + i, new Uint8Array(1));
+  // no device can empty it, only the app with a new key
+  await assert.rejects(phone.sync.call('POST', 'empty', { json: {} }), says('signed_out')); const old = box.size;
+  cf.r2key = false; const s = setup(cf); await s.accounts(); await assert.rejects(s.remove(ACCOUNT), says('cf_need_r2')); assert.deepEqual([cf.dbs.size, cf.kvs.size, cf.scripts.size, box.size], [1, 1, 1, old]); cf.r2key = true; await phone.go();
+  await s.remove(ACCOUNT); assert.deepEqual([cf.dbs.size, cf.kvs.size, cf.scripts.size, [...cf.r2.keys()]], [0, 0, 0, ['theirs']]);
+});
+
+test('the person chooses where it stops: before the free part ends, past it, or never', async () => {
+  const { cf, phone, pc, db } = await pair(), set = (d, limit) => d.sync.call('POST', 'limit', { json: { limit } }), used = (n) => db.prepare('UPDATE vault SET used = ?').run(n);
+  await assert.rejects(set(phone, 0), says('small')); assert.equal((await live(phone)).limit, undefined); cf.r2 = new Map(); await grow(cf, phone.acct.address);
+  // nobody is moved past the free part, or closer to it, without choosing
+  let me = await live(phone); assert.deepEqual([me.cap, me.free, me.limit], [9e9, 1e10, -1e9]);
+  for (const [l, cap] of [[-5e8, 9.5e9], [-1e8, 9.9e9], [0, 1e10], [4e10, 5e10], [-1e9, 9e9]]) { me = await set(phone, l); assert.deepEqual([me.cap, me.limit], [cap, l]); assert.equal((await live(pc)).cap, cap, 'the same on every device'); }
+  for (const bad of [-2e9, -1e9 - 1, 1.5, 1e14, null, 'all', '5', undefined, {}]) await assert.rejects(set(phone, bad), says('bad_request')); assert.equal((await live(phone)).cap, 9e9);
+  // full, then more room: what waited goes up by itself, and a lower limit deletes nothing
+  phone.P.fileItem(importChat(phone), true); await both(phone, pc); used(9e9); importChat(phone, 'Nova Medical', undefined, [['a.jpg', pic(900, 4)]]); await assert.rejects(phone.go(), says('full_account')); assert.ok(phone.sync.state.files > 0);
+  await set(pc, 1e9); await both(phone, pc); assert.equal(phone.sync.state.files, 0); const n = cf.r2.get(NAME).size;
+  used(5e13); assert.equal((await set(phone, 'none')).limit, 'none'); importChat(phone, 'Third', undefined, [['b.jpg', pic(901, 4)]]); await both(phone, pc); assert.ok(cf.r2.get(NAME).size > n);
+  const all = cf.r2.get(NAME).size; me = await set(phone, -1e9); assert.ok(me.used > me.cap); assert.equal(cf.r2.get(NAME).size, all); importChat(phone, 'Fourth', undefined, [['c.jpg', pic(902, 4)]]); await assert.rejects(phone.go(), says('full_account')); assert.equal(await files(pc), await files(phone));
+  // what others use in that account counts, and an update keeps the choice
+  await set(phone, 2e9); const s = setup(cf); await s.accounts(); await s.update(ACCOUNT, phone.acct.address); me = await live(phone); assert.deepEqual([me.limit, me.cap], [2e9, 1.2e10]);
+  const b = await pair(); b.cf.r2 = new Map(); b.cf.other = 4e9; await grow(b.cf, b.phone.acct.address); me = await live(b.phone); assert.deepEqual([me.cap, me.free], [5e9, 6e9]); assert.equal((await set(b.phone, 0)).cap, 6e9);
+  // a stranger can't change it
+  await assert.rejects(b.phone.acct.api.call('POST', 'limit', { token: 'x'.repeat(43), json: { limit: 'none' } }), says('signed_out'));
+});
+
+test('the key asks for R2 only where it is used', () => {
+  const need = (u) => JSON.parse(new URL(u).searchParams.get('permissionGroupKeys')).map((p) => p.key + ':' + p.type); assert.ok(!need(keyPage()).some((x) => x.includes('r2'))); assert.deepEqual(need(keyPage(true)).slice(-1), ['workers_r2:edit']);
+});
+
+/* ---------- Delete my data ---------- */
+test('delete everywhere: the cloud is empty, other devices clear themselves, and no key opens anything', async () => {
+  for (const big of [false, true]) {
+    const { cf, phone, pc, recoveryKey, db, kv } = await pair(); phone.P.fileItem(importChat(phone), true); await both(phone, pc); for (let i = 0; i < 130; i++) kv.set('x' + i, new Uint8Array(1));
+    if (big) { cf.r2 = new Map(); await grow(cf, phone.acct.address); await live(phone); importChat(phone, 'Nova Medical', undefined, [['IMG-1.jpg', pic(800, 9)]]); await both(phone, pc); for (let i = 0; i < 1500; i++) cf.r2.get(NAME).set('y' + i, new Uint8Array(1)); }
+    const { code } = await phone.acct.invite(), at = phone.acct.address, uid = phone.acct.rec.uid; assert.deepEqual(await phone.acct.deleteAccount(), { left: false });
+    assert.equal(phone.acct.rec, null); assert.ok(!phone.disk.all.has('cv-o-' + uid), 'nothing left on this device'); assert.deepEqual([kv.size, big ? cf.r2.get(NAME).size : 0], [0, 0]); for (const t of ['changes', 'blobs', 'invites']) assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ' + t).get().n, 0);
+    // the PC was off, and hears it the next time it connects
+    assert.ok(pc.S.clients.length); await assert.rejects(pc.sync.run(), says('deleted')); assert.deepEqual(pc.out, ['deleted']); assert.equal(pc.acct.rec, null); assert.ok(!pc.disk.all.has('cv-o-' + uid));
+    const x = await new Device(new Cloud()).own(cf); await assert.rejects(x.acct.join({ address: at, recoveryKey }), says('wrong_recovery')); await assert.rejects(x.acct.joinCode({ address: at, code }), says('wrong_code'));
+  }
+});
+
+test('after deleting, the same Cloudflare account can start again, and a device that comes late still hears it', async () => {
+  const { cf, phone, pc } = await pair(); importChat(phone); await both(phone, pc); await phone.acct.deleteAccount();
+  const s = await all(cf), again = await new Device(new Cloud()).own(cf); await again.acct.create(s.got); await again.useOwn(); importChat(again, 'New start'); await again.go();
+  await assert.rejects(pc.sync.run(), says('deleted')); await again.go(); assert.equal(again.S.inbox.length, 1); assert.equal((await again.sync.call('GET', 'me')).devices.length, 1);
+});
+
+test('when Cloudflare stops deleting for the day, it says that locked files are left', async () => {
+  const { cf, phone, pc, kv } = await pair(); phone.P.fileItem(importChat(phone), true); await both(phone, pc); cf.kvFull = true; assert.deepEqual(await phone.acct.deleteAccount(), { left: true }); assert.ok(kv.size > 0); await assert.rejects(pc.sync.run(), says('deleted'));
 });

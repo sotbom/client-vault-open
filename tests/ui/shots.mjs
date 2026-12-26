@@ -31,6 +31,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 async function walk(size, opts, theme) {
   const at = `${size}-${theme}`;
   const ctx = await browser.newContext({ ...opts, colorScheme: theme });
+  await ctx.addInitScript(() => localStorage.setItem('cv.tour', '1'));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => problems.push(`${at}: ${e.message}`));
   page.on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(base)) problems.push(`${at}: asked the web for ${r.url()}`); });
@@ -47,22 +48,24 @@ async function walk(size, opts, theme) {
   };
   const ph = size === 'phone';
   const go = async (v) => {
+    const bk = page.locator('.cv-more-p .cv-back[data-act=cvBack]'); if (v !== 'add' && await bk.isVisible().catch(() => false)) await bk.click(); 
+    if (v === 'add') { await go('chats'); await page.waitForTimeout(200); return page.locator('#top [data-act=cvAdd]').click(); }
     if (!ph) return page.click(`#nav [data-v="${v}"]`);
     if (await page.locator(`#tabs [data-v="${v}"]`).count()) return page.click(`#tabs [data-v="${v}"]`);
     await page.click('#tabs [data-v="more"]'); await page.waitForTimeout(500); return page.click(`#more .sh2 [data-v="${v}"]`);
   };
   await page.goto(base);
   await shot('start', 1600);
-  if (size !== 'wide') { await go('inbox'); await shot('inbox-empty'); await go('clients'); await shot('clients-empty'); await go('start'); }
+  if (size !== 'wide') { await go('add'); await shot('add'); await go('clients'); await shot('clients-empty'); await go('start'); }
   await page.click('[data-act=wfSample]'); await page.waitForSelector('[data-act=wfExtract]'); await shot('start-uploaded');
   await page.click('[data-act=wfExtract]'); await page.waitForSelector('#wfBody .cv-b'); await shot('start-chat');
   await page.click('[data-act=wfDec]'); await shot('start-sweep', 150); await shot('start-decluttered', 1200);
-  await page.click('[data-act=wfCreate]'); await page.waitForSelector('#wfRes'); await shot('start-file', 1600);
+  await page.click('[data-act=wfNext]'); await page.waitForSelector('#wfAsk'); await shot('start-ask', 700); await page.click('[data-act=wfLater]'); await page.waitForSelector('#wfRes'); await shot('start-file', 1600);
   if (ph) { await page.click('#wfRes [data-act=wfShut]'); await shot('start-file-closed', 400); }
-  await go('inbox'); await shot('inbox');
-  await page.click('.drop [data-act=sample]'); await page.waitForFunction(() => document.querySelectorAll('.cv-it').length > 2); await shot('chat', 1500);
+  await go('add'); await shot('not-filed');
+  await page.click('.drop [data-act=sample]'); await page.waitForFunction(() => document.querySelectorAll('.cv-it').length > 1); await shot('chat', 1500);
   if (ph) { await page.click('.cv-back[data-act=cvBack]'); await shot('chats'); }
-  await go('inbox'); await page.click('[data-act=fileAll]'); await shot('inbox-filed');
+  await go('chats'); await page.click('[data-act=fileAll]'); await shot('all-filed');
   await go('clients'); await shot('clients');
   if (ph) { await page.click('.cgroup button.p'); await shot('client'); await page.evaluate(() => { document.querySelector('#view').scrollTop = 520; }); await shot('client-lower');
     await page.goBack(); await page.waitForTimeout(300); if (await page.locator('.cl.open').count()) problems.push(`${at}: Android back did not return to the client list`); }
@@ -73,13 +76,34 @@ async function walk(size, opts, theme) {
   else { await page.evaluate(() => { document.querySelector('#view').scrollTop = 620; }); await shot('declutter-lower'); }
   await go('phone'); await shot('phone-share');
   await go('sync'); await shot('sync');
-  await go('settings'); await shot('settings');
+  for (const [v, keys] of [['settings', ['name', 'ai', 'save', 'look', 'more']], ['account', ['cloud', 'devices', 'lock', 'delete', 'more']]]) {
+    await go(v); await shot(v);
+    for (const k of keys) { const row = page.locator(`.hub-l [data-act=hub][data-k=${k}]`); if (!await row.count()) continue; await row.click(); await shot(`${v}-${k}`); const back = page.locator('.hub-t [data-act=hubBack]'); if (await back.isVisible()) await back.click(); }
+  }
   if (ph) { await page.click('#tabs [data-v="more"]'); await shot('more'); await page.keyboard.press('Escape'); }
   await page.evaluate(() => window.cvShowUpdate({ version: '0.1.99', url: '#', notes: 'New look\n- A new padlock logo\n- Every tab redesigned for phone and desktop\n- Smooth transitions throughout' })); await shot('update', 1900);
   await ctx.close();
 }
+// A new app shows itself around, once. It can be skipped, and seen again.
+async function tour(size, opts, theme) {
+  const at = `tour-${size}-${theme}`, ctx = await browser.newContext({ ...opts, colorScheme: theme }), page = await ctx.newPage(), ph = size === 'phone', bad = (m) => problems.push(`${at}: ${m}`); let n = 0;
+  page.on('pageerror', (e) => bad(e.message)); await page.goto(base); await page.waitForSelector('#tour:not([hidden]) .t-card');
+  const shot = async () => {
+    await page.waitForTimeout(900); const r = await page.evaluate(() => { const b = (e) => e.getBoundingClientRect(), c = b(document.querySelector('.t-card')), h = b(document.querySelector('.t-hole')); return { in: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, over: c.left < h.right && h.left < c.right && c.top < h.bottom && h.top < c.bottom, hole: h.width > 20 && h.left >= -6 && h.right <= innerWidth + 6 }; });
+    if (!r.in || r.over || !r.hole) bad(`step ${n + 1} is placed wrong: ${JSON.stringify(r)}`); await page.screenshot({ path: join(out, `${at}-${++n}.png`) });
+  };
+  for (let i = 0; i < 6; i++) { await shot(); if (i === 2) { await page.click('[data-act=tourBack]'); await page.click('[data-act=tourNext]'); } if (i < 5) await page.click('[data-act=tourNext]'); }
+  await page.click('[data-act=tourNext]'); await page.waitForSelector('#tour', { state: 'hidden' }); if (!await page.locator('.wf-drop').isVisible()) bad('it does not end on Start');
+  await page.reload(); await page.waitForSelector('.wf-drop'); await page.waitForTimeout(400); if (await page.locator('#tour').isVisible()) bad('it shows itself twice');
+  if (ph) { await page.click('#tabs [data-v="more"]'); await page.waitForTimeout(400); await page.click('#more .sh2 [data-v=settings]'); } else await page.click('#nav [data-v=settings]');
+  await page.click('.hub-l [data-act=tour]'); await page.waitForSelector('#tour .t-card'); if (ph) { await page.click('[data-act=tourNext]'); await page.goBack(); await page.waitForTimeout(300); if (!(await page.locator('#tourH').innerText()).startsWith('Bring in')) bad('the back button does not go one step back'); } await page.click('[data-act=tourNo]'); await page.waitForSelector('#tour', { state: 'hidden' });
+  // someone who has the app already is only offered it
+  await page.evaluate(() => localStorage.removeItem('cv.tour')); await page.click('[data-act=wfSample]'); await page.waitForSelector('[data-act=wfExtract]'); await page.waitForTimeout(1200); await page.reload(); await page.waitForSelector('.tour-c'); if (await page.locator('#tour').isVisible()) bad('it interrupts someone with chats'); await page.waitForTimeout(900); await page.screenshot({ path: join(out, `${at}-offer.png`) });
+  await page.click('[data-act=tourSkip]'); await page.waitForSelector('.tour-c', { state: 'detached' }); await page.reload(); await page.waitForSelector('.wf-drop'); if (await page.locator('.tour-c').count()) bad('the offer came back'); await ctx.close();
+}
 const jobs = Object.entries(SIZES).flatMap(([size, opts]) => ['dark', 'light'].map((theme) => walk(size, opts, theme).catch((e) => problems.push(`${size}-${theme}: ${e.message}`))));
 await Promise.all(jobs);
+await Promise.all(Object.entries(SIZES).map(([size, opts]) => tour(size, opts, size === 'phone' ? 'light' : 'dark').catch((e) => problems.push(`tour ${size}: ${e.message}`))));
 await browser.close(); server.close();
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log('All screens drawn, no errors.');

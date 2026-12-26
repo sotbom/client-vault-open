@@ -11,12 +11,21 @@ act=$(find src-tauri/gen/android/app/src/main -name MainActivity.kt)
 cp app-shell/android/MainActivity.kt "$act"
 # The phone's key store, for unlocking with a PIN or staying signed in.
 cp app-shell/android/DeviceKeysPlugin.kt "$(dirname "$act")/"
+# Handing the AI-safe file to other apps. Android tells an app only about the
+# others it names here.
+cp app-shell/android/SharePlugin.kt "$(dirname "$act")/"
 # The vault is saved in the app's own storage now. Keep Android from
 # copying that storage to the person's Google account.
 m=src-tauri/gen/android/app/src/main/AndroidManifest.xml
 sed -i -E 's/ android:(allowBackup|fullBackupContent|dataExtractionRules)="[^"]*"//g; s/<application/<application android:allowBackup="false"/' "$m"
 grep -q 'android:allowBackup="false"' "$m" || { echo "::error::could not switch off backups in $m"; exit 1; }
 grep -n -A8 '<application' "$m"
+if ! grep -q 'com.openai.chatgpt' "$m"; then
+  q='<queries>'; for p in com.google.android.apps.docs com.whatsapp com.whatsapp.w4b com.anthropic.claude com.openai.chatgpt; do q="$q<package android:name=\"$p\"/>"; done
+  sed -i "s#<application#$q</queries>\n    <application#" "$m"
+fi
+grep -q 'com.openai.chatgpt' "$m" && grep -q 'androidx.core.content.FileProvider' "$m" || { echo "::error::sharing is not set up in $m"; exit 1; }
+grep -q 'cache-path' src-tauri/gen/android/app/src/main/res/xml/file_paths.xml || { echo "::error::other apps can't read the shared file"; exit 1; }
 # Target Android 15 (API 35) rather than the newest SDK, so phone
 # installers that read the app before installing (e.g. Xiaomi
 # HyperOS) see a target they know. Raise this when phones catch up.

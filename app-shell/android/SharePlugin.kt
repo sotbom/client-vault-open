@@ -1,0 +1,86 @@
+// Hands a finished file to another app on the phone. CI copies this next to
+// MainActivity (see scripts/android-project.sh).
+//
+// The page sends the file in pieces. It is kept in the app's cache only until
+// the next one, and other apps get it through Android's own file sharing, for
+// the one app the person picked.
+package com.sotbom.clientvault
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.util.Base64
+import androidx.core.content.FileProvider
+import app.tauri.annotation.Command
+import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
+import app.tauri.plugin.Plugin
+import java.io.File
+import java.io.FileOutputStream
+
+@InvokeArg
+class ShareArgs {
+  var name: String = ""
+  var data: String = ""
+  var first: Boolean = false
+  var type: String = ""
+  var to: String = ""
+}
+
+@TauriPlugin
+class SharePlugin(private val activity: Activity) : Plugin(activity) {
+  // The apps with a button of their own. These are also named in the manifest,
+  // or Android would not say whether they are here.
+  private val known = mapOf(
+    "drive" to listOf("com.google.android.apps.docs"),
+    "whatsapp" to listOf("com.whatsapp", "com.whatsapp.w4b"),
+    "claude" to listOf("com.anthropic.claude"),
+    "chatgpt" to listOf("com.openai.chatgpt")
+  )
+  private val dir get() = File(activity.cacheDir, "share")
+
+  private fun file(name: String): File {
+    require(name.isNotBlank() && name == File(name).name && name != "." && name != "..") { "name" }
+    return File(dir, name)
+  }
+  private fun intent(type: String) = Intent(Intent.ACTION_SEND).setType(type)
+  private fun takes(pkg: String, type: String) =
+    activity.packageManager.queryIntentActivities(intent(type).setPackage(pkg), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+
+  @Command
+  fun put(invoke: Invoke) {
+    try {
+      val a = invoke.parseArgs(ShareArgs::class.java)
+      if (a.first) { dir.deleteRecursively(); dir.mkdirs() }
+      FileOutputStream(file(a.name), !a.first).use { it.write(Base64.decode(a.data, Base64.NO_WRAP)) }
+      invoke.resolve(JSObject())
+    } catch (e: Exception) { invoke.reject("The file could not be prepared: " + e.javaClass.simpleName) }
+  }
+
+  @Command
+  fun apps(invoke: Invoke) {
+    val out = JSObject()
+    for ((key, pkgs) in known) for (pkg in pkgs) {
+      val zip = takes(pkg, "application/zip"); val text = takes(pkg, "text/plain")
+      if (!zip && !text || out.has(key)) continue
+      val one = JSObject(); one.put("zip", zip); one.put("text", text); one.put("pkg", pkg); out.put(key, one)
+    }
+    val all = JSObject(); all.put("apps", out); invoke.resolve(all)
+  }
+
+  @Command
+  fun send(invoke: Invoke) {
+    try {
+      val a = invoke.parseArgs(ShareArgs::class.java)
+      val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file(a.name))
+      val i = intent(a.type).putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TITLE, a.name).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      i.clipData = ClipData.newUri(activity.contentResolver, a.name, uri)
+      val pkg = known[a.to]?.firstOrNull { takes(it, a.type) }
+      activity.startActivity(if (pkg != null) i.setPackage(pkg) else Intent.createChooser(i, a.name))
+      invoke.resolve(JSObject())
+    } catch (e: Exception) { invoke.reject("The phone could not share it: " + e.javaClass.simpleName) }
+  }
+}

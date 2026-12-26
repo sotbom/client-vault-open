@@ -21,6 +21,21 @@
     return T.core.invoke('cloud_send', { ask: { method: q.method, url: q.url, key: q.key || '', type: q.type || '', body: q.body ? b64(q.body) : null } })
       .then(function (r) { return { status: r.status, body: bytes(r.body) }; }, function (e) { throw fail(String(e) === 'offline' ? 'offline' : 'cf_other'); });
   };
+  // Handing a finished file on. A phone has its own way to share (SharePlugin.kt);
+  // a computer shows the file in its folder and opens the site to drop it on.
+  var phone = /Android/i.test(navigator.userAgent), PIECE = 1500000;
+  if (T.core && phone) window.CVShare = {
+    apps: function () { return T.core.invoke('share_apps').then(function (r) { return (r && r.apps) || {}; }); },
+    send: async function (o) {
+      var type = (o.data.type || 'application/zip').split(';')[0]; if (type === 'text/markdown') type = 'text/plain';
+      for (var i = 0; i === 0 || i < o.data.size; i += PIECE) await T.core.invoke('share_put', { piece: { name: o.name, first: i === 0, data: b64(new Uint8Array(await o.data.slice(i, i + PIECE).arrayBuffer())) } });
+      await T.core.invoke('share_send', { piece: { name: o.name, type: type, to: o.to || '' } });
+    }
+  };
+  if (T.opener && !phone) window.CVOpen = async function (path, url) {
+    if (path) await T.opener.revealItemInDir(path).catch(function () {});
+    await T.opener.openUrl(url);
+  };
   if (T.clipboardManager) window.CVClip = {
     read: function () { return T.clipboardManager.readText(); },
     clear: function () { return T.clipboardManager.writeText(''); }
@@ -49,6 +64,7 @@
         var bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer())
           : typeof data === 'string' ? new TextEncoder().encode(data) : new Uint8Array(data);
         await T.fs.writeFile(path, bytes);
+        return path;
       }
     });
   };

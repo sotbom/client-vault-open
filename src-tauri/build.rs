@@ -8,6 +8,9 @@ fn main() {
             "key_open",
             "key_forget",
             "cloud_send",
+            "share_apps",
+            "share_put",
+            "share_send",
         ]),
     ))
     .expect("could not prepare the Tauri build");

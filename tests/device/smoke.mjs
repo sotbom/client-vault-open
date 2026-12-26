@@ -51,5 +51,12 @@ if (phase === 'first') {
 }
 const shot = await call('Page.captureScreenshot', { format: 'png' }).catch(() => null);
 if (shot?.result?.data) { mkdirSync('shots', { recursive: true }); writeFileSync(`shots/app-${phase}.png`, Buffer.from(shot.result.data, 'base64')); }
+// last, because the share sheet covers the app
+if (phase === 'first') {
+  if (await run(() => /Android/.test(navigator.userAgent))) {
+    const s = await run(async () => { const o = { apps: null, err: '' }; try { o.apps = await window.CVShare.apps(); await window.CVShare.send({ name: 'CV_Motor-driver_[2026-12-26].zip', data: new Blob([new Uint8Array(3200000).fill(7)], { type: 'application/zip' }) }); } catch (e) { o.err = String(e.message || e); } return o; });
+    check(s.apps && !s.err, `the phone's share sheet opens with the file (apps seen: ${JSON.stringify(s.apps)}${s.err ? ', ' + s.err : ''})`);
+  } else check(await run(() => typeof window.CVOpen === 'function' && !window.CVShare), 'a computer saves the file and opens its folder instead');
+}
 const rules = log.filter((t) => /Content Security Policy|Refused to|Uncaught/i.test(t) && !/example\.com/.test(t)); check(!rules.length, 'no script errors and nothing blocked by the content rules' + (rules.length ? ': ' + rules.join(' | ').slice(0, 800) : ''));
 ws.close(); process.exit(bad.length ? 1 : 0);

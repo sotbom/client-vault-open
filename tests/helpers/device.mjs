@@ -6,15 +6,15 @@ import { makeEnv } from '../../cloud/worker/test/helpers/env.js';
 import { accounts as service } from '../../cloud/worker/src/accounts.js';
 
 const root = new URL('../../', import.meta.url);
-for (const f of ['core', 'state', 'store', 'sync', 'account', 'own', 'cloud', 'desk']) (0, eval)(readFileSync(new URL(`prototype/vault/${f}.js`, root), 'utf8'));
-const { CVCore, CVStore, CVSync, CVAccount, CVDesk, CVOwn, CVCloud } = globalThis;
+for (const f of ['core', 'state', 'store', 'sync', 'account', 'own', 'cloud', 'move', 'desk']) (0, eval)(readFileSync(new URL(`prototype/vault/${f}.js`, root), 'utf8'));
+const { CVCore, CVStore, CVSync, CVAccount, CVDesk, CVOwn, CVCloud, CVMove } = globalThis;
 const html = readFileSync(new URL('prototype/index.html', root), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + a); return html.slice(i, j); };
-const code = [cut('/* ---------- helpers', '/* ---------- vault builder'), cut('// web: what', 'function segHtml'), cut('function planPaste', 'function pastePreview'), "const item = id => S.inbox.find(x => x.id === id);", 'return { S, DEF, DCDEF, newDc, mkey, addMsgs, fileItem, addChatItem, addTextItem, addLinkItem, addFileItem, parseChat, ensureClient, ensureProject, doPaste, setOwner, nameKey, meIn, knowMe, tapMe, myNames, setNames, pastMe, learnPast, aiExport, vaultSrc, setIn, setKind, setLink, linkState, linkHides, inRules, getSET: () => SET, setSET: v => { SET = v; }, getOWN: () => OWN, setOWN: v => { OWN = v; } };'].join('\n');
+const code = [cut('/* ---------- helpers', '/* ---------- vault builder'), cut('/* ---------- vault builder', '/* ---------- markdown reading view'), cut('// web: what', 'function segHtml'), cut('function planPaste', 'function pastePreview'), cut("// The file's name, from the pattern", 'async function dcDownload'), "const item = id => S.inbox.find(x => x.id === id);", 'return { S, vaultFiles, importFiles, DEF, DCDEF, newDc, mkey, addMsgs, fileItem, addChatItem, addTextItem, addLinkItem, addFileItem, parseChat, ensureClient, ensureProject, doPaste, setOwner, nameKey, meIn, knowMe, tapMe, myNames, setNames, pastMe, learnPast, aiExport, vaultSrc, buildAi, aiNameWith, soloText, restOf, setIn, setKind, setLink, linkState, linkHides, inRules, getSET: () => SET, setSET: v => { SET = v; }, getOWN: () => OWN, setOWN: v => { OWN = v; } };'].join('\n');
 
 // Tests that aren't about Argon2 use a quick stand-in; vault.test.mjs checks the real one on CI.
 export const quickKdf = async (pw, salt, ops) => new Uint8Array(scryptSync(pw, salt, 32, { N: 256, r: 8, p: ops }));
-export { CVCore, CVStore, CVSync, CVAccount, CVOwn, CVCloud };
+export { CVCore, CVStore, CVSync, CVAccount, CVOwn, CVCloud, CVMove };
 
 export class Cloud {
   constructor() { this.env = makeEnv(); this.now = Date.now(); this.log = []; this.offline = false; this.set('invite', 'AAAAA-BBBBB'); }
@@ -59,14 +59,24 @@ export class Device {
   async reopen(how) { this.start(); await this.acct.boot(); if (how) { await how(this.acct); await this.use(); } return this; }
   // the vault in the person's own Cloudflare, on the same device beside the account
   async own(cf) { this.cf = cf; this.acct = new CVOwn.Own({ stores: { open: this.disk.open, drop: this.disk.drop }, kdf: this.kdf, keys: this.keys, device: this.name, send: cf.send }); await this.acct.boot(); return this; }
-  async useOwn() { await this.use(); this.sync.api = this.acct.api; return this; }
+  async useOwn() {
+    await this.use(); this.sync.api = this.acct.api; const mv = this.mv = new CVMove.Move({ own: this.acct, stores: { open: this.disk.open }, api: this.api });
+    if (!(await mv.resume())) this.mv = null; this.hook(); return this;
+  }
+  hook() { const { sync } = this, fetch = this.acct.shelf.fetch; sync.host.source = (...a) => this.mv.source(...a); sync.host.settled = () => this.mv?.settled(this.desk, sync); this.acct.shelf.fetch = async (r) => { try { await fetch(r); } catch (e) { if (!this.mv) throw e; await this.mv.bring(r); } }; }
+  // from the open old vault into the open or new one in the own cloud, as the page does it
+  async moveInto(cf, open, extra = {}) {
+    await this.desk.save(); const old = this.acct, src = old.rec ? { kind: 'acct', uid: old.rec.uid, vk: old.vk.slice(), token: old.token, ...extra } : { kind: 'local' };
+    await this.own(cf); await open(this.acct); await this.use(); this.sync.api = this.acct.api;
+    this.mv = new CVMove.Move({ own: this.acct, stores: { open: this.disk.open }, api: this.api }); await this.mv.attach(src); this.hook(); return this;
+  }
   async go() { await this.desk.save(); await this.sync.run(); return this; }
   // what the person sees, in a form two devices can be compared by
   view() {
     const { S } = this, d = (x) => +x, f = (b) => (b ? b.size + b.type : null);
     return JSON.stringify({
       clients: S.clients.map((c) => [c.name, c.projects.map((p) => [p.name, [...S.store[p.id].msgs.values()].map((m) => [d(m.ts), m.sender, m.text, m.attach, m.me]).sort(), [...S.store[p.id].atts.values()].map((a) => [a.name, a.kind, f(a.blob), a.caption]).sort(), S.store[p.id].links.map((l) => l.url).sort(), S.store[p.id].notes.map((n) => n.text).sort()])]).sort(),
-      inbox: S.inbox.map((i) => [i.id, i.kind, i.name, !!i.done, i.p && !i.done ? i.p.msgs.length : 0]).sort(), set: Object.fromEntries(['vault', 'group', 'me', 'rules', 'who', 'whoIn', 'dc'].map((k) => [k, k === 'who' ? Object.entries(this.P.getSET().who).sort() : this.P.getSET()[k]])), own: this.P.getOWN(),
+      inbox: S.inbox.map((i) => [i.id, i.kind, i.name, !!i.done, i.p && !i.done ? i.p.msgs.length : 0]).sort(), set: Object.fromEntries(['vault', 'me', 'rules', 'who', 'whoIn', 'dc'].map((k) => [k, k === 'who' ? Object.entries(this.P.getSET().who).sort() : this.P.getSET()[k]])), own: this.P.getOWN(),
     });
   }
 }

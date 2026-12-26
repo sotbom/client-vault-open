@@ -79,6 +79,13 @@
     const raw = te.encode(c);
     return { proof: b64u(await hkdf(raw, 'recovery/proof', 'bits')), wrapKey: await hkdf(raw, 'recovery/wrap') };
   }
+  // A one-time code for another device: 100 random bits, short enough to type.
+  function newCode() { let s = ''; for (const x of random(20)) s += ALPHA[x & 31]; return s.match(/.{4}/g).join('-'); }
+  function cleanCode(s) { const c = String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); return c.length === 20 && [...c].every((x) => ALPHA.includes(x)) ? c : ''; }
+  async function fromCode(code) {
+    const c = cleanCode(code); if (!c) throw fail('bad_code', 'A code has 20 letters and numbers');
+    const raw = te.encode(c); return { proof: b64u(await hkdf(raw, 'code/proof', 'bits')), wrapKey: await hkdf(raw, 'code/wrap') };
+  }
   const wrapVault = async (wrapKey, uid, how, vk) => b64u(await seal(wrapKey, `vault-key|${how}|${uid}`, vk));
   const unwrapVault = (wrapKey, uid, how, box) => open(wrapKey, `vault-key|${how}|${uid}`, unb64u(box));
 
@@ -107,5 +114,5 @@
   }
   const contentHash = async (buf) => b64u(new Uint8Array(await subtle.digest('SHA-256', buf)));
 
-  g.CVCore = { KDF, PIN_KDF, PART, fail, random, b64u, unb64u, normLogin, passwordProblem, checkKdf, fromPassword, newRecoveryKey, cleanRecovery, fromRecovery, wrapVault, unwrapVault, pinKey, pinProblem, seal, open, openVault, contentHash, newId: (n = 16) => b64u(random(n)) };
+  g.CVCore = { KDF, PIN_KDF, PART, fail, random, b64u, unb64u, normLogin, passwordProblem, checkKdf, fromPassword, newRecoveryKey, cleanRecovery, fromRecovery, newCode, cleanCode, fromCode, wrapVault, unwrapVault, pinKey, pinProblem, seal, open, openVault, contentHash, newId: (n = 16) => b64u(random(n)) };
 })(globalThis);

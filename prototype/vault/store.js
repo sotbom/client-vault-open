@@ -62,7 +62,7 @@
   function split(ops) { const out = []; let cur = [], n = 0; for (const o of ops) { const z = JSON.stringify(o).length; if (cur.length && (n + z > OPS_BYTES || cur.length >= 4000)) { out.push(cur); cur = []; n = 0; } cur.push(o); n += z; } if (cur.length) out.push(cur); return out; }
 
   class Shelf {
-    constructor(db, box) { this.db = db; this.box = box || null; this.refs = new WeakMap(); this.held = new Map(); this.sent = 0; this.fetch = null; this.bad = new Set(); }
+    constructor(db, box) { this.db = db; this.box = box || null; this.refs = new WeakMap(); this.held = new Map(); this.sent = 0; this.fetch = null; this.stream = null; this.bad = new Set(); this.cut = new Set(); }
     static async open(db, box) { const s = new Shelf(db, box); s.dev = await db.get('meta', 'dev'); if (!s.dev) { s.dev = C.newId(8); await db.write([['put', 'meta', 'dev', s.dev]]); } s.cursor = (await db.get('meta', 'cursor')) || 0; return s; }
 
     async load() {
@@ -96,7 +96,7 @@
     }
 
     /* ---------- files ---------- */
-    refOf(blob) { return blob instanceof Held ? blob.ref : this.refs.get(blob); }
+    refOf(blob) { if (blob instanceof Held) return blob.ref; const r = this.refs.get(blob); return r && this.cut.has(r.h) ? undefined : r; }
     holder(ref) { let h = this.held.get(ref.h); if (!h) this.held.set(ref.h, h = new Held(this, ref)); return h; }
     async key(h) { return this.box ? this.box.fileId(h) : h; }
     // The name of a file is a hash over its pieces, so the same file is stored once.
@@ -112,12 +112,15 @@
           await this.db.write([['put', 'file', bid, { n }], ['put', 'up', bid, { n, size: blob.size }]]);
         }
       }
+      this.cut.delete(ref.h); if (this.box) await this.db.write([['del', 'meta', 'drop|' + bid]]);
       this.refs.set(blob, ref);
       return ref;
     }
     async hasFile(ref) { return !!(await this.db.get('file', await this.key(ref.h))); }
     async readFile(ref) {
       const bid = await this.key(ref.h); let f = await this.db.get('file', bid);
+      // Freed up on this device: shown from the cloud, and not kept again.
+      if (!f && this.stream && await this.isFree(bid)) return this.stream(ref);
       if (!f) { if (!this.fetch) throw C.fail('missing', 'This file is not on this device yet'); await this.fetch(ref); f = await this.db.get('file', bid); if (!f) throw C.fail('missing', 'This file is not on this device yet'); }
       if (!this.box) return f.blob.type === ref.t ? f.blob : new Blob([f.blob], { type: ref.t });
       const parts = []; for (let i = 0; i < f.n; i++) { const box = await this.db.get('part', `${bid}/${i}`); if (!box) throw C.fail('missing', 'Part of this file is missing'); parts.push(await this.box.openPart(bid, i, f.n, box)); }
@@ -125,6 +128,24 @@
     }
     // Keeps a piece that came from the service, after checking that it opens.
     async receivePart(bid, i, n, box) { await this.box.openPart(bid, i, n, box); await this.db.write([['put', 'part', `${bid}/${i}`, box]]); }
+    /* ---------- making room ---------- */
+    async isFree(bid) { return !!(await this.db.get('meta', 'free|' + bid)); }
+    async bytesOf(bid, n) { const rows = [['del', 'file', bid]]; for (let i = 0; i < n; i++) rows.push(['del', 'part', `${bid}/${i}`]); return rows; }
+    // Takes a file off this device that nothing in the vault uses any more.
+    // cloud: this device also asks the service to delete it, after the change
+    // that removed it has been sent.
+    async drop(ref, cloud) {
+      const bid = await this.key(ref.h), n = Math.max(1, Math.ceil(ref.n / C.PART)); this.cut.add(ref.h); this.held.delete(ref.h);
+      await this.db.write([...(await this.bytesOf(bid, n)), ['del', 'up', bid], ['del', 'meta', 'free|' + bid], ...(cloud && this.box ? [['put', 'meta', 'drop|' + bid, 1]] : [])]);
+    }
+    // The device keeps the file's place in the vault, and the cloud its content.
+    // Only for files that the service has just said it holds.
+    async free(ref) { const bid = await this.key(ref.h), n = Math.max(1, Math.ceil(ref.n / C.PART)); await this.db.write([['put', 'meta', 'free|' + bid, 1], ...(await this.bytesOf(bid, n))]); }
+    async unfree(ref) { await this.db.write([['del', 'meta', 'free|' + (await this.key(ref.h))]]); }
+    async drops() { return (await this.db.keys('meta')).filter((k) => String(k).startsWith('drop|')).map((k) => k.slice(5)); }
+    async dropped(ids) { await this.db.write(ids.map((b) => ['del', 'meta', 'drop|' + b])); }
+    // Asks the service again whether it has this file, and sends it if not.
+    async again(ref) { if (!this.box) return; const bid = await this.key(ref.h), f = await this.db.get('file', bid); if (f && !(await this.db.get('up', bid))) await this.db.write([['put', 'up', bid, { n: f.n, size: ref.n }]]); }
     async receivedFile(bid, n) { await this.db.write([['put', 'file', bid, { n }]]); }
   }
   g.CVStore = { openIdb, dropIdb, memory, Shelf, Held, split };

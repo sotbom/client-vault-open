@@ -7,6 +7,7 @@
 //   i: inbox item   j: message pasted into an inbox chat   o: "whose message"
 //   s: setting   r: chat-to-client rule   d: declutter choice
 //   w: a name that is the user   x: who that name is in one chat
+//   h: a chat put away in the archive
 // Every item carries a stamp (time, counter, device). When two devices changed
 // the same item, the later stamp wins on both, in whatever order the changes
 // arrive. Messages, files, links and notes have keys made from their content,
@@ -25,10 +26,10 @@
     old() { return '0'.repeat(14) + '-' + this.dev; } // older than any real change
   }
   const STAMP = /^[0-9a-z]{14}-[A-Za-z0-9_-]{4,24}$/;
-  const LOOSE = new Set(['i', 'j', 'o', 'r', 'd', 'w', 'x']);  // may be removed by leaving them out
+  const LOOSE = new Set(['i', 'j', 'o', 'r', 'd', 'w', 'x', 'h']);  // may be removed by leaving them out
   const kindOfKey = (k) => k.slice(0, k.indexOf(':'));
-  const SHARED = ['vault', 'group', 'order', 'me', 'system', 'typeFolders'];
-  const DCMAP = { l: 'labels', a: 'aliases', m: 'linkMode', t: 'kindOn' }, DCSET = { k: 'keep', w: 'words', o: 'drop', f: 'files', x: 'noFiles' }, DCONE = ['meLabel', 'links', 'web', 'inImage', 'inDoc', 'inVideo', 'inAudio', 'amounts', 'projects'];
+  const SHARED = ['vault', 'order', 'me', 'system', 'typeFolders', 'work', 'aiName', 'aiFmt', 'sendTo'];
+  const DCMAP = { l: 'labels', a: 'aliases', m: 'linkMode', t: 'kindOn', u: 'tools' }, DCSET = { k: 'keep', w: 'words', o: 'drop', f: 'files', x: 'noFiles' }, DCONE = ['meLabel', 'links', 'web', 'inImage', 'inDoc', 'inVideo', 'inAudio', 'amounts', 'projects'];
 
   /* ---------- one message, small ---------- */
   function msgOut(m, att) {
@@ -71,7 +72,7 @@
           const ref = a.blob ? this.refOf(a.blob) : null;
           if (a.blob && !ref) { if (a._k) held.add(`a:${p.id}:${a._k}`); continue; }
           a.n0 ??= a.name; a._k ??= attKey(ref, a.n0);
-          put(`a:${p.id}:${a._k}`, { n: a.n0 || a.name, k: a.kind, t: +a.ts, f: a.sender || '', c: a.caption || '', s: a.src || '', ...(ref ? { r: ref } : {}) });
+          put(`a:${p.id}:${a._k}`, { n: a.n0 || a.name, k: a.kind, t: +a.ts, f: a.sender || '', c: a.caption || '', s: a.src || '', ...(ref ? { r: ref } : a.gone ? { g: 1 } : {}) });
         }
         for (const [k, m] of st.msgs) {
           const key = `m:${p.id}:${k}`, att = m.attach && st.atts.get(m.attach);
@@ -91,7 +92,7 @@
         if (it.kind === 'chat' || it.kind === 'copied') {
           if (!it._pay) return hold();
           const media = []; for (const [n, b] of it.media || []) { const r = this.refOf(b); if (!r) return hold(); media.push([n, r]); }
-          Object.assign(v, { fn: it.fname || '', me: it.me, pay: it._pay, fmt: [it.p.format, it.p.order, it.p.copied ? 1 : 0, it.p.warn.length], md: media });
+          Object.assign(v, { fn: it.fname || '', me: it.me, pay: it._pay, fmt: [it.p.format, it.p.order, it.p.copied ? 1 : 0, it.p.warn.length], md: media, ...(it.gone?.length ? { gn: it.gone } : {}) });
           for (const m of it.p.msgs) if (m.pasted) put(`j:${it.id}:${mkey(m)}`, msgOut(m));
         } else if (it.kind === 'file') { const r = this.refOf(it.blob); if (!r) return hold(); Object.assign(v, { r, z: it.size, fk: it.fkind, cp: it.caption || '' }); }
         else if (it.kind === 'link') Object.assign(v, { u: it.url, nt: it.note || '' });
@@ -105,6 +106,7 @@
       for (const [n, r] of Object.entries(SET.rules || {})) put('r:' + n, { c: r.client, p: r.project });
       for (const [n, w] of Object.entries(SET.who || {})) put('w:' + n, { n: w.n, on: w.on ? 1 : 0, ...(w.c ? { c: w.c } : {}) });
       for (const [n, x] of Object.entries(SET.whoIn || {})) put('x:' + n, x ? 1 : 0);
+      for (const n of Object.keys(SET.arch || {})) put('h:' + n, 1);
       const D = SET.dc || {};
       for (const [x, f] of Object.entries(DCMAP)) for (const [n, v] of Object.entries(D[f] || {})) put(`d:${x}:${n}`, v);
       for (const [x, f] of Object.entries(DCSET)) for (const n of D[f] || []) put(`d:${x}:${n}`, 1);
@@ -183,7 +185,7 @@
         if (!v) { if (a) st.atts.delete(a.name); continue; }
         if (!a) { a = { _k: ak, n0: v.n, name: v.n }; if (st.atts.has(a.name)) a.name = '\n' + ak; st.atts.set(a.name, a); } // settleNames gives it a proper name
         a.kind = v.k; a.ts = new Date(v.t); a.sender = v.f; a.caption = v.c; a.src = v.s;
-        if (!v.r) a.blob = null; else if (!a.blob || this.refOf(a.blob)?.h !== v.r.h) a.blob = need.holder(v.r);
+        a.gone = !v.r && !!v.g; if (!v.r) a.blob = null; else if (!a.blob || this.refOf(a.blob)?.h !== v.r.h) a.blob = need.holder(v.r);
       }
       for (const k of by.m || []) {
         const [pid, mk] = cutKey(k), v = val(k), st = store(pid, !!v); if (!st) continue; touched.add(pid);
@@ -212,6 +214,7 @@
         else if (DCSET[x]) { const a = D[DCSET[x]] ??= [], i = a.indexOf(n); if (v === null) { if (i >= 0) a.splice(i, 1); } else if (i < 0) a.push(n); }
         else if (x === '1' && DCONE.includes(n) && v !== null) D[n] = v;
       }
+      for (const k of by.h || []) { const n = k.slice(2); SET.arch ??= {}; if (val(k)) SET.arch[n] = 1; else delete SET.arch[n]; }
       for (const k of by.o || []) { const n = k.slice(2), v = val(k); if (v) OWN[n] = v; else delete OWN[n]; }
 
       const items = new Set(by.i || []); for (const k of by.j || []) items.add('i:' + cutKey(k)[0]);
@@ -231,11 +234,11 @@
       Object.assign(it, { kind: v.k, name: v.n, at: v.a, client: v.cl, project: v.pr, newClient: v.nc, newProject: v.np, done: undefined });
       if (chat) {
         const extra = []; for (const [k, e] of this.ents) if (k.startsWith(`j:${id}:`) && e.j) extra.push(msgIn(JSON.parse(e.j)));
-        const have = new Set(), msgs = []; for (const m of [...(it.p ? it.p.msgs : stored.map(msgIn)), ...extra]) { const k = mkey(m); if (m.pasted && have.has(k)) continue; have.add(k); msgs.push(m); }
+        const have = new Set(), msgs = []; for (const m of [...(it.p && (!v.pay || it._pay?.h === v.pay.h) ? it.p.msgs : stored.map(msgIn)), ...extra]) { const k = mkey(m); if (m.pasted && have.has(k)) continue; have.add(k); msgs.push(m); }
         msgs.sort((a, b) => a.ts - b.ts);
         const f = v.fmt || [];
         it.p = { format: f[0], order: f[1], copied: !!f[2], warn: Array(f[3] || 0).fill('a line with a date that could not be read'), msgs, people: [...new Set(msgs.filter((m) => !m.system && m.sender).map((m) => m.sender))] };
-        it._pay = v.pay; it.me = v.me || []; if (v.k === 'chat') it.fname = v.fn; it.media ??= new Map((v.md || []).map(([n, r]) => [n, need.holder(r)]));
+        it._pay = v.pay; it.me = v.me || []; if (v.k === 'chat') it.fname = v.fn; it.media ??= new Map(); for (const [n, r] of v.md || []) if (!it.media.get(n)) it.media.set(n, need.holder(r)); it.gone = v.gn || []; for (const n of it.gone) it.media.delete(n);
       } else if (v.k === 'file') { it.blob ??= need.holder(v.r); it.size = v.z; it.fkind = v.fk; it.caption = v.cp; }
       else if (v.k === 'link') { it.url = v.u; it.note = v.nt; }
       else { it.text = v.pay ? stored : v.x; if (v.pay) it._pay = v.pay; }
@@ -251,6 +254,12 @@
         if (st && !st.msgs.has(mk)) { if (!late.has(pid)) late.set(pid, { pid, me: it.me || [], msgs: [] }); late.get(pid).msgs.push(msgIn(JSON.parse(e.j))); }
       }
       return [...late.values()];
+    }
+    // How often each file is used by what is in the vault.
+    uses() {
+      const n = new Map(), add = (r) => { if (r && typeof r.h === 'string') { const x = n.get(r.h); if (x) x.n++; else n.set(r.h, { ref: r, n: 1 }); } };
+      for (const [k, e] of this.ents) { if (!e.j || (k[0] !== 'a' && k[0] !== 'i')) continue; const v = JSON.parse(e.j); add(v.r); add(v.pay); for (const m of v.md || []) add(m[1]); }
+      return n;
     }
     all() { return [...this.ents].map(([k, e]) => [k, e.s, e.j ? JSON.parse(e.j) : null]); }
     get empty() { return !this.app.S.clients.length && !this.app.S.inbox.length; }
