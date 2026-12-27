@@ -20,7 +20,7 @@ Names, phone numbers, emails, amounts and links that give someone away are repla
 
 ## A quick draft
 
-**Paste messages** on Start turns a few messages copied in WhatsApp into a short text for an AI: a question, one line on what it is, then the messages. It is cleaned like the AI-safe copy, and names that the app knows from other chats come out too. It reads copies from Android, iPhone and the computer, where the time comes before the date. A message copied alone has no name or time, and goes in as it is. The text goes to the clipboard or to another app only on a tap, and nothing is saved unless the person keeps the messages. The code is under "a quick draft from copied messages" in the page.
+**Paste messages** on Start turns a few messages copied in WhatsApp into a short text for an AI: a question, one line on what it is, then the messages. It is cleaned like the AI-safe copy, and names that the app knows from other chats come out too. It reads copies from Android, iPhone and the computer, where the time comes before the date. A message copied alone has no name or time, and goes in as it is. **Mark mine** says which messages are the person's own, for chats where one account posts for both sides. For a question about the price, amounts can be shown in that draft alone. The text goes to the clipboard or to another app only on a tap, and nothing is saved unless the person keeps the messages. The code is under "a quick draft from copied messages" in the page.
 
 ## Encryption
 
