@@ -23,7 +23,7 @@ Save your recovery key. If you lose all your devices, that key and your storage'
 
 Download the Windows installer (`.exe`) or the Android app (`.apk`, Android 7 or newer) from the Releases page. Windows warns about the installer because it isn't code-signed. Android asks you to allow installs from your browser.
 
-These are early builds, so keep your own copy of anything important.
+Client Vault is still new, so keep your own copy of anything important.
 
 ## Change it yourself
 

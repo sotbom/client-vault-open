@@ -4,7 +4,8 @@ name: Build apps
 # Merges to main (or "Run workflow" on main):
 #   1. deploy the Cloudflare update service (Worker + D1 + R2), if connected;
 #   2. build the Windows installer and the Android APK, version 0.2.<run number>;
-#   3. publish both as a GitHub pre-release;
+#   3. publish both as the latest GitHub release (a pre-release while there is no
+#      Android signing key, because a debug APK is only for trying out);
 #   4. upload them to Cloudflare, so every installed app sees "update available".
 # "Run workflow" on any other branch makes a test version instead: the same
 # builds, offered only to devices whose owner switched on "Get test versions".
@@ -270,7 +271,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish (GitHub pre-release and Cloudflare)
+    name: Publish (GitHub release and Cloudflare)
     if: needs.setup.outputs.publish == 'true'
     needs: [setup, windows, android]
     runs-on: ubuntu-latest
@@ -295,7 +296,7 @@ jobs:
           PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || vars.TAURI_UPDATER_PUBKEY }}
           FILES_DIR: ${{ github.workspace }}/out
         run: node scripts/check-update.mjs
-      - name: GitHub pre-release
+      - name: GitHub release
         if: needs.setup.outputs.channel == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -306,10 +307,11 @@ jobs:
         run: |
           ls -la out
           CV_UPDATE_URL="${{ needs.setup.outputs.update_url }}" node scripts/release-notes.mjs > "$RUNNER_TEMP/notes.md"
+          if [ "$ANDROID_SIGNED" = true ]; then kind=--latest; else kind=--prerelease; fi
           gh release create "v$VERSION" out/* \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --prerelease \
+            "$kind" \
             --title "Client Vault $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
       - uses: actions/setup-node@v4

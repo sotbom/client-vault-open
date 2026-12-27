@@ -1,7 +1,10 @@
-// Prints the GitHub pre-release notes for a CI build.
+// Prints the notes of a GitHub release: what is new, from the lines of the merge
+// commit that start with "- ", then how to install it.
 // Env: VERSION, CLOUD, UPDATER, ANDROID_SIGNED.
+import { execFileSync } from 'node:child_process';
 const { VERSION, CLOUD, UPDATER, ANDROID_SIGNED, CV_UPDATE_URL } = process.env;
-const lines = [`Client Vault ${VERSION}, an early build.`, ''];
+let news = []; try { news = execFileSync('git', ['log', '-1', '--format=%b'], { encoding: 'utf8' }).split('\n').filter((l) => /^- /.test(l)); } catch { /* no git */ }
+const lines = [`Client Vault ${VERSION}`, '', ...(news.length ? ["**What's new**", '', ...news, ''] : []), '**Install it**', ''];
 lines.push('- **Windows**: `Client-Vault-setup-' + VERSION + '.exe`. Windows may warn because the installer isn\'t code-signed: choose More info, then Run anyway.');
 if (ANDROID_SIGNED === 'true') {
   lines.push('- **Android**: `Client-Vault-' + VERSION + '.apk` (ARM phones, 64-bit and 32-bit). Installs over the previous signed build.');
