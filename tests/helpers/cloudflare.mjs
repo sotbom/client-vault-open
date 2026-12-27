@@ -13,7 +13,7 @@ const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const td = new TextDecoder(), te = new TextEncoder();
 
 export class Cloudflare {
-  constructor(o = {}) { Object.assign(this, { sub: '', accounts: [{ id: ACCOUNT, name: 'Someone' }], key: KEY, dbs: new Map(), kvs: new Map(), scripts: new Map(), log: [], fail: null, notReady: 2, n: 0, now: Date.now(), offline: false, kvFull: false, r2: null, other: 0, r2key: true }, o); }
+  constructor(o = {}) { Object.assign(this, { sub: '', accounts: [{ id: ACCOUNT, name: 'Someone' }], members: [{ id: 'm1', status: 'accepted', user: { id: 'u1', email: 'sam.cloud@example.com' } }], key: KEY, dbs: new Map(), kvs: new Map(), scripts: new Map(), log: [], fail: null, notReady: 2, n: 0, now: Date.now(), offline: false, kvFull: false, r2: null, other: 0, r2key: true }, o); }
   ok(result) { return [200, { success: true, errors: [], result }]; }
   no(status, c, message) { return [status, { success: false, errors: [{ code: c, message }], result: null }]; }
   send = async ({ method, url, key, type, body }) => {
@@ -29,6 +29,7 @@ export class Cloudflare {
     if (at === 'GET /user/tokens/verify') return this.ok({ id: 'x', status: 'active' });
     if (at === 'GET /accounts') return this.ok(this.accounts);
     if (!p.startsWith('/accounts/' + ACCOUNT + '/')) return this.no(403, 9109, 'Unauthorized to access requested resource');
+    if (at === 'GET /accounts/A/members') return this.ok(this.members);
     if (at === 'GET /accounts/A/d1/database') return this.ok([...this.dbs].map(([id, d]) => ({ uuid: id, name: d.name })).filter((d) => d.name.includes(u.searchParams.get('name') || '')));
     if (at === 'POST /accounts/A/d1/database') { const id = uuid(++this.n); this.dbs.set(id, { name: json().name, db: new DatabaseSync(':memory:') }); return this.ok({ uuid: id }); }
     if ((m = /^POST \/accounts\/A\/d1\/database\/([\w-]+)\/query$/.exec(at)) && this.dbs.has(m[1])) { const { db } = this.dbs.get(m[1]), { sql } = json(); if (/^\s*SELECT/.test(sql)) return this.ok([{ success: true, results: db.prepare(sql).all() }]); db.exec(sql); return this.ok([{ success: true, results: [] }]); }

@@ -17,7 +17,10 @@
   const NEED = [['workers_scripts', 'edit'], ['d1', 'edit'], ['workers_kv_storage', 'edit'], ['account_settings', 'read']];
   // The bigger storage (R2) is asked for only where it is used.
   const NEED_BIG = [...NEED, ['workers_r2', 'edit']], BIG_PAGE = 'https://dash.cloudflare.com/?to=/:account/r2/overview';
-  const keyPage = (big) => 'https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=' + encodeURIComponent(JSON.stringify((big ? NEED_BIG : NEED).map(([key, type]) => ({ key, type })))) + '&accountId=*&zoneId=all&name=' + encodeURIComponent('Client Vault');
+  // Only to look up whose account it is: this key can't change anything.
+  const NEED_LOOK = [['account_settings', 'read'], ['workers_scripts', 'read']];
+  // kind: 'big' with R2, 'look' to read only, or nothing
+  const keyPage = (kind) => 'https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=' + encodeURIComponent(JSON.stringify((kind === 'look' ? NEED_LOOK : kind === 'big' ? NEED_BIG : NEED).map(([key, type]) => ({ key, type })))) + '&accountId=*&zoneId=all&name=' + encodeURIComponent('Client Vault');
 
   // What the clipboard holds may have spaces or a line break around the key.
   function cleanKey(s) { const t = String(s || '').trim(); return /^[A-Za-z0-9_-]{35,250}$/.test(t) ? t : ''; }
@@ -40,7 +43,7 @@
     // code and schema are cloud/own/worker.js and cloud/own/schema.sql
     constructor({ key, send, code, schema, onStep, wait, now }) {
       Object.assign(this, { key, send, code, schema, onStep: onStep || (() => {}), wait: wait || ((ms) => new Promise((r) => setTimeout(r, ms))), now: now || (() => Date.now()) });
-      this.account = null; this.made = {}; this.log = [];
+      this.account = null; this.names = {}; this.made = {}; this.log = [];
     }
     async cf(method, path, json, raw) {
       const r = await this.send({ method, url: API + path, key: this.key, type: raw ? raw.type : json === undefined ? '' : 'application/json', body: raw ? raw.body : json === undefined ? null : te.encode(JSON.stringify(json)) });
@@ -64,11 +67,19 @@
         if (v.status !== 'active') throw C.fail('cf_key');
         const list = await this.cf('GET', '/accounts?per_page=50');
         if (!list.length) throw C.fail('cf_refused');
+        for (const a of list) this.names[a.id] = String(a.name || '');
         return list.map((a) => ({ id: a.id, name: a.name }));
       });
     }
     async use(account) { if (!/^[0-9a-f]{32}$/.test(account)) throw C.fail('cf_other'); this.account = account; }
     get at() { return '/accounts/' + this.account; }
+    // Whose Cloudflare account it is: { email, name, people }. The email only when
+    // one person is in the account, because the key doesn't say which of several made it.
+    async who() {
+      const list = ((await this.cf('GET', this.at + '/members?status=accepted&per_page=50')) || []).filter((m) => !m.status || m.status === 'accepted');
+      const mail = list.length === 1 ? String((list[0].user && list[0].user.email) || list[0].email || '').trim() : '';
+      return { email: /^[^\s@]+@[^\s@]+$/.test(mail) && mail.length <= 254 ? mail : '', name: (this.names[this.account] || '').slice(0, 100), people: list.length };
+    }
     async one(path, field) { return ((await this.cf('GET', this.at + path)) || []).find((x) => x[field] === NAME); }
     findDb() { return this.one(`/d1/database?name=${NAME}&per_page=100`, 'name'); }
     findFiles() { return this.one('/storage/kv/namespaces?per_page=100', 'title'); }

@@ -64,6 +64,33 @@ test('the copied key and the address are recognised', () => {
   for (const x of ['', 'a b', 'evil.example.com', '-x', 'a@b', null]) assert.equal(CVOwn.cleanAddress(x), '');
 });
 
+test('it says whose Cloudflare account it is, and never guesses', async () => {
+  const ask = async (o) => { const s = setup(new Cloudflare(o)), a = await s.accounts(); await s.use(a[0].id); return s.who(); }, person = (email, status = 'accepted') => ({ status, user: { email } });
+  assert.deepEqual(await ask({}), { email: 'sam.cloud@example.com', name: 'Someone', people: 1 });
+  assert.equal((await ask({ members: [person('sam@example.com'), person('later@example.com', 'pending')] })).email, 'sam@example.com', 'someone who was only invited is not in it');
+  // the account's name often holds an email, but anyone can change that name
+  assert.deepEqual(await ask({ accounts: [{ id: ACCOUNT, name: "old@example.com's Account" }], members: [person('a@example.com'), person('b@example.com')] }), { email: '', name: "old@example.com's Account", people: 2 });
+  assert.equal((await ask({ members: [person('not an address')] })).email, ''); assert.equal((await ask({ members: [] })).email, '');
+  await assert.rejects(ask({ fail: (p) => p === 'GET /accounts/A/members' && [403, 10000, 'Authentication error'] }), says('cf_refused'));
+  // a setup log that is sent back for help never holds it
+  const s = await all(new Cloudflare()); await s.who(); assert.ok(!/sam\.cloud/.test(s.report()));
+});
+
+test('looking up the email takes a key that can only read', () => {
+  const asks = (k) => JSON.parse(new URL(keyPage(k)).searchParams.get('permissionGroupKeys')).map((p) => p.key + ':' + p.type);
+  assert.deepEqual(asks('look'), ['account_settings:read', 'workers_scripts:read']); assert.ok(asks('big').includes('workers_r2:edit')); assert.ok(!asks('').includes('workers_r2:edit'));
+});
+
+test('both emails reach the other device locked, and stay out of what the app writes', async () => {
+  const { cf, phone, pc, db } = await pair(); phone.P.fileItem(importChat(phone), true); await both(phone, pc);
+  const SET = phone.P.getSET(); SET.cloud = { a: phone.acct.address, e: 'sam.cloud@example.com', n: 'Someone', m: 1, t: 1 }; SET.login = 'sam.login@example.com'; await both(phone, pc);
+  assert.deepEqual([pc.P.getSET().cloud, pc.P.getSET().login], [SET.cloud, SET.login]);
+  const seen = cf.log.filter((l) => !l.url.includes('api.cloudflare.com')).map((l) => l.url + l.body).join('\n') + JSON.stringify(['vault', 'devices', 'changes'].map((t) => db.prepare('SELECT * FROM ' + t).all()));
+  const disk = JSON.stringify([...pc.disk.all].map(([n, d]) => [n, Object.values(d).map((m) => [...m].map(([k, v]) => [k, v instanceof Uint8Array ? Buffer.from(v).toString('latin1') : v]))]));
+  const made = await (await phone.P.buildAi(phone.P.vaultSrc(), 'x', null, 'txt')).blob.text(), files = JSON.stringify(phone.P.vaultFiles()), ai = JSON.stringify(phone.P.aiExport(phone.P.vaultSrc()));
+  for (const x of ['sam.cloud', 'sam.login']) for (const [where, t] of Object.entries({ seen, disk, files, ai, made })) assert.ok(!t.includes(x), `${x} in ${where}`);
+});
+
 test('two devices stay the same through the own cloud, and only locked data leaves', async () => {
   const { cf, phone, pc, recoveryKey, db, kv } = await pair();
   phone.P.fileItem(importChat(phone), true); await both(phone, pc); assert.equal(pc.S.clients[0].name, 'Acme Robotics');
@@ -208,7 +235,7 @@ test('the person chooses where it stops: before the free part ends, past it, or 
 });
 
 test('the key asks for R2 only where it is used', () => {
-  const need = (u) => JSON.parse(new URL(u).searchParams.get('permissionGroupKeys')).map((p) => p.key + ':' + p.type); assert.ok(!need(keyPage()).some((x) => x.includes('r2'))); assert.deepEqual(need(keyPage(true)).slice(-1), ['workers_r2:edit']);
+  const need = (u) => JSON.parse(new URL(u).searchParams.get('permissionGroupKeys')).map((p) => p.key + ':' + p.type); assert.ok(!need(keyPage()).some((x) => x.includes('r2'))); assert.deepEqual(need(keyPage('big')).slice(-1), ['workers_r2:edit']);
 });
 
 /* ---------- Delete my data ---------- */
