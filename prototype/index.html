@@ -2980,7 +2980,7 @@ const myCloud = () => acct.own && SET.cloud?.a === own.address ? SET.cloud : nul
 async function cfMail(list) {
   const { s } = CF; let hit = null;
   try {
-    for (const a of list) { await s.use(a.id); if (await s.subdomain() === own.address) { hit = await s.who(); break; } }
+    for (const a of list) { await s.use(a.id); if (await s.subdomain().catch(e => { if (e.code !== 'cf_refused') throw e; }) === own.address) { hit = await s.who(); break; } }
     if (!hit) { await s.use(list[0].id); const w = list.length === 1 ? await cfWho(s) : null; s.key = ''; CF = null; return gate('cf', { why: 'email', opened: true, err: `Your Cloud storage is not in ${w?.email ? `the Cloudflare account of ${w.email}` : 'that Cloudflare account'}. Sign out there, sign in with another email, and make a new key.` }); }
     s.key = ''; CF = null; cfNote(false); keepWho(hit); S.view = 'account'; HUB.account = 'cfacc'; closeGate(); toast(hit.email ? 'Found it' : 'Cloudflare did not say which email is yours'); render();
   } catch (e) { cfBad(e); }
