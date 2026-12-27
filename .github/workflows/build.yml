@@ -9,6 +9,8 @@ name: Build apps
 # "Run workflow" on any other branch makes a test version instead: the same
 # builds, offered only to devices whose owner switched on "Get test versions".
 # It leaves the update service itself alone, because everyone uses that one.
+# Pull requests never get a signature, and those from forks never see a secret.
+# Everyone can read the logs of a public repository, so print nothing private.
 # Cloudflare and signing steps skip themselves until the secrets in
 # docs/RELEASING.md exist. Nothing here needs editing when features are added.
 on:
@@ -65,7 +67,7 @@ jobs:
           cloud=false; updater=false; android_signing=false
           if [ "$publish" = true ] && [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then cloud=true; fi
           if [ "$cloud" = true ] && [ -n "$SIGN_KEY" ] && [ -n "$PUBKEY" ]; then updater=true; fi
-          if [ -n "$KS" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then android_signing=true; fi
+          if [ "$publish" = true ] && [ -n "$KS" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then android_signing=true; fi
           {
             echo "version=$version"; echo "publish=$publish"; echo "channel=$channel"; echo "cloud=$cloud"
             echo "updater=$updater"; echo "android_signing=$android_signing"
@@ -164,10 +166,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+      # No borrowed caches or helpers here: this workflow handles the keys.
+      - name: Rust
+        shell: bash
+        run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: npm ci
       - name: Set version and updater settings
         shell: bash
@@ -213,12 +215,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+      - name: Rust
+        shell: bash
+        run: rustup toolchain install stable --profile minimal --target aarch64-linux-android --target armv7-linux-androideabi && rustup default stable
       - run: npm ci
       - name: Set version
         env:
@@ -230,7 +229,11 @@ jobs:
           echo "NDK_HOME=$NDK_HOME" >> "$GITHUB_ENV"
           echo "Using NDK at $NDK_HOME"
           bash scripts/android-project.sh
-      - name: Build signed release APK
+      - name: Build release APK
+        if: needs.setup.outputs.android_signing == 'true'
+        run: npx tauri android build --apk --target aarch64 armv7
+      # A step of its own, so that no other code runs beside the key.
+      - name: Sign it
         if: needs.setup.outputs.android_signing == 'true'
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -239,7 +242,6 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          npx tauri android build --apk --target aarch64 armv7
           apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*release*' -name '*.apk' | head -n 1)
           echo "Unsigned: $apk"
           bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
@@ -280,6 +282,19 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that installed apps can take this build
+        if: needs.setup.outputs.cloud == 'true'
+        env:
+          CV_UPDATE_URL: ${{ needs.setup.outputs.update_url }}
+          VERSION: ${{ needs.setup.outputs.version }}
+          UPDATER: ${{ needs.setup.outputs.updater }}
+          ANDROID_SIGNED: ${{ needs.setup.outputs.android_signing }}
+          PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || vars.TAURI_UPDATER_PUBKEY }}
+          FILES_DIR: ${{ github.workspace }}/out
+        run: node scripts/check-update.mjs
       - name: GitHub pre-release
         if: needs.setup.outputs.channel == 'release'
         env:
@@ -295,7 +310,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --prerelease \
-            --title "Test build $VERSION" \
+            --title "Client Vault $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
       - uses: actions/setup-node@v4
         if: needs.setup.outputs.cloud == 'true'

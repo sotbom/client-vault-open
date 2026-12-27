@@ -32,7 +32,12 @@ async function walk(size, opts, theme) {
   const ctx = await browser.newContext({ ...opts, colorScheme: theme });
   await ctx.addInitScript(() => localStorage.setItem('cv.tour', '1'));
   await ctx.addInitScript(() => { window.cvHost = { use: async () => ({ save: async ({ filename, data }) => { const u = new Uint8Array(await data.arrayBuffer()); let s = ''; for (const b of u) s += String.fromCharCode(b); window.saved = { filename, b64: btoa(s) }; } }) }; });
-  await ctx.addInitScript((ph) => { window.sent = []; if (ph) window.CVShare = { apps: async () => ({ drive: { zip: true, text: true }, claude: { zip: false, text: true } }), send: async (o) => { window.sent.push([o.name.split('.').pop(), o.to, o.data.size > 500]); } }; else window.CVOpen = async (path, url) => { window.sent.push([url]); }; }, ph);
+  // made-up icons: a coloured square stands for the one that the phone or Windows gives
+  await ctx.addInitScript((ph) => {
+    const src = (c) => { const k = document.createElement('canvas'), g = k.getContext('2d'); k.width = k.height = 96; g.fillStyle = c; g.beginPath(); g.roundRect(4, 4, 88, 88, 24); g.fill(); return k.toDataURL('image/png'); };
+    window.sq = (c) => src(c).split(',')[1]; if (!ph) window.CVIcons = async (names) => Object.fromEntries(names.filter((n) => n === 'Claude' || n === 'ChatGPT').map((n) => [n, { src: src(n === 'Claude' ? '#d06a3a' : '#111'), tile: n === 'Claude' ? '' : '#fff' }]));
+  }, ph);
+  await ctx.addInitScript((ph) => { window.sent = []; if (ph) window.CVShare = { apps: async () => ({ drive: { zip: true, text: true, icon: window.sq('#2f7de1') }, claude: { zip: false, text: true } }), send: async (o) => { window.sent.push([o.name.split('.').pop(), o.to, o.data.size > 500]); } }; else window.CVOpen = async (path, url) => { window.sent.push([url]); }; }, ph);
   const page = await ctx.newPage(); let n = 0; page.on('pageerror', (e) => fail(e.message)); page.setDefaultTimeout(15000);
   const shot = async (name, wait = 900) => {
     await page.waitForTimeout(wait);
@@ -71,7 +76,8 @@ async function walk(size, opts, theme) {
   if (z.files !== 'Enclosure drawing.pdf,VID-20261216-WA0002.mp4' || z.t.includes('drv8323?tab')) fail('after changing it the zip holds ' + z.files);
 
   // sending it on: a phone has the apps that are installed, a computer saves the file and opens the site
-  await shot('send', 500); const chips = page.locator('.send .chip'); if (await chips.count() !== (ph ? 2 : 4)) fail('send buttons: ' + await chips.count());
+  await shot('send', 500); const chips = page.locator('.send .apps button'); if (await chips.count() !== (ph ? 2 : 4)) fail('send buttons: ' + await chips.count());
+  const real = await page.locator('.send .appi:not(.plain) img').count(), names = await page.locator('.send .apps button').allInnerTexts(); if (real !== (ph ? 1 : 2) || await page.locator('.send .appi.plain').count() !== (ph ? 1 : 2)) fail('icons on the send buttons: ' + real); if (names[0] !== 'Google Drive') fail('the first button says ' + names[0]);
   if (ph) { await page.click('.send [data-k=drive]'); await page.waitForFunction(() => window.sent.length === 1); await page.click('.send [data-k=claude]'); await page.waitForFunction(() => window.sent.length === 2); await page.click('[data-act=wfShare]'); await page.waitForFunction(() => window.sent.length === 3); }
   else { await page.click('.send [data-k=claude]'); await page.waitForFunction(() => window.sent.length === 1); }
   const sent = JSON.stringify(await page.evaluate(() => window.sent)); if (sent !== (ph ? '[["zip","drive",true],["txt","claude",true],["zip","",true]]' : '[["https://claude.ai/new"]]')) fail('sent: ' + sent);

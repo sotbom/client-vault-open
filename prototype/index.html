@@ -268,7 +268,9 @@ body.dragging .drop::after{opacity:1;transform:none}
 .wf-res .acts .wide{grid-column:1/-1}.wf-res .x{display:none;margin-left:auto}
 .wf-res details{margin-top:var(--s2)}.wf-res pre{max-height:21rem;overflow:auto;margin-top:var(--s1)}
 .scrim{display:none}
-.wf-ask .assign{margin-top:var(--s2)}.wf-res .send{display:flex;flex-direction:column;gap:var(--s0)}.wf-filed{display:flex;gap:var(--s0);align-items:center;margin-top:var(--s2)}
+.wf-ask .assign{margin-top:var(--s2)}.wf-res .send{display:flex;flex-direction:column;gap:var(--s0)}.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);margin-top:var(--s0)}.apps button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:grid;justify-items:center;align-content:start;gap:.45rem;padding:var(--s1) .1rem;border-radius:var(--r2);font-size:var(--t0);line-height:1.2;text-align:center;transition:background-color var(--d2),transform var(--d1)}.apps button:hover{background:var(--panel2)}.apps button:active{transform:scale(.95)}
+.appi{width:3.25rem;height:3.25rem;display:grid;place-items:center;flex:none}.appi img{width:100%;height:100%;object-fit:contain;display:block}.appi.tile,.appi.plain{border-radius:28%}.appi.tile img{width:70%;height:70%}.appi.plain{background:var(--panel2);color:var(--ink2)}.appi.plain .i{width:1.4rem;height:1.4rem}.chk.app .an{display:flex;align-items:center;gap:var(--s2)}.chk.app .appi{width:2.1rem;height:2.1rem}.chk.app .appi.plain .i{width:1rem;height:1rem}
+.wf-filed{display:flex;gap:var(--s0);align-items:center;margin-top:var(--s2)}
 
 /* ---------- chats ---------- */
 .cv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(16rem,min(38.2%,26rem)) minmax(0,1fr);gap:var(--s2)}
@@ -797,6 +799,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h10"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M18 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 18V8a1.5 1.5 0 0 1 1.5-1.5H11M14.5 4.5h5v5M19 5l-8 8"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z"/></symbol>
 <symbol id="i-arch" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v9.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
 <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 4a8.5 8.5 0 1 0 9 9h-9z"/><path d="M15 3.6A8.5 8.5 0 0 1 20.4 9H15z"/></symbol>
@@ -2446,14 +2449,23 @@ function linkMenu(el) {
 }
 // Where the file can go. On a phone the app hands it over; on a computer it saves
 // the file, shows it in its folder and opens the site to drop it on.
-const SEND = { drive: ['Drive', 'https://drive.google.com/drive/my-drive'], whatsapp: ['WhatsApp', 'https://web.whatsapp.com/'], claude: ['Claude', 'https://claude.ai/new'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'] };
+const SEND = { drive: ['Google Drive', 'https://drive.google.com/drive/my-drive'], whatsapp: ['WhatsApp', 'https://web.whatsapp.com/'], claude: ['Claude', 'https://claude.ai/new'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'] };
 const sendTo = () => String(SET.sendTo ?? DEF.sendTo).split(',').filter(k => SEND[k]);
 // What the phone's apps take: { claude: { zip: true, text: true }, … }. Only installed ones.
 let APPS = null; window.CVShare?.apps().then(a => { APPS = a; if (S.wf.built) render(); }).catch(() => {});
+// The real icon of an app that is installed here, read from the phone or from
+// Windows. The app holds no logos of its own: most companies don't allow that.
+let ICONS = {}; window.CVIcons?.(Object.values(SEND).map(x => x[0])).then(r => { ICONS = r; if (S.wf.built) render(); }).catch(() => {});
+function appIcon(k) {
+  const a = APPS?.[k]?.icon, w = ICONS[SEND[k][0]];
+  if (a && /^[A-Za-z0-9+/=]+$/.test(a)) return `<span class="appi"><img src="data:image/png;base64,${a}" alt=""></span>`;
+  if (w && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(w.src)) return `<span class="appi ${w.tile ? 'tile' : ''}" ${w.tile ? `style="background:${w.tile}"` : ''}><img src="${w.src}" alt=""></span>`;
+  return `<span class="appi plain">${icon('open')}</span>`;
+}
 function sendRow(B) {
   const phone = !!window.CVShare, ks = sendTo().filter(k => phone ? APPS && APPS[k] : window.CVOpen);
   return `<div class="acts">${phone ? `<button class="btn pri wide" data-act="wfShare">${icon('share', 's')}Share</button>` : ''}
-      ${ks.length ? `<div class="wide send"><span class="small muted">${phone ? 'Send straight to' : 'Save it, then open'}</span><div class="chips">${ks.map(k => `<button class="chip" data-act="wfSend" data-k="${k}">${SEND[k][0]}</button>`).join('')}</div></div>` : ''}
+      ${ks.length ? `<div class="wide send"><span class="small muted">${phone ? 'Send straight to' : 'Save it, then open'}</span><div class="apps">${ks.map(k => `<button data-act="wfSend" data-k="${k}" title="${k === 'drive' ? 'Save to' : phone ? 'Send to' : 'Save it and open'} ${SEND[k][0]}">${appIcon(k)}<span>${SEND[k][0]}</span></button>`).join('')}</div></div>` : ''}
       <button class="btn wide ${phone ? '' : 'pri'}" data-act="wfExport">${icon('down', 's')}${phone ? 'Save to this phone' : 'Save'}</button><button class="btn wide ghost" data-act="wfCopy">${icon('copy', 's')}Copy the text</button></div>`;
 }
 async function wfHand(k) {
@@ -3013,7 +3025,7 @@ function vSettings() {
     <p class="small muted">It looks like <b id="aiEg">${esc(eg())}.${AI_FMTS[SET.aiFmt] ? SET.aiFmt : 'zip'}</b></p>` : ''}
     <label>Kind of file<select data-set="aiFmt">${Object.entries(AI_FMTS).map(([k, l]) => opt('aiFmt', k, l)).join('')}</select></label>
     <p class="small muted">The project's name is cleaned in the file name too, so it never gives a client away. If an AI app doesn't take a zip, pick the text file.</p></div>
-    <div class="card"><b>Send it to</b>${Object.entries(SEND).map(([k, [l]]) => `<label class="chk"><input type="checkbox" data-send="${k}" ${sendTo().includes(k) ? 'checked' : ''}>${l}</label>`).join('')}
+    <div class="card"><b>Send it to</b>${Object.entries(SEND).map(([k, [l]]) => `<label class="chk app"><input type="checkbox" data-send="${k}" ${sendTo().includes(k) ? 'checked' : ''}><span class="an">${appIcon(k)}${l}</span></label>`).join('')}
     <p class="small muted">${window.CVShare ? 'These get their own button when the file is ready, if they are on this phone. Share shows all your other apps.' : 'These get their own button when the file is ready. The app saves the file, shows it in its folder and opens the site, so you can drop it in.'}</p></div>`;
   const save = () => `<div class="card">
     <label>Name of the folder<input data-set="vault" value="${esc(SET.vault)}"></label>

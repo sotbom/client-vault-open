@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the main window may do: save files the user picks, hand a finished file to another app, open links in the browser, use the device's key store, read a copied Cloudflare key when asked, and set up the person's own Cloudflare account.",
+  "description": "What the main window may do: save files the user picks, hand a finished file to another app, show the icons of the apps it can go to, open links in the browser, use the device's key store, read a copied Cloudflare key when asked, and set up the person's own Cloudflare account.",
   "windows": [
     "main"
   ],
@@ -19,6 +19,7 @@
     "allow-share-apps",
     "allow-share-put",
     "allow-share-send",
+    "allow-app-icons",
     "clipboard-manager:allow-read-text",
     "clipboard-manager:allow-write-text"
   ]

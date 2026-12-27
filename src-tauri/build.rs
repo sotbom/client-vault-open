@@ -11,6 +11,7 @@ fn main() {
             "share_apps",
             "share_put",
             "share_send",
+            "app_icons",
         ]),
     ))
     .expect("could not prepare the Tauri build");

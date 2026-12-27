@@ -1,4 +1,5 @@
 mod cloud;
+mod icons;
 mod keys;
 mod share;
 
@@ -17,7 +18,8 @@ pub fn run() {
             cloud::cloud_send,
             share::share_apps,
             share::share_put,
-            share::share_send
+            share::share_send,
+            icons::app_icons
         ]);
 
     #[cfg(target_os = "android")]
