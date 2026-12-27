@@ -18,7 +18,7 @@
   --bg:#050807;--panel:#0c1210;--panel2:#141c19;--sunk:#1c2622;--t-bg:#17211d;
   --line:rgba(226,255,241,.08);--line2:rgba(226,255,241,.16);
   --ink:#eef6f2;--ink2:#a9b8b1;--ink3:#7d8d86;
-  --neon:#1ff78b;--neon-h:#6dffb6;--neon-ink:#02140b;--lock:#00c25d;
+  --neon:#1ff78b;--neon-h:#6dffb6;--neon-ink:#02140b;--lock:#0dff83;--hole:#00a656;
   --accent:#2dfc95;--accent-soft:rgba(45,252,149,.11);--accent-line:rgba(45,252,149,.36);
   --mine:#0b3323;--mine-ink:#e9fff4;
   --gold:#ffd166;--gold-soft:rgba(255,209,102,.13);--or:#ffab5e;--or-soft:rgba(255,150,60,.17);
@@ -33,7 +33,7 @@
   --bg:#ffffff;--panel:#f3f7f5;--panel2:#e9f0ec;--sunk:#dde7e2;--t-bg:#ffffff;
   --line:rgba(8,38,24,.09);--line2:rgba(8,38,24,.18);
   --ink:#0a1811;--ink2:#435349;--ink3:#64736b;
-  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#00c25d;
+  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#0dff83;--hole:#00a656;
   --accent:#00733f;--accent-soft:rgba(0,214,104,.14);--accent-line:rgba(0,150,76,.4);
   --mine:#d3fbe3;--mine-ink:#07210f;
   --gold:#855400;--gold-soft:rgba(255,190,60,.22);--or:#9a4300;--or-soft:rgba(255,140,40,.2);
@@ -48,7 +48,7 @@
   --bg:#ffffff;--panel:#f3f7f5;--panel2:#e9f0ec;--sunk:#dde7e2;--t-bg:#ffffff;
   --line:rgba(8,38,24,.09);--line2:rgba(8,38,24,.18);
   --ink:#0a1811;--ink2:#435349;--ink3:#64736b;
-  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#00c25d;
+  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#0dff83;--hole:#00a656;
   --accent:#00733f;--accent-soft:rgba(0,214,104,.14);--accent-line:rgba(0,150,76,.4);
   --mine:#d3fbe3;--mine-ink:#07210f;
   --gold:#855400;--gold-soft:rgba(255,190,60,.22);--or:#9a4300;--or-soft:rgba(255,140,40,.2);
@@ -199,7 +199,8 @@ pre.src{margin:0;font:400 .85rem/1.62 var(--mono);white-space:pre-wrap;overflow-
 .gold>*>.sh:first-child{margin-top:0}
 
 /* ---------- the padlock ---------- */
-.lock{width:var(--s6);height:auto;overflow:visible}.lock .tile,.lock .hole{fill:var(--lock)}
+.lock{width:var(--s6);height:auto;overflow:visible}.lock .tile,.logo .tile{fill:var(--lock)}.hole{fill:var(--hole);stroke:var(--hole);stroke-linejoin:round}
+.lock .cast{filter:url(#lk178)}.lock.busy .cast{filter:none}
 .lock .shk{transform-box:fill-box;transform-origin:100% 77%;transform:rotate(0);transition:transform var(--d4) var(--spring)}
 .lock.open .shk,.drop:hover .lock .shk,body.dragging .drop .lock .shk{transform:translateY(-9px) rotate(16deg)}
 .lock.snap .shk{animation:snap 987ms var(--spring) 233ms backwards}
@@ -262,7 +263,6 @@ body.dragging .drop::after{opacity:1;transform:none}
 @keyframes scan{from{transform:translateY(-100%)}90%{opacity:1}to{transform:translateY(262%);opacity:0}}
 .wf-res{animation:enter var(--d4) var(--ease) backwards;--dx:0;--dy:var(--s4)}
 .wf-res .hd{display:flex;gap:var(--s2);align-items:center}.wf-res .hd .lock{width:2.618rem;margin:0 .3rem}.wf-res .hd b{display:block;overflow-wrap:anywhere}
-.wf-res .hole{fill:var(--panel)}
 .wf-res .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1);margin-top:var(--s3)}
 .wf-res .acts .btn{padding:0 var(--s1)}
 .wf-res .acts .wide{grid-column:1/-1}.wf-res .x{display:none;margin-left:auto}
@@ -271,6 +271,18 @@ body.dragging .drop::after{opacity:1;transform:none}
 .wf-ask .assign{margin-top:var(--s2)}.wf-res .send{display:flex;flex-direction:column;gap:var(--s0)}.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);margin-top:var(--s0)}.apps button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:grid;justify-items:center;align-content:start;gap:.45rem;padding:var(--s1) .1rem;border-radius:var(--r2);font-size:var(--t0);line-height:1.2;text-align:center;transition:background-color var(--d2),transform var(--d1)}.apps button:hover{background:var(--panel2)}.apps button:active{transform:scale(.95)}
 .appi{width:3.25rem;height:3.25rem;display:grid;place-items:center;flex:none}.appi img{width:100%;height:100%;object-fit:contain;display:block}.appi.tile,.appi.plain{border-radius:28%}.appi.tile img{width:70%;height:70%}.appi.plain{background:var(--panel2);color:var(--ink2)}.appi.plain .i{width:1.4rem;height:1.4rem}.chk.app .an{display:flex;align-items:center;gap:var(--s2)}.chk.app .appi{width:2.1rem;height:2.1rem}.chk.app .appi.plain .i{width:1rem;height:1rem}
 .wf-filed{display:flex;gap:var(--s0);align-items:center;margin-top:var(--s2)}
+
+/* a quick draft: what goes to the AI, as one page of text */
+.qd-new{max-width:46rem;display:grid;gap:var(--s2)}.qd-new h2{font-size:var(--t3);letter-spacing:-.025em}
+.qd-f{display:grid;gap:var(--s1)}.qd-f textarea{overflow:auto;max-height:50vh}.qd-f #qdPv b{color:var(--accent)}.qd-more+.qd-w,.qd-f+.qd-w{margin-top:var(--s1)}
+.qd-ask{flex:1 1 100%}.qd-b{gap:var(--s2);padding-top:var(--s3)}.qd-b>*{flex:none}
+.qd-d{line-height:1.55;overflow-wrap:anywhere;display:grid;gap:.2rem;max-width:44rem}.qd-d textarea{background:var(--panel)}
+.qd-q{font-weight:550}.qd-a{color:var(--ink2);font-size:.92rem;margin-top:var(--s1)}.qd-d h3{font-size:var(--t0);color:var(--ink2);font-weight:550;margin:var(--s2) 0 0}
+.qd-r{white-space:pre-wrap;cursor:pointer;border-radius:var(--r1);padding:.14rem .4rem;margin:0 -.4rem;transition:background-color var(--d2),opacity var(--d3)}.qd-r:hover{background:var(--panel2)}
+.qd-r b{font-weight:600;color:var(--info)}.qd-r b.me{color:var(--accent)}.qd-r b[data-act]{text-decoration:underline dotted;text-underline-offset:.2em}.qd-r b::after{content:":"}
+.qd .selbar [data-act=selDone]{display:none}.qd-b.pick .qd-d>:not(.qd-r,h3),.qd-b.pick>:not(.qd-d){display:none}.qd-r.selm{padding-left:.8rem;box-shadow:inset 3px 0 0 var(--line2)}.qd-r.selm.on{background:var(--info-soft);box-shadow:inset 3px 0 0 var(--info)}.qd-am{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap;color:var(--gold);font-weight:500;margin-top:var(--s1)}
+.qd-r.out{opacity:.4;text-decoration:line-through}.qd-more{display:flex;gap:var(--s1);flex-wrap:wrap}.qd-w form,.qd-w .chips{margin-top:var(--s1)}
+.qd-tip{display:grid;gap:var(--s1)}.qd-tip p{font-size:.95rem}.qd-tip h3{font-size:1.08rem}.wf-res.qd-go{position:static;animation:none;background:var(--panel);border-radius:var(--r3);padding:var(--s2) var(--s3);box-shadow:none;max-height:none}
 
 /* ---------- chats ---------- */
 .cv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(16rem,min(38.2%,26rem)) minmax(0,1fr);gap:var(--s2)}
@@ -658,7 +670,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
   .wf-home{display:flex;flex-direction:column;align-items:stretch;min-height:100%;gap:var(--s3)}
   .drop h2{text-wrap:balance}.wf-drop{flex:1.618;min-height:24rem;padding:var(--s4) var(--s3)}
   .wf-drop h2{font-size:var(--t4)}
-  .wf-drop .row{width:100%;flex-direction:column}.wf-drop .btn{width:100%;max-width:21rem}
+  .wf-drop .row{width:100%;max-width:21rem;gap:var(--s1)}.wf-drop .btn{flex:1 1 0;padding:0 var(--s1);font-size:1rem}.wf-drop .btn.pri{flex:1 1 100%;font-size:1.08rem}.wf-drop [data-act=qdPaste]{flex-grow:1.3}
   .wf-home .wf-steps{flex-direction:row;gap:var(--s1);padding:0 var(--s1)}
   .wf-home .wf-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:0;text-align:center}
   .wf-home .wf-steps li b{font-size:var(--t0);font-weight:500;line-height:1.25;min-height:0}.wf-home .wf-steps li small{display:none}
@@ -677,6 +689,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
   .wf-me{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--s1))}.wf-me::-webkit-scrollbar{display:none}.wf-me>*{flex:none}.wf-me .chip{min-height:1.9rem}
   /* the finished file comes up as a sheet */
   .wf-res{position:fixed;left:0;right:0;bottom:0;z-index:31;border-radius:var(--r4) var(--r4) 0 0;padding:var(--s4) var(--s3) var(--s3);max-height:85vh;overflow:auto;background:var(--panel);box-shadow:var(--lift);animation:sheetUp var(--d4) var(--ease) backwards}
+  .wf-res.qd-go{padding:var(--s1) var(--s2) 0;border-radius:var(--r3);background:none}.qd-go .appi{width:2.6rem;height:2.6rem}.qd-go .apps button{padding:.2rem .1rem;gap:.25rem}.qd .wf-me{margin-inline:0}.qd-go>.small,.qd-ask>.small{display:none}.qd-ask{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.qd-ask::-webkit-scrollbar{display:none}.qd-ask>*{flex:none}.qd-ask .chip{min-height:1.9rem}
   .wf-res.shut,.wf-res.shut+.scrim{display:none}.wf-res .x{display:grid}
   .scrim{display:block;position:fixed;inset:0;z-index:30;background:var(--scrim);border:0;animation:fade var(--d3)}
   /* chats: the list, then the chat slides over it */
@@ -689,7 +702,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
   .cv-back{display:grid!important;margin-left:-.5rem;margin-right:-.5rem}
   .cv-h{padding:var(--s1) var(--s2);gap:.35rem}.cv-h .cv-av{width:2.4rem;height:2.4rem;font-size:.8rem}.cv-h .it{flex:1 1 4.5rem}
   .cv-h .btn .w{display:none}.cv-h .btn{width:2.5rem;height:2.5rem;padding:0;border-radius:50%}
-  .cv-h .btn.pri .w{display:inline}.cv-h .btn.pri{width:auto;padding:0 var(--s2);border-radius:2rem}
+  .cv-h .btn.qd-mk .w{display:inline}.cv-h .btn.qd-mk{width:auto;padding:0 var(--s2);border-radius:2rem;height:2.25rem}.cv-h .btn.pri .w{display:inline}.cv-h .btn.pri{width:auto;padding:0 var(--s2);border-radius:2rem}
   .find{order:9;flex:1 1 100%;width:100%;display:none}.find.on{display:block;animation:rise var(--d3) var(--ease)}
   .cv-b{max-width:86%}
   .cv-body{padding:var(--s1) var(--s2) var(--s2);margin:0 .2rem;border-radius:var(--r2)}
@@ -751,7 +764,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 }
 @keyframes sheetUp{from{transform:translateY(100%)}}
 @keyframes flowY{to{transform:translateY(262%)}}
-@media (max-width:899px) and (min-width:600px){.wf-drop .row{flex-direction:row}.wf-drop .btn{width:auto}#view{padding-inline:var(--s4)}}
+@media (max-width:899px) and (min-width:600px){#view{padding-inline:var(--s4)}}
 
 /* G2 (curvature-continuous) corners, like Apple's, where supported */
 @supports (corner-shape:squircle){
@@ -767,7 +780,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <body>
 <div id="app">
   <aside id="side" aria-label="Main navigation">
-    <div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="#00c25d"/><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/><circle cx="17" cy="20.93" r="1.91" fill="#00c25d"/></svg><b>Client Vault</b></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect class="tile" width="34" height="34"/><g filter="url(#lk34)"><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/></g><g class="hole"><circle cx="17" cy="19.59" r="1.86" stroke="none"/><path d="M16.4 20.26 15.74 23.78H18.26L17.6 20.26Z" stroke-width=".53"/></g></svg><b>Client Vault</b></div>
     <nav id="nav"></nav>
     <p class="sfoot">Your chats are read on this device.</p>
   </aside>
@@ -784,6 +797,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <div id="toasts" aria-live="polite"></div>
 <input type="file" id="fileIn" multiple hidden>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="lk34" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy=".53" stdDeviation=".66" flood-color="#00502a" flood-opacity=".5"/></filter><filter id="lk178" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="2.8" stdDeviation="3.5" flood-color="#00502a" flood-opacity=".5"/></filter>
 <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.8.7 2.8 2.4 3 5.2"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
@@ -902,6 +916,8 @@ const NB = /[\u00a0\u202f\u2007\u2009]/g;
 const DIRS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 const DT = '(\\d{1,4})[\\/.\\-](\\d{1,2})(?:[\\/.\\-](\\d{1,4}))?,?\\s+(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?(?:\\s*([AaPp])\\.?\\s?[Mm]\\.?)?';
 const RE_IOS = new RegExp('^\\[' + DT + '\\]\\s*(.*)$');
+// Copied in WhatsApp on a computer the time comes first: [9:38 pm, 26/08/2026] Name:
+const RE_PC = new RegExp('^\\[(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?(?:\\s*([AaPp])\\.?\\s?[Mm]\\.?)?,\\s*(\\d{1,4})[\\/.\\-](\\d{1,2})(?:[\\/.\\-](\\d{1,4}))?\\]\\s*(.*)$');
 const RE_AND = new RegExp('^' + DT + '\\s*[-\u2013]\\s(.*)$');
 const ATT_AND = /^(.+?\.[A-Za-z0-9]{1,6})\s\((?:file attached|archivo adjunto|fichier joint|Datei angehängt|arquivo anexado|file allegato)\)$/i;
 const OMIT = /(?:^|\s)(image|video|audio|sticker|GIF|document|Contact card) omitted$/i;
@@ -910,6 +926,7 @@ function head(line) {
   const l = line.replace(NB, ' ').replace(/^[\u200e\u200f\ufeff]+/, '');
   let m = l.match(RE_IOS), f = 'ios';
   if (!m) { m = l.match(RE_AND); f = 'android'; }
+  if (!m && (m = l.match(RE_PC))) return { f: 'android', d: [m[5], m[6], m[7]], t: [+m[1], +m[2], +(m[3] || 0)], ap: m[4] ? m[4].toLowerCase() : '', rest: m[8] };
   if (!m) return null;
   return { f, d: [m[1], m[2], m[3]], t: [+m[4], +m[5], +(m[6] || 0)], ap: m[7] ? m[7].toLowerCase() : '', rest: m[8] };
 }
@@ -1030,6 +1047,7 @@ function knowMe(name, on, chat) {
 }
 // One chat to pick a name in: one waiting in the inbox, or a filed project.
 function whoChat(id) {
+  if (id === 'qd') return S.qd && { id, label: '', chats: [], people: S.qd.p.people, me: S.qd.me, set: v => { S.qd.me = v; } };
   if (!id.startsWith('p:')) { const it = item(id); return it && { id, label: it.name, chats: chatOf(it) ? [it.name] : [], people: it.p.people, me: it.me, set: v => { it.me = v; } }; }
   const t = findProj(id.slice(2)); if (!t) return null;
   const msgs = [...S.store[t.p.id].msgs].filter(([k, m]) => !m.system && m.sender && !OWN[k]).map(([, m]) => m);
@@ -1442,11 +1460,11 @@ function mdHtml(src, files) {
 }
 
 /* ---------- drawing the screen ---------- */
-// The app icon: a white padlock on green. In lockArt the shackle is its own part, so it
+// The app icon: a white padlock with a keyhole on neon green, and a soft shadow so the white stays clear. In lockArt the shackle is its own part, so it
 // can lift when files hover over a drop zone and snap shut when work is done.
-const LOCK_SHK = '<path d="M23.27 57V30.59a21.23 21.23 0 0 1 42.46 0V57" fill="none" stroke="currentColor" stroke-width="14.73"/>', LOCK_BODY = '<rect x="2.44" y="42.87" width="84.12" height="66.13" rx="17.68" fill="currentColor"/><circle class="hole" cx="44.5" cy="75.94" r="9.46"/>';
-const lockArt = (cls = '') => `<svg class="lock ${cls}" viewBox="0 0 178 178" aria-hidden="true"><rect class="tile" width="178" height="178" rx="41"/><g transform="translate(44.5 33.5)" color="#fff"><g class="shk">${LOCK_SHK}</g>${LOCK_BODY}</g></svg>`;
-const logo = () => `<svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="#00c25d"/><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/><circle cx="17" cy="20.93" r="1.91" fill="#00c25d"/></svg>`;
+const LOCK_SHK = '<path d="M23.27 57V30.59a21.23 21.23 0 0 1 42.46 0V57" fill="none" stroke="currentColor" stroke-width="14.73"/>', LOCK_BODY = '<rect x="2.44" y="42.87" width="84.12" height="66.13" rx="17.68" fill="currentColor"/>', LOCK_HOLE = '<g class="hole"><circle cx="44.5" cy="69.33" r="9.22" stroke="none"/><path d="M41.54 72.62 38.25 90.07H50.75L47.46 72.62Z" stroke-width="2.63"/></g>';
+const lockArt = (cls = '') => `<svg class="lock ${cls}" viewBox="0 0 178 178" aria-hidden="true"><rect class="tile" width="178" height="178" rx="41"/><g transform="translate(44.5 33.5)" color="#fff"><g class="cast"><g class="shk">${LOCK_SHK}</g>${LOCK_BODY}</g>${LOCK_HOLE}</g></svg>`;
+const logo = () => `<svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect class="tile" width="34" height="34"/><g filter="url(#lk34)"><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/></g><g class="hole"><circle cx="17" cy="19.59" r="1.86" stroke="none"/><path d="M16.4 20.26 15.74 23.78H18.26L17.6 20.26Z" stroke-width=".53"/></g></svg>`;
 const avatar = n => `<span class="cv-av" style="--c:${col(n)}">${esc(initials(n))}</span>`;
 const blank = (h, p, acts) => `<div class="blank"><div class="art">${lockArt('snap')}</div><h2>${h}</h2><p>${p}</p><div class="row">${acts}</div></div>`;
 const isPhone = () => matchMedia('(max-width:899px)').matches;
@@ -1501,7 +1519,7 @@ function placeInd() {
 // On a phone, Android's back button first closes what is open (the More sheet,
 // the finished file, a chat, a client, a note) and only then leaves the app.
 let backOn = false, backSkip = 0;
-const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
+const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
 function syncBack() {
   const on = isPhone() && !!openPart();
   try { if (on && !backOn) { backOn = true; history.pushState({ cv: 1 }, ''); } else if (!on && backOn) { backOn = false; backSkip++; history.back(); } } catch (e) { backOn = false; }
@@ -1509,7 +1527,7 @@ function syncBack() {
 addEventListener('popstate', () => {
   if (backSkip) { backSkip--; if (backOn && !history.state?.cv) history.pushState({ cv: 1 }, ''); return; }
   backOn = false;
-  const p = openPart(); if (p) ({ tour: () => T.i ? tourGo(T.i - 1) : tourEnd(), gate: ACT.gBack, more: ACT.more, file: ACT.wfShut, fileask: ACT.wfAskNo, cv: ACT.cvBack, cl: ACT.clBack, v: ACT.vBack, hub: ACT.hubBack })[p]();
+  const p = openPart(); if (p) ({ tour: () => T.i ? tourGo(T.i - 1) : tourEnd(), gate: ACT.gBack, more: ACT.more, quick: ACT.qdClose, file: ACT.wfShut, fileask: ACT.wfAskNo, cv: ACT.cvBack, cl: ACT.clBack, v: ACT.vBack, hub: ACT.hubBack })[p]();
 });
 // While the phone's keyboard is open the tab bar steps aside. Android shrinks
 // the page for the keyboard, so a much shorter page with a field in use is it.
@@ -2300,6 +2318,7 @@ const wfItems = () => S.wf.items.map(item).filter(Boolean);
 // (often a group's) still comes out of the text.
 const wfName = it => it.done ? it.done.c : it.name;
 function wfSrc() {
+  if (S.qd?.open) return quickSrc(S.qd);
   const out = new Map();
   for (const it of wfItems()) {
     const n = wfName(it), c = out.get(n) || { name: n, also: [], projects: [] }, p = it.done ? it.done.p : 'WhatsApp chat', k = c.projects.filter(x => x.base === p).length;
@@ -2310,7 +2329,7 @@ function wfSrc() {
 const wfSig = () => JSON.stringify([dc(), setNames().map(x => x.k), wfItems().map(i => [i.me, i.done && i.done.pid]), OWNV, SET.aiName, SET.aiFmt, SET.work]);
 function wfReset() { S.wf = { files: [], items: [], sel: null, uploading: false, extracting: false, extracted: false, dec: false, flash: false, building: false, built: null, ask: null, later: [], other: 0, toBottom: false }; }
 async function wfUpload(list) {
-  const W = S.wf; W.extracted = false; W.dec = false; W.built = null;
+  const W = S.wf; W.extracted = false; W.dec = false; W.built = null; if (S.qd) S.qd.open = false;
   const entries = list.map(f => ({ id: uid(), name: f.name, size: f.size, done: false }));
   W.files.push(...entries); W.uploading = true; render();
   const job = importFiles(list, { stay: true });
@@ -2356,6 +2375,7 @@ function wfBubble(k, m, st, it, ctx, cont) {
   return `<div class="cv-b ${m.me ? 'me' : ''}${cont ? ' cont' : ''}${dec ? '' : selCls(k)} ${out ? 'out' : ''} ${m.pasted && Date.now() - m.pasted < 4000 ? 'flashnew' : ''}" ${dec ? `data-act="wfDrop" data-k="${esc(k)}" title="Tap to ${out ? 'include' : 'exclude'} this message"` : selAttr(k)}>${nameHtml}${att}${txt ? `<div class="cv-t">${txt}</div>` : ''}<span class="cv-tm">${out ? 'excluded · ' : ''}${m.pasted ? '<span class="pz">pasted</span> · ' : ''}${hm(m.ts)}${m.edited ? ' · edited' : ''}</span></div>`;
 }
 function vStart() {
+  if (S.qd?.open) return vQuick();
   const W = S.wf;
   if (W.built && W.built.sig !== wfSig()) W.built = null;
   const its = wfItems(), work = W.extracted && its.length;
@@ -2363,7 +2383,7 @@ function vStart() {
   top('Start', work ? '' : 'From a WhatsApp chat to a file any AI can read, without the private details.', W.files.length ? `<button class="btn" data-act="wfReset" aria-label="Start over">${icon('back', 's')}<span class="w">Start over</span></button>` : '');
   const steps = [['Upload', 'The chat zip you exported from WhatsApp'], ['Read', 'Every message, photo and file in order'], ['Declutter', 'Names, numbers and amounts are replaced'], ['Create', 'One clean zip, ready to share']];
   const stepsHtml = `<ol class="wf-steps">${steps.map(([x, d], i) => `<li class="${i < stage ? 'd' : i === stage ? 'c' : ''}"><span>${i < stage ? icon('check', 's') : i + 1}</span><b>${x}</b><small>${d}</small></li>`).join('')}</ol>`;
-  if (!W.files.length) return `<section class="gold wf-home"><div class="drop wf-drop" data-act="pick" tabindex="0" role="button" aria-label="Upload your chat export">${lockArt('snap')}<h2>Drop in a chat</h2><p>Export it from WhatsApp with media, then open the zip here. ${signedIn() ? 'It is locked before it syncs.' : 'It never leaves this device.'}</p><div class="row"><button class="btn pri lg" data-act="pick">Choose file</button><button class="btn lg ghost" data-act="wfSample">Try a sample</button></div></div><div class="wf-more">${stepsHtml}${tourSeen() ? '' : `<div class="tour-c" data-key="tourc">${icon('play')}<span class="sp"><b>See how it works</b><small>Six short steps</small></span><button class="btn sm" data-act="tour">Show me</button><button class="x" data-act="tourSkip" aria-label="No, thanks">${icon('x', 's')}</button></div>`}</div></section>`;
+  if (!W.files.length) return `<section class="gold wf-home"><div class="drop wf-drop" data-act="pick" tabindex="0" role="button" aria-label="Upload your chat export">${lockArt('snap')}<h2>Drop in a chat</h2><p>Export it from WhatsApp with media, then open the zip here. ${signedIn() ? 'It is locked before it syncs.' : 'It never leaves this device.'}</p><div class="row"><button class="btn pri lg" data-act="pick">Choose file</button><button class="btn lg" data-act="qdPaste">Paste messages</button>${S.qd ? '<button class="btn lg ghost" data-act="qdOpen">Open your draft</button>' : '<button class="btn lg ghost" data-act="wfSample">Try a sample</button>'}</div></div><div class="wf-more">${stepsHtml}${tourSeen() ? '' : `<div class="tour-c" data-key="tourc">${icon('play')}<span class="sp"><b>See how it works</b><small>Six short steps</small></span><button class="btn sm" data-act="tour">Show me</button><button class="x" data-act="tourSkip" aria-label="No, thanks">${icon('x', 's')}</button></div>`}</div></section>`;
   if (!work) return `<section class="gold wf-home"><div class="wf-files ${W.uploading ? 'busy' : ''}">${W.files.map(f => `<div class="up ${f.done ? 'ok' : ''}" data-key="${f.id}"><span class="upi">${icon(f.done ? 'check' : 'file')}</span><div class="upm"><b>${esc(f.name)}</b><small>${size(f.size)} · ${f.done ? (f.chats ? `${plural(f.chats, 'chat')} found` : 'uploaded') : `<span data-upt="${f.id}">0%</span>`}</small><div class="upbar"><i data-up="${f.id}" style="width:${f.done ? 100 : 0}%"></i></div></div></div>`).join('')}
     ${W.other ? `<p class="small muted">${plural(W.other, 'other file')} in Chats, not filed yet.</p>` : ''}
     ${W.uploading ? '' : `<div class="wf-go">${its.length ? `<button class="btn pri lg" data-act="wfExtract" ${W.extracting ? 'disabled' : ''}>${icon('chat', 's')}${W.extracting ? 'Opening…' : `Read ${plural(its.reduce((n, i) => n + i.p.msgs.filter(m => !m.system).length, 0), 'message')}`}</button>` : ''}<button class="btn lg ghost" data-act="pick">Add another file</button></div>`}</div>${stepsHtml}</section>`;
@@ -2494,6 +2514,155 @@ async function wfCreate() {
   render(); if (!isPhone()) $('#wfRes')?.scrollIntoView?.({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' });
 }
 
+/* ---------- a quick draft from copied messages ---------- */
+// A few messages copied in WhatsApp and pasted on Start become a short text to
+// take to any AI: a question on top, then the messages, cleaned like the
+// AI-safe file. Without a file, so it can go straight into the AI's text box.
+// It lives in S.qd only. Nothing is saved unless the user keeps the messages.
+const QD_ASK = {
+  sum: ['Sum it up', 'Sum up these messages in a few short points: what the client wants, what was decided and what is still open.'],
+  quote: ['How much should I quote?', 'How much should I quote for this project? List the work in these messages with the hours for each part, then give a low, a fair and a high price. Say what you assumed, and ask me for what you still need, like my hourly rate.'],
+  todo: ['List my to-dos', 'List what I have to do after these messages as short to-dos. Add the date, file or number that goes with each one.'],
+  reply: ['Write a reply', 'Write a short, polite reply from me to these messages, in the same language. First list anything I should check or decide before I send it.'],
+  own: ['My own question', ''],
+};
+// For a price the AI should know who is asking, when Settings says what they do.
+const quickAsk = q => (q.ask === 'quote' && workLine() ? `I am ${workLine().slice(2)}. ` : '') + QD_ASK[q.ask][1];
+const looseKey = t => 'loose' + hash(t);
+const quickNew = () => ({ id: 'qd', kind: 'copied', name: 'Copied messages', p: { people: [], msgs: [] }, me: [], from: '', ask: 'sum', own: '', out: new Set(), marks: {}, amounts: false, no: uid(), open: true, kept: '', field: false, known: null });
+// What a paste holds. One message copied alone comes without its date and name,
+// and a selection made with the mouse can start in the middle of a message. That
+// text is kept too, as a message without a name.
+function quickRead(text) {
+  const L = String(text).replace(/\r\n?/g, '\n').split('\n'), i = L.findIndex(l => head(l)), p = i < 0 ? null : parseChat(L.slice(i).join('\n'), SET.order);
+  return { lead: (p ? L.slice(0, i) : L).join('\n').replace(DIRS, '').trim(), msgs: p ? fixYears(p.msgs).filter(m => !m.system && (m.text || m.attach || m.omitted)) : [] };
+}
+function quickAdd(q, text) {
+  const r = quickRead(text), have = new Set(q.p.msgs.map(m => m.loose ? 'l' + m.text : mkey(m))), all = q.p.msgs; let n = 0, dup = 0;
+  const put = (k, m) => { if (have.has(k)) dup++; else { have.add(k); all.push(m); n++; } };
+  const last = all.reduce((a, m) => Math.max(a, +m.ts), 0);
+  if (r.lead) put('l' + r.lead, { ts: new Date(r.msgs.length ? +r.msgs[0].ts - 1 : last ? last + 1 : Date.now()), sender: '', text: r.lead, loose: true });
+  for (const m of r.msgs) put(mkey(m), m);
+  all.sort((a, b) => a.ts - b.ts);
+  const was = q.p.people; q.p.people = [...new Set(all.filter(m => m.sender).map(m => m.sender))];
+  q.me = q.p.people.filter(x => was.includes(x) ? q.me.includes(x) : meIn(q.p.people).includes(x));
+  q.known = null; return { n, dup };
+}
+// The one "project" that the clean-up works on.
+function quickSrc(q) {
+  // Messages marked by hand come first, then who the sender is.
+  const msgs = new Map(); for (const m of q.p.msgs) { const k = m.loose ? looseKey(m.text) : mkey(m), w = q.marks[k] || (m.loose ? q.from : ''); msgs.set(k, { ...m, _k: k, whose: w, me: w ? w === 'me' : !m.loose && isMine(m, q.me) }); }
+  return [{ name: '', projects: [{ id: 'qd', name: '', st: { msgs, atts: new Map(), links: [], notes: [] } }] }];
+}
+// A name with no message in the paste can still be in its text. The app knows
+// the clients and people of the other chats, so it takes those out too. An
+// ordinary word that is also a name counts only with a capital.
+const WORD_NAMES = new Set('will may mark bill art rich grace hope faith joy rose jack frank grant chase sunny dawn april june august summer young long king price field west hill stone wood black white green brown gray grey baker cook page rice day best good star gold sky ray max pat dean drew miles wade reed'.split(' '));
+function knownNames() {
+  const people = new Set(), clients = new Set(S.clients.map(c => c.name));
+  for (const st of Object.values(S.store)) for (const m of st.msgs.values()) if (m.sender && !m.system && !m.me) people.add(m.sender);
+  for (const it of S.inbox) if (it.p && !it.done) { if (it.kind === 'chat') clients.add(it.name); for (const n of it.p.people) if (!it.me.includes(n)) people.add(n); }
+  return { people: [...people], clients: [...clients] };
+}
+function quickRules(q, P) {
+  const R = dcRules(P).filter(r => !(q.amounts && r.kind === 'amount')), here = new Set([...P.people.keys()].map(nameKey)), mine = myNames();
+  const add = (kind, n, words, rep) => {
+    const v = [...new Set(words)].filter(w => w.length >= 3 && /\p{L}/u.test(w) && !GENERIC.has(w.toLowerCase()) && !TOOLS.has(w.toLowerCase())).sort((a, b) => b.length - a.length); if (!v.length) return;
+    const key = kind + '|' + n.toLowerCase(), full = flatS(n); if (full.length >= 6 && !dc().keep.includes(key)) linkToks.push(full);
+    for (const [list, f] of [[v.filter(w => !WORD_NAMES.has(w.toLowerCase())), 'gi'], [v.filter(w => WORD_NAMES.has(w.toLowerCase())), 'g']]) if (list.length) R.push({ kind, re: new RegExp(B0 + '(?:' + list.map(reEsc).join('|') + ')' + B1, f), key: () => key, rep: () => rep });
+  };
+  const K = q.known ??= knownNames();
+  for (const n of K.clients) { const w = n.trim(); if (!PLAIN.has(w.toLowerCase()) && !TITLE_WORDS.has(w.toLowerCase())) add('client', w, [w, ...clientParts(w)], '[company]'); }
+  for (const n of K.people) { const k = nameKey(n); if (!here.has(k) && !mine.some(x => sameName(x.k, k))) { const w = n.replace(TITLE_RE, '').trim(); add('person', n, nameWords(w), '[name]'); } }
+  return R;
+}
+const joinAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+// Everything that the draft holds, in parts that the screen and the text share.
+function quickDraft(q) {
+  const src = quickSrc(q), P = dcPeople(src), rules = quickRules(q, P), found = new Map(), keep = new Set(dc().keep), ME = (dc().meLabel || '').trim() || 'Me';
+  const cut = t => scrub(t, rules, found).segs, days = [], theirs = new Set(); let mine = false, n = 0, day = null, first = null, last = null;
+  for (const [k, m] of src[0].projects[0].st.msgs) {
+    const out = q.out.has(k), p = P.people.get(m.sender), real = p && keep.has('person|' + p.name.toLowerCase());
+    const who = m.loose ? (m.me ? ME : m.whose ? 'Client' : '') : m.me ? ME : real ? p.name : p?.label || 'Client';
+    const d = m.loose ? '' : nice(m.ts); if (!day || (d && day.d !== d)) { if (day && !day.d) day.d = d; else days.push(day = { d, rows: [] }); }
+    const sent = m.omitted ? `(sent ${m.omitted === 'image' ? 'a photo' : m.omitted === 'media' ? 'a photo or file' : 'a ' + m.omitted})` : '';
+    const segs = [...(sent ? [{ t: sent + (m.text ? ' ' : '') }] : []), ...(m.attach ? [{ t: '(sent ' }, ...cut(m.attach), { t: ')' + (m.text ? ' ' : '') }] : []), ...(out ? scrub(m.text, rules).segs : cut(m.text))];
+    day.rows.push({ k, who, me: !!m.me, name: m.sender, segs, out });
+    if (out) continue; n++; if (who) { if (m.me) mine = true; else theirs.add(who); }
+    if (d) { first ??= m.ts; last = m.ts; }
+  }
+  const ask = q.ask === 'own' ? cut(q.own.replace(/\s+/g, ' ').trim()) : [{ t: quickAsk(q) }];
+  const labels = [...new Set([...found.values()].filter(f => !f.kept).map(f => f.rep).filter(r => /^\[/.test(r)))], who = [...theirs];
+  const when = first ? `, ${nice(first)}${nice(first) !== nice(last) ? ' to ' + nice(last) : ''}` : '';
+  const about = [n === 1 ? `This is one message from a work chat${when}.` : `These are ${n} messages from a work chat${when}.`,
+    mine && who.length ? `"${ME}" is me, and ${joinAnd(who.map(x => `"${x}"`))} ${who.length === 1 ? 'is' : 'are'} on the client's side.` : mine ? `"${ME}" is me.` : who.length ? `${joinAnd(who.map(x => `"${x}"`))} ${who.length === 1 ? 'is' : 'are'} on the client's side.` : '',
+    labels.length ? `Private details were replaced, like ${joinAnd(labels.slice(0, 3))}.` : ''].filter(Boolean).join(' ');
+  const plain = s => s.map(x => x.t).join('');
+  const text = [plain(ask), about, ...days.map(d => ({ d: d.d, l: d.rows.filter(r => !r.out).map(r => (r.who ? r.who + ': ' : '') + plain(r.segs)) })).filter(d => d.l.length).map(d => (d.d ? d.d + '\n' : '') + d.l.join('\n'))].filter(Boolean).join('\n\n');
+  return { ask, about, days, text, n, found, P, loose: q.p.msgs.some(m => m.loose), msgs: [...src[0].projects[0].st.msgs.values()], hid: [...found.values()].filter(f => f.kind === 'amount' && !f.kept).length };
+}
+// Keeping the messages puts them, as they were copied, with the chats that are
+// not filed yet. Kept again after adding more, it is still one item.
+function quickKeep(q) {
+  const msgs = q.p.msgs.filter(m => !m.loose), loose = q.p.msgs.filter(m => m.loose).map(m => m.text); let it = S.inbox.find(x => x.id === q.kept && !x.done);
+  if (msgs.length) {
+    const p = { format: 'android', order: SET.order, copied: false, msgs, people: q.p.people, warn: [] };
+    if (it) { it.p = p; it.me = q.me; } else { it = { id: uid(), kind: 'copied', name: 'Copied WhatsApp messages', p, me: q.me, ...defaultTarget('') }; S.inbox.unshift(it); q.kept = it.id; }
+  }
+  for (const w of ['me', 'them']) { const k = msgs.map(mkey).filter(x => q.marks[x] === w); if (k.length) setOwner(k, w); }
+  const have = new Set(S.inbox.filter(x => x.kind === 'text').map(x => x.text)); for (const t of loose) if (!have.has(t)) S.inbox.unshift({ id: uid(), kind: 'text', name: 'Note', text: t, ...defaultTarget('') });
+  return it || null;
+}
+// In a draft the marks stay with the draft, until the messages are kept.
+const ownPut = (keys, w) => { if (quickOn()) for (const k of keys) S.qd.marks[k] = w; else setOwner(keys, w); };
+const quickOn = () => S.view === 'start' && !!S.qd?.open;
+function quickSegs(segs, P) {
+  return segs.map(s => {
+    if (s.o === undefined) return esc(s.t); const k = esc(s.key), who = s.kind === 'person' && [...P.people.keys()].some(n => 'person|' + n.toLowerCase() === s.key);
+    if (s.kind === 'link') return `<span class="${s.kept ? 'lnk' : 'tag'}" data-act="wfLink" data-k="${k}" data-u="${esc(s.o)}" title="${s.kept ? '' : `Was: ${esc(s.o)}. `}Tap to choose how much of this link to keep">${esc(s.t)}</span>`;
+    if (s.kept) return `<span class="kept" data-act="dckeep" data-k="${k}" title="Kept as written. Tap to remove it.">${esc(s.o)}</span>`;
+    return who ? `<span class="rep" data-act="wfName" data-who="${k}" title="Was: ${esc(s.o)}. Tap to rename.">${esc(s.t)}</span>` : `<span class="tag" data-act="dckeep" data-k="${k}" title="Was: ${esc(s.o)}. Tap to put it back.">${esc(s.t)}</span>`;
+  }).join('');
+}
+const quickHow = () => isPhone() ? 'In WhatsApp, hold one message, tap the others, then tap Copy.' : 'In WhatsApp on your PC, select the messages with the mouse and press Ctrl+C.';
+function quickSees(text) {
+  if (!text.trim()) return quickHow();
+  const r = quickRead(text), who = [...new Set(r.msgs.map(m => m.sender))];
+  return r.msgs.length ? `<b>${plural(r.msgs.length, 'message')}</b> from ${esc(joinAnd(who))}` : 'There are no names or times in this text, so it goes in as one message.';
+}
+function vQuick() {
+  const q = S.qd, any = q.p.msgs.length;
+  top('Quick draft', any ? '' : 'A few messages become a short text for any AI, without the private details.', `<button class="btn" data-act="qdClose" aria-label="Back to Start">${icon('back', 's')}<span class="w">Back</span></button>`);
+  const form = `<form id="qdF" class="qd-f"><textarea id="qdT" data-keep rows="${any ? 4 : 9}" placeholder="Paste the messages here" aria-label="Copied messages"></textarea><p class="small muted" id="qdPv">${quickSees('')}</p><div class="row"><button class="btn pri ${any ? '' : 'lg'}">${any ? 'Add them' : 'Make the draft'}</button>${any ? '<button type="button" class="btn ghost" data-act="qdField">Cancel</button>' : ''}</div></form>`;
+  if (!any) return `<section class="card qd-new" data-key="qdnew"><h2>Paste your messages</h2>${form}</section>`;
+  S.fill = true; S.deep = 'deep'; const D = quickDraft(q);
+  const asks = `<div class="chips qd-ask"><span class="small muted">Ask the AI</span>${Object.entries(QD_ASK).map(([k, [l]]) => `<button class="chip ${q.ask === k ? 'on' : ''}" data-act="qdAsk" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const tip = 'Tap a name or a detail to change it, or a message to leave it out.', warn = "Names from this and your other chats are replaced. A name that the app hasn't seen stays, so have a quick look.", gone = "The draft isn't saved. It is gone when you close the app.";
+  const doc = `<div class="qd-d">${q.ask === 'own' ? `<textarea id="qdOwn" data-keep rows="2" placeholder="Type your question, or leave this empty to send only the messages" aria-label="Your question">${esc(q.own)}</textarea>` : `<p class="qd-q">${quickSegs(D.ask, D.P)}</p>`}<p class="qd-a">${esc(D.about)}</p>
+    ${q.amounts || (q.ask === 'quote' && D.hid) ? `<div class="qd-am"><span class="small">${q.amounts ? 'Amounts show in this draft.' : `${plural(D.hid, 'amount')} ${D.hid === 1 ? 'is' : 'are'} hidden. The AI can price better when it sees ${D.hid === 1 ? 'it' : 'them'}.`}</span><button class="btn sm" data-act="qdAmounts">${q.amounts ? 'Hide them' : D.hid === 1 ? 'Show it' : 'Show them'}</button></div>` : ''}
+    ${D.days.map((d, i) => `${d.d ? `<h3>${d.d}</h3>` : ''}${d.rows.map(r => `<div class="qd-r ${r.out ? 'out' : ''}${selCls(r.k)}" data-key="${esc(r.k)}" ${S.sel ? selAttr(r.k) : `data-act="qdOut" data-k="${esc(r.k)}" title="Tap to ${r.out ? 'bring it back' : 'leave it out'}"`}>${r.who ? `<b class="${r.me ? 'me' : ''}" ${r.name && !S.sel ? `data-act="wfName" data-who="${r.me ? 'me' : esc('person|' + r.name.toLowerCase())}" title="Was: ${esc(r.name)}. Tap to rename."` : ''}>${esc(r.who)}</b> ` : ''}<span>${S.sel ? esc(r.segs.map(x => x.t).join('')) : quickSegs(r.segs, D.P)}</span></div>`).join('')}`).join('')}</div>
+    ${q.field ? form : `<div class="qd-more"><button class="btn sm" data-act="qdMore">${icon('plus', 's')}Add more messages</button><button class="btn sm ghost" data-act="qdKeep">${icon('vault', 's')}Keep these messages</button></div>`}
+    <details class="qd-w"><summary>Take out another word</summary><form id="dcWordF"><span class="row" style="flex-wrap:nowrap"><input id="dcWord" data-keep placeholder="A name, a city, a code name" aria-label="Word to take out"><button class="btn">Take out</button></span></form>${dc().words.length ? `<div class="chips">${dc().words.map((w, i) => `<span class="chip">${esc(w)}<button class="x" data-act="dcdelword" data-i="${i}" aria-label="Stop removing ${esc(w)}">${icon('x', 's')}</button></span>`).join('')}</div>` : ''}</details>
+    <p class="small muted only-ph">${tip} ${warn} ${gone}</p>`;
+  const named = q.p.people.length;
+  const chat = `<section class="wf-chat qd" id="qd"><div class="cv-h"><button class="x cv-back" data-act="qdClose" aria-label="Back to Start">${icon('back')}</button><div class="it"><b>Your draft</b><small>${plural(D.n, 'message')}${named ? `, ${plural(named, 'person', 'people')}` : ''}</small></div><button class="btn sm qd-mk ${S.sel ? 'on' : ''}" data-act="${S.sel ? 'selDone' : 'selStart'}" title="Pick messages to mark as yours or the client's">${icon('select', 's')}<span class="w">${S.sel ? 'Done' : 'Mark mine'}</span></button>
+      ${named ? `<div class="chips wf-me"><span class="small muted">You are</span>${meChips(q)}</div>` : ''}${D.loose ? `<div class="chips wf-me"><span class="small muted">${named ? 'Without a name' : 'Who wrote it?'}</span>${[['client', 'The client'], ['me', 'Me']].map(([k, l]) => `<button class="chip ${q.from === k ? 'on' : ''}" data-act="qdFrom" data-k="${k}">${l}</button>`).join('')}</div>` : ''}${S.sel ? '' : asks}</div>
+    ${ownBar('qd' + q.no, D.msgs.filter(m => !m.loose), m => m.me)}${S.sel ? '' : named && !D.msgs.some(m => m.me) ? `<div class="wf-hint warn">${whoTip()}</div>` : whoBar(q)}
+    <div class="cv-body qd-b ${S.sel ? 'pick' : ''}" id="qdBody">${doc}</div></section>`;
+  const phone = !!window.CVShare, ks = ['claude', 'chatgpt'].filter(k => sendTo().includes(k) && (phone ? APPS?.[k]?.text : window.CVOpen));
+  const go = ks.length || phone ? `<div class="wf-res qd-go"><span class="small muted">${phone ? 'Send straight to' : 'Copy it, then open'}</span><div class="apps">${ks.map(k => `<button data-act="qdSend" data-k="${k}">${appIcon(k)}<span>${SEND[k][0]}</span></button>`).join('')}${phone ? `<button data-act="qdSend" data-k=""><span class="appi plain">${icon('share')}</span><span>Other apps</span></button>` : ''}</div></div>` : '';
+  const side = `<div class="card qd-tip only-pc"><h3>Check it, then take it to your AI</h3><p>${tip}</p><p class="muted">${warn}</p><p class="muted">${gone}</p></div>${go}`;
+  return `<div class="gold wf-work">${chat}<aside class="wf-side"><div class="wf-info">${side}</div><div class="wf-bar"><button class="btn lg green" data-act="qdCopy" ${D.n ? '' : 'disabled'}>${icon('copy', 's')}Copy the draft</button></div></aside></div>`;
+}
+// What was copied, straight from the clipboard, only when they tap the button.
+async function quickClip() { try { return String((window.CVClip ? await window.CVClip.read() : await navigator.clipboard.readText()) || '').trim(); } catch (e) { return ''; } }
+const quickPut = async t => { if (window.CVClip?.write) try { await window.CVClip.write(t); return true; } catch (e) { /* the other way, then */ } try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
+function quickTake(text, fresh) {
+  if (fresh || !S.qd) S.qd = { ...quickNew(), ask: S.qd?.ask || 'sum', own: S.qd?.own || '' }; const q = S.qd; q.open = true; let r = { n: 0, dup: 0 };
+  if (text.trim()) { r = quickAdd(q, text); if (r.n) q.field = false; }
+  S.whoAsk = S.sel = null; S.view = 'start'; const first = !!fresh; render(); if (!first && r.n) { const b = $('#qdBody'); if (b) b.scrollTop = b.scrollHeight; } return r;
+}
+
 /* ---------- account: saving, signing in, syncing ---------- */
 // prototype/vault/ holds the parts without a screen: core (locks), state (what
 // is in the vault), store (this device), sync (the service), account and desk.
@@ -2523,7 +2692,7 @@ desk.onSaved = () => sync?.kick(1200);
 
 // Empties the page, ready for another vault.
 function clearPage(keepSettings) {
-  S.clients = []; S.store = {}; S.inbox = []; S.cur = S.last = S.sel = S.cvSel = S.vsel = null; WFST.clear(); wfReset();
+  S.clients = []; S.store = {}; S.inbox = []; S.cur = S.last = S.sel = S.cvSel = S.vsel = null; WFST.clear(); wfReset(); S.qd = null;
   if (keepSettings) return;
   const own = Object.fromEntries(ONDEVICE.map(k => [k, SET[k]])); SET = { ...DEF, ...own, rules: {}, who: {}, whoIn: {}, dc: newDc() }; OWN = {}; OWNV++;
 }
@@ -3117,7 +3286,7 @@ const tourMaybe = () => { if (!T && !G && !tourSeen() && !S.clients.length && !S
 const TOUR = () => {
   const ph = isPhone();
   return [
-    { v: 'start', h: 'Bring in a chat', p: 'In WhatsApp, open the chat and export it with media. Then pick that file here.', l: ['Tap the three dots in the chat', 'More, then Export chat', 'Include media, and save the file'] },
+    { v: 'start', h: 'Bring in a chat', p: 'In WhatsApp, open the chat and export it with media. Then pick that file here. For a quick look, copy a few messages and tap Paste messages.', l: ['Tap the three dots in the chat', 'More, then Export chat', 'Include media, and save the file'] },
     { v: 'start', h: 'Make it safe for an AI', p: 'Tap Declutter, and names, numbers and amounts are replaced. Then make a clean file, and send it to Claude, ChatGPT or any other app.' },
     { v: 'chats', h: 'Find every chat', p: 'Orange means not filed yet, and green means filed with a client. ' + (ph ? 'Swipe a chat right to archive it, or left to free up space or delete it.' : 'The three dots in a chat archive it, free up space or delete it.') },
     { v: 'clients', h: 'Everything about a project', p: 'Each project keeps its chat, photos, files, links and notes together.' },
@@ -3209,8 +3378,8 @@ const ACT = {
   selStart: () => { S.sel = { keys: new Set() }; keepRender(); },
   selDone: () => { S.sel = null; keepRender(); },
   selMsg: a => { const k = a.dataset.k; if (S.sel.keys.has(k)) S.sel.keys.delete(k); else S.sel.keys.add(k); keepRender(); },
-  ownSet: a => { const keys = [...S.sel.keys], w = a.dataset.w; setOwner(keys, w); S.sel = null; keepRender(); toast(`${plural(keys.length, 'message')} marked as ${w === 'me' ? 'yours' : "the client's"}.`); },
-  ownSuggest: a => { const w = a.dataset.w, keys = (S.ownHint || {})[w] || []; setOwner(keys, w); keepRender(); toast(`${plural(keys.length, 'message')} marked as ${w === 'me' ? 'yours' : "the client's"}. Select more with Select.`); },
+  ownSet: a => { const keys = [...S.sel.keys], w = a.dataset.w; ownPut(keys, w); S.sel = null; keepRender(); toast(`${plural(keys.length, 'message')} marked as ${w === 'me' ? 'yours' : "the client's"}.`); },
+  ownSuggest: a => { const w = a.dataset.w, keys = (S.ownHint || {})[w] || []; ownPut(keys, w); keepRender(); toast(`${plural(keys.length, 'message')} marked as ${w === 'me' ? 'yours' : "the client's"}. Select more with ${quickOn() ? 'Mark mine' : 'Select'}.`); },
   ownNo: () => { S.ownNo = S.ownNo || new Set(); if (S.ownHint) S.ownNo.add(S.ownHint.ctx); keepRender(); },
   cvOpen: a => { S.sel = null; S.cvSel = a.dataset.id; S.cvq = ''; S.cvLimit = 400; S.cvAssign = false; S.cvFind = false; S.cvMobile = true; render(); },
   cvMore: () => { const b = $('#cvBody'), h0 = b.scrollHeight; S.cvLimit = (S.cvLimit || 400) + 400; S.cvKeep = true; render(); const b2 = $('#cvBody'); b2.scrollTop = b2.scrollHeight - h0; },
@@ -3242,6 +3411,26 @@ const ACT = {
   dcproj: a => { S.dcp = a.dataset.p; render(); },
   dcCopy: async () => { const X = aiExport(); try { await navigator.clipboard.writeText(X.structure); toast('Copied structure.md'); } catch (e) { toast('Copy is blocked here. Open "Show structure.md" and select the text.'); } },
   dcDownload: () => dcDownload(),
+  qdPaste: async () => { quickTake(await quickClip(), true); if (!S.qd.p.msgs.length) $('#qdT')?.focus(); },
+  qdOpen: () => { S.qd.open = true; render(); },
+  qdClose: () => { if (S.sel) { S.sel = null; return render(); } S.qd.open = false; if (!S.qd.p.msgs.length) S.qd = null; render(); },
+  qdMore: async () => { const t = await quickClip(), r = t ? quickTake(t) : { n: 0 }; if (r.n) return toast(`Added ${plural(r.n, 'message')}`); S.qd.field = true; render(); $('#qdT')?.focus(); $('#qdF')?.scrollIntoView({ block: 'end' }); if (r.dup) toast('What you copied last is already in the draft.'); },
+  qdField: () => { S.qd.field = false; render(); },
+  qdAsk: a => { S.qd.ask = a.dataset.k; render(); if (a.dataset.k === 'own') $('#qdOwn')?.focus(); $('#qdBody').scrollTop = 0; },
+  qdFrom: a => { S.qd.from = S.qd.from === a.dataset.k ? '' : a.dataset.k; render(); },
+  qdAmounts: () => { S.qd.amounts = !S.qd.amounts; render(); },
+  qdOut: a => { const k = a.dataset.k, o = S.qd.out; o.has(k) ? o.delete(k) : o.add(k); render(); },
+  qdCopy: async () => toast(await quickPut(quickDraft(S.qd).text) ? 'Copied. Paste it in the AI you use.' : 'Copying is blocked here. Select the draft and copy it by hand.'),
+  qdSend: async a => {
+    const k = a.dataset.k, t = quickDraft(S.qd).text;
+    try {
+      // A very long text doesn't fit in what Android hands over at once, so it goes as a text file.
+      if (window.CVShare) return void await (t.length > 9e4 ? window.CVShare.send({ name: 'Draft.txt', data: new Blob([t], { type: 'text/plain' }), to: k }) : window.CVShare.text(t, k));
+      if (!await quickPut(t)) return toast('Copying is blocked here. Select the draft and copy it by hand.');
+      toast(`Copied. Press Ctrl+V in ${SEND[k][0]}.`); await window.CVOpen('', SEND[k][1]);
+    } catch (e) { toast('It could not be sent from here. Copy the draft instead.'); }
+  },
+  qdKeep: () => { const it = quickKeep(S.qd); S.view = 'chats'; S.sel = null; S.cvSel = it ? 'i:' + it.id : 'more'; S.cvMobile = true; S.cvAssign = !!it; S.addFirst = false; render(); toast('Kept in Chats. File them when you are ready.'); },
   wfSample: async () => { await samplesReady; const [a] = await sampleZips(); wfUpload([a]); },
   wfExtract: () => { S.wf.extracting = true; render(); setTimeout(() => { S.wf.extracting = false; S.wf.extracted = true; S.wf.toBottom = true; render(); countUp($('.wf-side')); }, 377); },
   wfDec: () => { S.sel = null; S.wf.dec = !S.wf.dec; S.wf.flash = S.wf.dec; S.wf.built = null; render(); countUp($('.wf-side')); },
@@ -3375,6 +3564,8 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'cvPaste') { const tg = t.closest('form').dataset.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; $('#cvPv').firstElementChild.innerHTML = pastePreview(tg, t.value); const pl = t.value.trim() && planPaste(tg, t.value); $('#cvAdd').disabled = !(pl && pl.fresh.length); return; }
+  if (t.id === 'qdT') { $('#qdPv').innerHTML = quickSees(t.value); return; }
+  if (t.id === 'qdOwn') { S.qd.own = t.value; return; }
   if (t.id === 'cvq') { S.cvq = t.value; const cv = convList().find(x => x.id === S.cvSel); if (cv) { $('#cvBody').innerHTML = cvBody(cv); $('#cvBody').scrollTop = S.cvq ? 0 : $('#cvBody').scrollHeight; } return; }
   if (t.id === 'limN') { G.more = t.value.trim(); G.err = ''; drawGate(); return; }
   if (t.id === 'cvl') { S.cvl = t.value; $('#cvItems').innerHTML = cvItems(convList()); return; }
@@ -3385,6 +3576,7 @@ document.addEventListener('input', e => {
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   if (f.id === 'gateF') return gateSubmit();
+  if (f.id === 'qdF') { const v = $('#qdT').value.trim(); if (!v) return $('#qdT').focus(); f.reset(); const r = quickTake(v); if (r.dup && !r.n) toast('Those messages are already in the draft.'); return; }
   if (f.id === 'pasteF') { const v = $('#pasteT').value.trim(); if (!v) return; addTextItem(v); f.reset(); render(); { const it = S.inbox[0]; if (it.p) S.cvSel = 'i:' + it.id; } render(); toast('Added. File it when you are ready.'); }
   else if (f.id === 'linkF') { const u = $('#linkU').value.trim(); if (!/^https?:\/\//i.test(u)) { toast('Links need to start with https://'); return; } addLinkItem(u, $('#linkN').value.trim()); f.reset(); render(); toast('Added. File it when you are ready.'); }
   else if (f.id === 'whoF') { const v = $('#whoN').value.replace(/\s+/g, ' ').trim(); if (!v) return; if (nameKey(v) === 'me') { toast('Me is always you.'); return; } f.reset(); whoAdded(v); }
@@ -3417,6 +3609,7 @@ addEventListener('paste', e => {
   if (fl.length) { e.preventDefault(); importFiles(fl.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `Pasted ${ymd(new Date())} ${i + 1}.${(f.type.split('/')[1] || 'png')}`, { type: f.type }))); return; }
   const t = e.clipboardData?.getData('text');
   const cp = $('#cvPaste'); if (t && t.trim() && cp && parseChat(t, SET.order)) { e.preventDefault(); cp.value = t.trim(); cp.dispatchEvent(new Event('input', { bubbles: true })); cp.focus(); return; }
+  if (t && t.trim() && S.view === 'start' && (S.qd?.open || !S.wf.files.length) && !/^https?:\/\/\S+$/.test(t.trim())) { e.preventDefault(); const more = !!S.qd?.open, r = quickTake(t, !more); if (more) toast(r.n ? `Added ${plural(r.n, 'message')}` : 'Those messages are already in the draft.'); return; }
   if (t && t.trim()) { e.preventDefault(); if (/^https?:\/\/\S+$/.test(t.trim())) addLinkItem(t.trim(), ''); else addTextItem(t.trim()); S.view = 'chats'; S.cvSel = S.inbox[0].p ? 'i:' + S.inbox[0].id : 'more'; S.cvMobile = true; render(); toast('Added. File it when you are ready.'); }
 });
 

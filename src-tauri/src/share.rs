@@ -12,6 +12,7 @@ pub struct Piece {
     #[serde(rename = "type")]
     kind: String,
     to: String,
+    text: String,
 }
 
 #[tauri::command]
