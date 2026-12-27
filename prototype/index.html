@@ -572,7 +572,7 @@ details.pv{margin-top:var(--s2)}
 .acc .card+.card{margin-top:var(--s2)}.acc .card>.btn{align-self:stretch}.acc .space .bar{background:var(--sunk)}
 .acc>div>.card{margin-bottom:var(--s2)}.acc>div>.card+.grp{margin-top:var(--s3)}
 .list0 .row{flex-wrap:nowrap;gap:var(--s2);min-height:2.75rem}.list0 .row>.i{color:var(--ink2)}.list0 span{overflow-wrap:anywhere}
-.code.addr{white-space:normal;overflow-wrap:anywhere;font-size:var(--t2);letter-spacing:0}
+.who-id{overflow-wrap:anywhere}.me .me-id{margin-top:.2rem;overflow-wrap:anywhere}.code.addr{white-space:normal;overflow-wrap:anywhere;font-size:var(--t2);letter-spacing:0}
 .code{white-space:nowrap;font-size:var(--t3);letter-spacing:.06em;font-weight:600}
 .warn{color:var(--gold);font-weight:500}
 .ways{display:flex;flex-direction:column;gap:var(--s1)}
@@ -895,7 +895,7 @@ const urlsIn = t => (String(t).match(/https?:\/\/[^\s<>"']+/g) || []).map(u => u
 const isImg = b => b && /^image\/(jpeg|png|gif|webp|bmp)/.test(b.type);
 
 /* ---------- settings ---------- */
-const DEF = { vault: 'Client Vault', order: 'auto', me: 'Me', system: false, typeFolders: true, work: '', aiName: 'CV_{project}_[{date}]', aiFmt: 'zip', sendTo: 'drive,whatsapp,claude,chatgpt', rules: {}, who: {}, whoIn: {}, arch: {}, localOnly: false, theme: 'system', drop: 'D:\\Client Vault\\_Drop' };
+const DEF = { vault: 'Client Vault', order: 'auto', me: 'Me', system: false, typeFolders: true, work: '', aiName: 'CV_{project}_[{date}]', aiFmt: 'zip', sendTo: 'drive,whatsapp,claude,chatgpt', cloud: {}, login: '', rules: {}, who: {}, whoIn: {}, arch: {}, localOnly: false, theme: 'system', drop: 'D:\\Client Vault\\_Drop' };
 let SET = { ...DEF };
 try { SET = { ...DEF, ...JSON.parse(localStorage.getItem('cv.settings') || '{}') }; } catch (e) {}
 delete SET.sync;
@@ -2720,6 +2720,7 @@ async function useAccount() {
     signedOut: async code => { const from = acct.own && acct.rec.from; await acct.shutOut(code); if (!acct.rec) { if (acct.own) { await setOpen(''); if (from === 'local') await clearLocal(); } else noTests(); try { sessionStorage.setItem('cv.say', 'You deleted your data on another device, so it is gone here too.'); } catch (e) {} location.reload(); } else if (acct.own ? acct.asks === 'recovery' : !acct.rec.wrap) lockNow(true); else render(); }
   } });
   if (acct.own) await useMove();
+  if (acct.own && real.rec && !SET.login) { SET.login = real.rec.login; saveSet(); }
   sync.off = !!SET.localOnly; // truly local mode: nothing goes to the cloud
   if (!SET.localOnly) { sync.kick(200); loadMe(); }
 }
@@ -2787,10 +2788,11 @@ const STEPS = {
   big: () => ({ h: 'Increase to 10 GB', p: 'Cloudflare gives you up to 10 GB for free. You turn it on once, on their page.', b: `<ol class="cf-ol"><li>Tap <b>Open Cloudflare</b> and sign in. The page is called R2, their name for the bigger storage.</li><li>Follow their steps to turn it on. They ask for a payment card, even though the first 10 GB are free.</li><li>Come back here and tap <b>It is on</b>.</li></ol>
     ${oops()}<button type="button" class="btn lg wide ${G.opened ? '' : 'pri'}" data-act="bigOpen">Open Cloudflare</button><button type="button" class="btn lg wide ${G.opened ? 'pri' : ''}" data-act="bigOn">It is on</button>
     <p class="small muted">The app stops at 9 GB, so it stays free. If you use R2 for other things too, the 10 GB are for all of it together, and Cloudflare charges for what is above.</p>`, back: 1 }),
-  cf: () => ({ h: { big: 'One last step', remove: 'Remove it from Cloudflare', update: 'Update my Cloud storage', limit: 'Update my Cloud storage', room: 'Update my Cloud storage', fresh: 'Delete it, then copy my chats' }[G.why] || 'Add my Cloud storage', p: { big: 'Copy a new key, and the app connects the bigger storage. Your chats and files stay as they are.', remove: 'This deletes your Cloud storage and everything in it, for good. The app needs a new key for that, because it never kept the first one.', update: 'Your Cloud storage needs a small update for this. Everything in it stays as it is. The app needs a new key, because it never kept the first one.', limit: 'Your limit needs a small update first, only this once. Your chats and files stay as they are. The app needs a new key, because it never kept the first one.', room: 'To delete single chats and files, your Cloud storage needs a small update first, only this once. Nothing in it changes by that. The app needs a new key, because it never kept the first one.', fresh: 'This deletes what is in your Cloud storage, then copies the chats you see now into it. The app needs a new key, because it never kept the first one.', move: 'It is your own free space at Cloudflare. The app copies your chats there, and what you have now stays as it is.' }[G.why] || 'It is your own free space at Cloudflare. You copy one key, once, and the app does the rest.', b: `<ol class="cf-ol"><li>Tap <b>Open Cloudflare</b>. Sign in${G.why && G.why !== 'move' ? '' : ', or create a free account'}.</li><li>Tap <b>Continue to summary</b>, then <b>Create Token</b>. Everything is already filled in.</li><li>Tap <b>Copy</b> next to the long code. That code is your key.</li><li>Come back here and tap <b>Paste the copied key</b>.</li></ol>
+  cf: () => ({ h: { email: 'Show my Cloudflare email', big: 'One last step', remove: 'Remove it from Cloudflare', update: 'Update my Cloud storage', limit: 'Update my Cloud storage', room: 'Update my Cloud storage', fresh: 'Delete it, then copy my chats' }[G.why] || 'Add my Cloud storage', p: { email: 'The app asks Cloudflare once, then shows the email on all your devices. It needs a new key for that, because it never kept the first one.', big: 'Copy a new key, and the app connects the bigger storage. Your chats and files stay as they are.', remove: 'This deletes your Cloud storage and everything in it, for good. The app needs a new key for that, because it never kept the first one.', update: 'Your Cloud storage needs a small update for this. Everything in it stays as it is. The app needs a new key, because it never kept the first one.', limit: 'Your limit needs a small update first, only this once. Your chats and files stay as they are. The app needs a new key, because it never kept the first one.', room: 'To delete single chats and files, your Cloud storage needs a small update first, only this once. Nothing in it changes by that. The app needs a new key, because it never kept the first one.', fresh: 'This deletes what is in your Cloud storage, then copies the chats you see now into it. The app needs a new key, because it never kept the first one.', move: 'It is your own free space at Cloudflare. The app copies your chats there, and what you have now stays as it is.' }[G.why] || 'It is your own free space at Cloudflare. You copy one key, once, and the app does the rest.', b: `<ol class="cf-ol"><li>Tap <b>Open Cloudflare</b>. Sign in${G.why && G.why !== 'move' ? '' : ', or create a free account'}.</li><li>Tap <b>Continue to summary</b>, then <b>Create Token</b>. Everything is already filled in.</li><li>Tap <b>Copy</b> next to the long code. That code is your key.</li><li>Come back here and tap <b>Paste the copied key</b>.</li></ol>
     ${oops()}<button type="button" class="btn lg wide ${G.opened ? '' : 'pri'}" data-act="cfOpen">Open Cloudflare</button><button type="button" class="btn lg wide ${G.opened ? 'pri' : ''}" data-act="cfPaste" ${G.busy ? 'disabled' : ''}>${G.busy || 'Paste the copied key'}</button>
     ${G.why && G.why !== 'move' ? '' : '<p class="small muted">New to Cloudflare? Confirm your email address first, then come back and tap Open Cloudflare again.</p>'}
-    <details><summary>More about the key</summary><p class="small muted">It works for all Workers${cfBig(G.why) ? ', databases and R2 storage' : ' and databases'} in that Cloudflare account. The app uses it once and never saves it.</p>${field('cfKey', 'Type or paste it here yourself', { type: 'password' })}<button class="btn wide" ${G.busy ? 'disabled' : ''}>Continue</button></details>${G.why === 'move' ? alt('cfEmpty', 'Start empty, without my chats') : ''}`, back: 1 }),
+    ${G.why === 'email' ? '<p class="small muted">Not sure which email it is? Sign in with the one you think it is. The app tells you if your Cloud storage is not there.</p>' : ''}
+    <details><summary>More about the key</summary><p class="small muted">${G.why === 'email' ? 'This key can only look. It can\'t change or delete anything.' : `It works for all Workers${cfBig(G.why) ? ', databases and R2 storage' : ' and databases'} in that Cloudflare account.`} The app uses it once and never saves it.</p>${field('cfKey', 'Type or paste it here yourself', { type: 'password' })}<button class="btn wide" ${G.busy ? 'disabled' : ''}>Continue</button></details>${G.why === 'move' ? alt('cfEmpty', 'Start empty, without my chats') : ''}`, back: 1 }),
   // Where the bigger storage stops.
   limit: () => {
     const n = limitN(), way = (k, t, d) => `<button type="button" role="radio" aria-checked="${G.kind === k}" class="way ${G.kind === k ? 'on' : ''}" data-act="limKind" data-k="${k}"><i></i><span><b>${t}</b><small>${d}</small></span></button>`, v = limitV(), stop = v === 'none' || v === null ? Infinity : freeOf(ME) + v;
@@ -2811,7 +2813,7 @@ const STEPS = {
   },
   gone: () => ({ h: 'Your data is deleted', p: G.devs?.length ? `${G.devs.map(esc).join(' and ')} ${G.devs.length === 1 ? 'clears itself' : 'clear themselves'} the next time the app opens there with internet.` : 'Nothing of it is left in the app.', b: `<button type="button" class="btn lg wide pri" data-act="goneOk">Done</button>${G.addr ? `<div class="card"><p class="small muted">${G.left ? 'Cloudflare deletes about 1,000 files a day for free, so some locked files are still there. Nobody can open them any more. Removing the storage takes them away too.' : 'An empty place is still in your Cloudflare account. You can remove it too.'}${G.devs?.length ? ' Wait until your other devices are clear, because they hear it from there.' : ''}</p><button type="button" class="btn wide" data-act="goneCf">Remove it from Cloudflare</button></div>` : ''}` }),
   cfPick: () => ({ h: 'Which Cloudflare account?', p: 'Your key opens more than one.', b: `${G.list.map(a => `<button type="button" class="btn lg wide" data-act="cfPick" data-id="${esc(a.id)}">${esc(a.name)}</button>`).join('')}`, back: 1 }),
-  cfRun: () => ({ h: G.big ? 'Making more room' : G.clean ? 'Removing it' : G.upd ? 'Updating it' : 'Setting it up', p: G.big ? 'This takes about a minute. Keep the app open.' : G.clean || G.upd ? 'One moment.' : CF?.at.wait === 'run' ? 'A new web address takes a few minutes to open, often about three. Keep the app open.' : 'On a new account this takes a few minutes. Keep the app open.', b: G.clean || G.upd ? '' : cfList() }),
+  cfRun: () => ({ h: G.look ? 'Looking it up' : G.big ? 'Making more room' : G.clean ? 'Removing it' : G.upd ? 'Updating it' : 'Setting it up', p: G.big ? 'This takes about a minute. Keep the app open.' : G.clean || G.upd ? 'One moment.' : CF?.at.wait === 'run' ? 'A new web address takes a few minutes to open, often about three. Keep the app open.' : 'On a new account this takes a few minutes. Keep the app open.', b: G.clean || G.upd ? '' : cfList() }),
   cfDone: () => G.bad?.code === 'cf_exists' ? ({ h: 'You already have Cloud storage here', p: 'Nothing was changed. Open it, or delete it and start again.', b: `${oops()}<button type="button" class="btn lg wide pri" data-act="cfJoin">Open it</button><button type="button" class="btn danger wide" data-act="cfOver">${G.sure ? 'Tap again to delete it for good' : 'Delete it and start again'}</button>${alt('cfClose', 'Close')}` })
     : ({ h: G.removed ? 'It is removed' : 'It stopped', p: G.removed ? 'Nothing the app made is left in your Cloudflare account.' : esc(sayErr(G.bad)), b: `${G.removed ? '' : cfList()}${oops()}
     <button type="button" class="btn lg wide" data-act="cfCopy">${icon('copy', 's')}Copy the result</button>${G.removed ? '' : '<button type="button" class="btn lg wide pri" data-act="cfAgain">Try again</button>'}${cfLeft() ? '<button type="button" class="btn lg wide" data-act="cfRemove">Remove what was made</button>' : ''}
@@ -2923,9 +2925,9 @@ function bring() {
 // What was waiting for the vault to open.
 function afterGate() {
   if (acct.own && /^limit:/.test(cfWas())) { const v = cfWas().slice(6); return gate('cf', { why: 'limit', limit: v === 'none' ? v : +v, opened: true }); }
-  if (acct.own && cfWas() === 'room') return cfOpenGate('room');
+  if (acct.own && /^(room|email)$/.test(cfWas())) return cfOpenGate(cfWas());
   if (acct.own && /^big/.test(cfWas())) return cfWas() === 'big' ? gate('big', { opened: true }) : cfOpenGate('big');
-  if (!acct.own && !own.rec && cfWas() && !/^(big|limit|room)/.test(cfWas()) && canOwn()) return cfOpenGate();
+  if (!acct.own && !own.rec && cfWas() && !/^(big|limit|room|email)/.test(cfWas()) && canOwn()) return cfOpenGate();
   let b = ''; try { b = sessionStorage.getItem('cv.bring'); sessionStorage.removeItem('cv.bring'); } catch (e) {}
   if (acct.own && b) own.version().then(v => { CLOUDV = v; }).catch(() => {}).then(bring); else followCheck();
 }
@@ -2958,30 +2960,45 @@ async function cfStart(raw) {
   const why = G.why, key = CVCloud.cleanKey(raw); if (!key) { G.err = SAYS.cf_nokey; return drawGate(); }
   let code, schema; try { [code, schema] = await Promise.all(['worker', 'schema'].map(async f => { const r = await fetch(`vault/own-${f}.txt`); if (!r.ok) throw 0; return r.text(); })); } catch (e) { G.err = 'This build has no Cloudflare setup in it.'; return drawGate(); }
   CF = { at: {}, why, then: G.then, addr: G.addr || own.address, big: G.big, limit: G.limit }; const s = CF.s = new CVCloud.Setup({ key, send: window.CVCloudSend, code, schema, onStep: (id, st) => { if (CF?.s !== s) return; CF.at[id] = st; if (id === 'wait' && st === 'run') CF.t0 = Date.now(); if (G?.step === 'cfRun') drawGate(); } });
-  gate('cfRun', { clean: why === 'remove', upd: why === 'update' || why === 'limit' || why === 'room', big: why === 'big' });
+  gate('cfRun', { clean: why === 'remove', upd: why === 'update' || why === 'limit' || why === 'room' || why === 'email', look: why === 'email', big: why === 'big' });
   try {
     const list = await s.accounts(); window.CVClip?.clear().catch(() => {}); // the key has done its job on the clipboard
+    if (why === 'email') return await cfMail(list);
     if (list.length > 1) return gate('cfPick', { list });
     await cfGo(list[0].id);
   } catch (e) { cfBad(e); }
 }
 // What was made and not taken away yet.
 // Never offered for a vault that was there before.
-const cfLeft = () => { if (/^(big|limit|update|remove)$/.test(CF?.why)) return false; const m = CF?.s.made || {}; return !!(m.db || m.files || m.service) && !m.vault; };
+const cfLeft = () => { if (/^(big|limit|update|remove|email)$/.test(CF?.why)) return false; const m = CF?.s.made || {}; return !!(m.db || m.files || m.service) && !m.vault; };
+// Whose Cloudflare account the storage is in. It is kept in the vault, locked,
+// so every linked device shows it. Nothing is written when Cloudflare didn't say.
+const cfWho = s => s.retry(() => s.who(), 2, 1500, () => true).catch(() => null);
+function keepWho(w) { if (!w || !(w.email || w.people > 1)) return; SET.cloud = { a: own.address, e: w.email, n: w.name, m: w.people, t: Date.now() }; saveSet(); }
+const myCloud = () => acct.own && SET.cloud?.a === own.address && (SET.cloud.e || SET.cloud.m > 1) ? SET.cloud : null;
+// Looks up the email with a key that can only read. Changes nothing at Cloudflare.
+async function cfMail(list) {
+  const { s } = CF; let hit = null;
+  try {
+    for (const a of list) { await s.use(a.id); if (await s.subdomain().catch(e => { if (e.code !== 'cf_refused') throw e; }) === own.address) { hit = await s.who(); break; } }
+    if (!hit) { await s.use(list[0].id); const w = list.length === 1 ? await cfWho(s) : null; s.key = ''; CF = null; return gate('cf', { why: 'email', opened: true, err: `Your Cloud storage is not in ${w?.email ? `the Cloudflare account of ${w.email}` : 'that Cloudflare account'}. Sign out there, sign in with another email, and make a new key.` }); }
+    s.key = ''; CF = null; cfNote(false); keepWho(hit); S.view = 'account'; HUB.account = 'cloud'; closeGate(); toast(hit.email ? 'Found it' : 'Cloudflare did not say which email is yours'); render();
+  } catch (e) { cfBad(e); }
+}
 async function cfGo(id) {
   if (CF.why === 'big') return cfGrow(id); if (CF.why === 'remove') return cfGone(id); if (CF.why === 'update' || CF.why === 'limit' || CF.why === 'room') return cfNew(id);
   CF.at = { key: 'ok' }; gate('cfRun');
   try {
     const src = CF.why ? await firstSource() : null;
-    const got = await CF.s.run(id).catch(async e => { if (e.code !== 'cf_exists' || CF.why !== 'fresh') throw e; if (CF.s.address !== own.address) throw CVCore.fail('cf_other_account'); await CF.s.remove(); CF.s.log = []; return CF.s.run(id); }), { recoveryKey } = await CF.s.step('vault', () => own.create(got));
-    CF.s.key = ''; CF = null; cfNote(false); await openOwn(src); gate('key', { key: recoveryKey, next: 'how', mode: safeKeys ? 'pin' : 'password' });
+    const got = await CF.s.run(id).catch(async e => { if (e.code !== 'cf_exists' || CF.why !== 'fresh') throw e; if (CF.s.address !== own.address) throw CVCore.fail('cf_other_account'); await CF.s.remove(); CF.s.log = []; return CF.s.run(id); }), who = await cfWho(CF.s), { recoveryKey } = await CF.s.step('vault', () => own.create(got));
+    CF.s.key = ''; CF = null; cfNote(false); await openOwn(src); keepWho(who); gate('key', { key: recoveryKey, next: 'how', mode: safeKeys ? 'pin' : 'password' });
   } catch (e) { cfBad(e); }
 }
 // Puts the newest sync service in the cloud of the open vault.
 async function cfNew(id) {
   gate('cfRun', { upd: 1 }); const { then, limit } = CF, need = { limit: 4, room: 5 }[CF.why] || CVOwn.VERSION;
   try {
-    await CF.s.use(id); await CF.s.update(id, own.address);
+    await CF.s.use(id); await CF.s.update(id, own.address); keepWho(await cfWho(CF.s));
     for (let i = 0; ; i++) { CLOUDV = await own.version().catch(() => 0); if (CLOUDV >= need) break; if (i > 60) throw CVCore.fail('cf_slow'); await new Promise(r => setTimeout(r, 3000)); }
     if (need === 4) { if (!await saveLimit(limit, 20)) throw CVCore.fail('cf_slow'); CF = null; cfNote(false); return; }
     CF = null; closeGate(); toast('Your Cloud storage is up to date'); if (need === 5) { cfNote(false); sync?.kick(); findLeft(); } if (then === 'bring') bring(); else if (then === 'code') ACT.ownCode(); else if (then === 'del') gate('del', { k: 'all' });
@@ -2991,7 +3008,7 @@ async function cfNew(id) {
 async function cfGrow(id) {
   CF.at = { key: 'ok' }; gate('cfRun', { big: 1 }); const { s } = CF;
   try {
-    await s.grow(id, own.address);
+    await s.grow(id, own.address); keepWho(await cfWho(s));
     await s.step('on', async () => { for (let i = 0; ; i++) { const me = await sync.call('GET', 'me').catch(() => null); if (me?.big) { ME = me; break; } if (i > 60) throw CVCore.fail('cf_slow'); await new Promise(r => setTimeout(r, 3000)); } });
     s.key = ''; CF = null; cfNote(false); await own.keep({ big: true }); S.view = 'account'; closeGate(); toast('You have more room now'); render(); sync.kick(300);
   } catch (e) { cfBad(e); }
@@ -3029,7 +3046,7 @@ function cfBad(e) {
   if (!e.code) console.error(e);
   if (e.code === 'cf_need_r2' && own.rec) own.keep({ big: true });
   if (CF?.why === 'big' && e.code === 'cf_r2_off') { CF = null; cfNote(true, 'big'); return gate('big', { opened: true, err: sayErr(e) }); }
-  if (/^(remove|update|limit)$/.test(CF?.why)) { const { why, then, addr, big, limit } = CF; CF = null; if (sync) { sync.off = false; sync.kick(500); } return gate('cf', { why, then, addr, limit, big: big || e.code === 'cf_need_r2', opened: true, err: sayErr(e) }); }
+  if (/^(remove|update|limit|email)$/.test(CF?.why)) { const { why, then, addr, big, limit } = CF; CF = null; if (sync) { sync.off = false; sync.kick(500); } return gate('cf', { why, then, addr, limit, big: big || e.code === 'cf_need_r2', opened: true, err: sayErr(e) }); }
   // A key that isn't right is fixed on the first screen. Anything later shows how far it got.
   if (e.step === 'key') { const { why } = CF; CF = null; return gate('cf', { why, opened: true, err: sayErr(e) }); }
   gate('cfDone', { bad: e, big: CF?.why === 'big' });
@@ -3113,9 +3130,16 @@ function spacePage() {
     ${tab === 'chats' ? `<div class="hrows">${chats.map(u => `<button class="hrow sp-c" data-act="chatMenu" data-id="${esc(u.id)}" data-key="u-${esc(u.id)}">${u.one ? `<span class="cv-av more">${icon('file')}</span>` : avatar(u.name)}<span class="sp"><b>${esc(u.name)}</b><small>${esc(u.sub)} · ${u.files.length ? plural(u.files.length, 'file') : 'no files'}</small><i class="sp-b" style="--w:${(u.bytes / big * 100).toFixed(1)}%"></i></span><span class="muted">${u.bytes ? gbs(u.bytes) : ''}</span></button>`).join('') || '<p class="empty">Nothing here yet.</p>'}</div>`
     : `<div class="chips">${SPK.map(([k, l]) => `<button class="chip ${(S.spKind || '') === k ? 'on' : ''}" data-act="spKind" data-k="${k}">${l}</button>`).join('')}</div><div class="hrows">${files.slice(0, lim).map(f => { const key = f.u.id + '|' + f.n, sure = S.sure === 'f' + key; return `<div class="hrow sp-f" data-key="f-${esc(key)}"><span class="ico k-${f.k}">${icon(KICON[f.k] || 'file')}</span><span class="sp"><b>${esc(f.n)}</b><small>${gbs(f.size)} · ${esc(f.u.name)}${f.ts ? ' · ' + nice(f.ts) : ''}</small></span><button class="btn sm ${sure ? 'dangb' : 'ghost'}" data-act="spDel" data-id="${esc(f.u.id)}" data-n="${esc(f.n)}" aria-label="Delete ${esc(f.n)}">${sure ? 'Delete it?' : icon('trash', 's')}</button></div>`; }).join('') || '<p class="empty">No files like this.</p>'}</div>${files.length > lim ? `<button class="btn" data-act="spMore">Show more</button>` : ''}<p class="small muted">The message stays in its chat. The file doesn't come back when you import the chat again.</p>`}`;
 }
+// Whose Cloudflare account it is. Setting up Cloud storage saves that, so only
+// storage from before 0.2.12, or a setup where Cloudflare didn't say, needs a key for it.
+const whoCard = () => {
+  const c = myCloud();
+  return c ? `<div class="card"><div><small class="muted">Cloudflare account</small><br><b class="who-id">${esc(c.e || c.n || 'No name')}</b></div>${c.e ? '' : '<p class="small muted">Several people can open this account, so the app shows its name and not an email.</p>'}</div>`
+    : `<div class="card"><div><small class="muted">Cloudflare account</small><br><b>Email not known yet</b></div><p class="small muted">Copy one new key, only this once, and it shows here on all your devices.</p><button class="btn" data-act="mailGo">Show my Cloudflare email</button></div>`;
+};
 const cloudPage = () => {
   const have = desk.ledger && !desk.ledger.empty, second = '<button class="btn" data-act="ownJoin">I already have Cloud storage</button>';
-  if (acct.own) return moveCard() + spaceCard();
+  if (acct.own) return whoCard() + moveCard() + spaceCard();
   const now = signedIn() && ME ? `<div class="card space">${spaceBar(ME.used, ME.cap, 'Shared storage you use now', gib)}<p class="small muted">It belongs to the person who gave you this app.</p></div>` : '';
   if (!canOwn()) return now || `<div class="card"><p>Cloud storage works in the app on your phone or PC.</p></div>`;
   if (hasMoved()) return `<div class="card"><p>Your chats are in your Cloud storage. You are looking at the old copy now, and what you add here stays here.</p><button class="btn pri" data-act="ownOpen">Open my Cloud storage</button><button class="btn" data-act="mvAdd">Copy new things from here</button></div>` + now;
@@ -3142,6 +3166,8 @@ const morePage = () => {
       + box('Close my account, keep my chats', `Deletes your account and what is on your other devices. This ${here()} keeps your chats, without a lock.`, btn('delAcct', 'Close my account', 'danger')) : '')
     + (!on ? box('Recovery key, address and more', 'These show here once you have Cloud storage or an account.', '') : '');
 };
+// What they signed in to this app with, here or on a linked device before Cloud storage.
+const myLogin = () => real.rec?.login || (acct.own && SET.login) || '';
 // Only for the owner of the shared storage.
 function friendsPage() {
   const O = OWNER, opt = (v, cur, l) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`, caps = [500, 1024, 2048, 5120];
@@ -3171,7 +3197,7 @@ function vAccount() {
     { k: 'lock', i: 'lock', t: 'App lock', s: on ? { password: 'Password', pin: 'PIN', once: 'Nothing' }[r.mode] : 'Nothing' },
     { k: 'delete', i: 'trash', t: 'Delete my data', s: on ? `On this ${here()} or all my devices` : `On this ${here()}` },
   ], [...(OWNER && !acct.own ? [{ k: 'friends', i: 'users', t: 'Friends', s: 'Only you see this' }] : []), { k: 'more', i: 'more', t: 'More options', quiet: 1 }]];
-  return hub('account', rows, { cloud: cloudPage, space: spacePage, devices: devicePage, lock: lockPage, delete: delPage, more: morePage, friends: friendsPage }, `<div class="card me">${on && !acct.own ? avatar(r.login) : `<span class="me-i">${icon(on ? 'cloud' : phoneApp ? 'phone' : 'pc')}</span>`}<div class="sp"><b>${esc(name)}</b><small>${line}</small></div></div>${notices()}`);
+  return hub('account', rows, { cloud: cloudPage, space: spacePage, devices: devicePage, lock: lockPage, delete: delPage, more: morePage, friends: friendsPage }, `<div class="card me">${on && !acct.own ? avatar(r.login) : `<span class="me-i">${icon(on ? 'cloud' : phoneApp ? 'phone' : 'pc')}</span>`}<div class="sp"><b>${esc(name)}</b><small>${line}</small>${acct.own && myLogin() ? `<small class="me-id">Client Vault sign-in: ${esc(myLogin())}</small>` : ''}</div></div>${notices()}`);
 }
 
 function vSettings() {
@@ -3463,7 +3489,7 @@ const ACT = {
   nameBit: a => { SET.aiName = (SET.aiName || '') + `{${a.dataset.k}}`; S.nameOwn = true; saveSet(); render(); },
   strayGo: () => { const ids = S.strays?.ids || [], n = S.inbox.filter(i => ids.includes(i.id) && !i.done).length; toss(ids.filter(id => !item(id)?.done)); S.strays = null; render(); toast(`${plural(n, 'copy', 'copies')} removed. The zip is still in its chat.`); },
   delRule: a => { delete SET.rules[a.dataset.k]; saveSet(); render(); },
-  reset: async () => { if (!twice('reset')) return; clearPage(); try { await desk.save({ wipe: true }); toast('Cleared'); } catch (e) {} applyTheme(); render(); },
+  reset: async () => { if (!twice('reset')) return; const { cloud, login } = SET; clearPage(); Object.assign(SET, { cloud, login }); try { await desk.save({ wipe: true }); toast('Cleared'); } catch (e) {} applyTheme(); render(); },
   delProj: async () => { const t = findProj(S.cur); if (!t || !twice('proj')) return; try { await wipeChat('p:' + t.p.id); toast('Deleted'); } catch (e) { toast('It could not be deleted. Try again.'); } render(); },
   chatMenu: a => chatSheet(a.dataset.id),
   chatArch: () => { archive(G.id); closeGate(); },
@@ -3477,6 +3503,7 @@ const ACT = {
   spMore: () => { S.spMore = (S.spMore || 25) + 50; render(); },
   spDel: async a => { const { id, n } = a.dataset; if (!twice('f' + id + '|' + n)) return; try { const b = await wipeFile(id, n); render(); toast(b ? `Deleted. That frees ${gbs(b)}` : 'Deleted'); sync?.kick(); } catch (e) { toast('It could not be deleted. Try again.'); } },
   roomUp: () => cfOpenGate('room'),
+  mailGo: () => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : cfOpenGate('email'),
   leftGo: async () => { if (!LEFT || LEFT.busy) return; LEFT.busy = 1; render(); try { const n = (await sync.leftovers()); await sync.dropBlobs(n.ids); LEFT = null; toast(`${gbs(n.bytes)} cleared`); loadMe(); } catch (e) { LEFT.busy = 0; toast(sayErr(e)); } render(); },
   gOpen: a => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : gate(a.dataset.s), gTo: a => gate(a.dataset.s, { from: G.step }), gClose: () => { const first = G?.step === 'hello'; closeGate(); if (first) tourMaybe(); },
   tour: () => tourGo(0), tourNo: () => tourEnd(), tourNext: () => T.i < TOUR().length - 1 ? tourGo(T.i + 1) : tourEnd(), tourBack: () => tourGo(T.i - 1), tourTry: () => { tourEnd(); ACT.wfSample(); }, tourSkip: () => { tourSeen(true); render(); },
@@ -3510,7 +3537,7 @@ const ACT = {
   bigOpen: () => { cfNote(true, 'big'); G.opened = true; G.err = ''; drawGate(); cfShow(CVCloud.BIG_PAGE); },
   bigOn: () => { cfNote(true, 'bigkey'); CF = null; gate('cf', { why: 'big' }); },
   cfTest: () => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : cfOpenGate(),
-  cfOpen: () => { if (!G.why || G.why === 'move') cfNote(true, G.why); if (G.why === 'big') cfNote(true, 'bigkey'); if (G.why === 'limit') cfNote(true, 'limit:' + G.limit); if (G.why === 'room') cfNote(true, 'room'); G.opened = true; G.err = ''; drawGate(); cfShow(CVCloud.keyPage(cfBig(G.why))); },
+  cfOpen: () => { if (!G.why || G.why === 'move') cfNote(true, G.why); if (G.why === 'big') cfNote(true, 'bigkey'); if (G.why === 'limit') cfNote(true, 'limit:' + G.limit); if (/^(room|email)$/.test(G.why)) cfNote(true, G.why); G.opened = true; G.err = ''; drawGate(); cfShow(CVCloud.keyPage(G.why === 'email' ? 'look' : cfBig(G.why) ? 'big' : '')); },
   cfPaste: async () => { let t = ''; try { t = window.CVClip ? await window.CVClip.read() : await navigator.clipboard.readText(); } catch (e) { /* empty or blocked */ } if (G?.step === 'cf') cfStart(t); },
   cfPick: a => cfGo(a.dataset.id),
   cfAgain: () => cfGo(CF.s.account),

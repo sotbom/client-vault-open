@@ -42,6 +42,8 @@ It stays inside Cloudflare's free plan: about 950 MB of files, 950 file pieces a
 
 **Up to 10 GB.** The person turns on R2 in their Cloudflare account, which needs a payment method there, and copies one more key. New files then go to R2, and older ones are read from where they are. The app stops 1 GB before the free 10 GB unless the person chooses another limit. Cloudflare has no spending limit of its own.
 
+**Whose Cloudflare account it is.** During setup, and whenever a key is used later, the app asks Cloudflare who is in the account (`Setup.who()`) and shows the email under Account > My Cloud storage. With several people in one account it can't tell which of them made the key, so it says that and shows the account's name. Storage set up with 0.2.9 or older, or a setup where Cloudflare didn't answer, gets a button there that asks for one more key, which can only read. Once the email is known, the button is gone. The email, and the name of an older sign-in, are items in the vault: locked, on every linked device, and never in the AI-safe copy.
+
 **Another device** joins with a code that is good for ten minutes, or with the recovery key.
 
 **Moving a vault** into it is a copy, made on the device. The old one is only read, the app compares everything at the end, and it can go on after a stop.

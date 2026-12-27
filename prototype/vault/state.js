@@ -5,7 +5,7 @@
 // SET (settings). This file turns that into items, each with a key:
 //   c: client   p: project   m: message   a: attachment   l: link   n: note
 //   i: inbox item   j: message pasted into an inbox chat   o: "whose message"
-//   s: setting   r: chat-to-client rule   d: declutter choice
+//   s: setting (also whose Cloudflare account it is)   r: chat-to-client rule   d: declutter choice
 //   w: a name that is the user   x: who that name is in one chat
 //   h: a chat put away in the archive
 // Every item carries a stamp (time, counter, device). When two devices changed
@@ -28,7 +28,7 @@
   const STAMP = /^[0-9a-z]{14}-[A-Za-z0-9_-]{4,24}$/;
   const LOOSE = new Set(['i', 'j', 'o', 'r', 'd', 'w', 'x', 'h']);  // may be removed by leaving them out
   const kindOfKey = (k) => k.slice(0, k.indexOf(':'));
-  const SHARED = ['vault', 'order', 'me', 'system', 'typeFolders', 'work', 'aiName', 'aiFmt', 'sendTo'];
+  const SHARED = ['vault', 'order', 'me', 'system', 'typeFolders', 'work', 'aiName', 'aiFmt', 'sendTo', 'cloud', 'login'];
   const DCMAP = { l: 'labels', a: 'aliases', m: 'linkMode', t: 'kindOn', u: 'tools' }, DCSET = { k: 'keep', w: 'words', o: 'drop', f: 'files', x: 'noFiles' }, DCONE = ['meLabel', 'links', 'web', 'inImage', 'inDoc', 'inVideo', 'inAudio', 'amounts', 'projects'];
 
   /* ---------- one message, small ---------- */
