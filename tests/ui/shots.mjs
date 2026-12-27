@@ -76,7 +76,7 @@ async function walk(size, opts, theme) {
   else { await page.evaluate(() => { document.querySelector('#view').scrollTop = 620; }); await shot('declutter-lower'); }
   await go('phone'); await shot('phone-share');
   await go('sync'); await shot('sync');
-  for (const [v, keys] of [['settings', ['name', 'ai', 'save', 'look', 'more']], ['account', ['cfacc', 'login', 'cloud', 'devices', 'lock', 'delete', 'more']]]) {
+  for (const [v, keys] of [['settings', ['name', 'ai', 'save', 'look', 'more']], ['account', ['cloud', 'devices', 'lock', 'delete', 'more']]]) {
     await go(v); await shot(v);
     for (const k of keys) { const row = page.locator(`.hub-l [data-act=hub][data-k=${k}]`); if (!await row.count()) continue; await row.click(); await shot(`${v}-${k}`); const back = page.locator('.hub-t [data-act=hubBack]'); if (await back.isVisible()) await back.click(); }
   }

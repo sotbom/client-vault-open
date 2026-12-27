@@ -572,7 +572,7 @@ details.pv{margin-top:var(--s2)}
 .acc .card+.card{margin-top:var(--s2)}.acc .card>.btn{align-self:stretch}.acc .space .bar{background:var(--sunk)}
 .acc>div>.card{margin-bottom:var(--s2)}.acc>div>.card+.grp{margin-top:var(--s3)}
 .list0 .row{flex-wrap:nowrap;gap:var(--s2);min-height:2.75rem}.list0 .row>.i{color:var(--ink2)}.list0 span{overflow-wrap:anywhere}
-.code.addr{white-space:normal;overflow-wrap:anywhere;font-size:var(--t2);letter-spacing:0}
+.who-id{overflow-wrap:anywhere}.me .me-id{margin-top:.2rem;overflow-wrap:anywhere}.code.addr{white-space:normal;overflow-wrap:anywhere;font-size:var(--t2);letter-spacing:0}
 .code{white-space:nowrap;font-size:var(--t3);letter-spacing:.06em;font-weight:600}
 .warn{color:var(--gold);font-weight:500}
 .ways{display:flex;flex-direction:column;gap:var(--s1)}
@@ -2973,16 +2973,16 @@ async function cfStart(raw) {
 const cfLeft = () => { if (/^(big|limit|update|remove|email)$/.test(CF?.why)) return false; const m = CF?.s.made || {}; return !!(m.db || m.files || m.service) && !m.vault; };
 // Whose Cloudflare account the storage is in. It is kept in the vault, locked,
 // so every linked device shows it. Nothing is written when Cloudflare didn't say.
-const cfWho = s => s.who().catch(() => null);
-function keepWho(w) { if (!w) return; SET.cloud = { a: own.address, e: w.email, n: w.name, m: w.people, t: Date.now() }; saveSet(); }
-const myCloud = () => acct.own && SET.cloud?.a === own.address ? SET.cloud : null;
+const cfWho = s => s.retry(() => s.who(), 2, 1500, () => true).catch(() => null);
+function keepWho(w) { if (!w || !(w.email || w.people > 1)) return; SET.cloud = { a: own.address, e: w.email, n: w.name, m: w.people, t: Date.now() }; saveSet(); }
+const myCloud = () => acct.own && SET.cloud?.a === own.address && (SET.cloud.e || SET.cloud.m > 1) ? SET.cloud : null;
 // Looks up the email with a key that can only read. Changes nothing at Cloudflare.
 async function cfMail(list) {
   const { s } = CF; let hit = null;
   try {
     for (const a of list) { await s.use(a.id); if (await s.subdomain().catch(e => { if (e.code !== 'cf_refused') throw e; }) === own.address) { hit = await s.who(); break; } }
     if (!hit) { await s.use(list[0].id); const w = list.length === 1 ? await cfWho(s) : null; s.key = ''; CF = null; return gate('cf', { why: 'email', opened: true, err: `Your Cloud storage is not in ${w?.email ? `the Cloudflare account of ${w.email}` : 'that Cloudflare account'}. Sign out there, sign in with another email, and make a new key.` }); }
-    s.key = ''; CF = null; cfNote(false); keepWho(hit); S.view = 'account'; HUB.account = 'cfacc'; closeGate(); toast(hit.email ? 'Found it' : 'Cloudflare did not say which email is yours'); render();
+    s.key = ''; CF = null; cfNote(false); keepWho(hit); S.view = 'account'; HUB.account = 'cloud'; closeGate(); toast(hit.email ? 'Found it' : 'Cloudflare did not say which email is yours'); render();
   } catch (e) { cfBad(e); }
 }
 async function cfGo(id) {
@@ -3068,7 +3068,7 @@ function moveCard() {
    On a wide screen the rows stay on the left and the page is on the right. */
 const here = () => phoneApp ? 'phone' : 'device', HUB = { account: '', settings: '' };
 function hub(view, rows, panes, extra = '') {
-  const all = rows.flat().filter(x => !x.act), cur = all.some(r => r.k === HUB[view]) ? HUB[view] : '', on = cur || (all.find(x => x.first) || all[0]).k, r = all.find(x => x.k === on);
+  const all = rows.flat().filter(x => !x.act), cur = all.some(r => r.k === HUB[view]) ? HUB[view] : '', on = cur || all[0].k, r = all.find(x => x.k === on);
   const row = x => `<button class="hrow ${x.k === on ? 'on' : ''} ${x.quiet ? 'quiet' : ''}" data-act="${x.act || 'hub'}" data-k="${x.k}" data-key="h-${x.k}">${icon(x.i)}<span class="sp"><b>${x.t}</b>${x.s ? `<small>${x.s}</small>` : ''}</span>${icon('next', 's')}</button>`;
   return `<div class="hub set acc ${cur ? 'in' : ''}"><div class="hub-l">${extra}${rows.map(g => `<div class="hrows">${g.map(row).join('')}</div>`).join('')}</div>
     <div class="hub-r" data-key="p-${on}"><div class="hub-t"><button class="x" data-act="hubBack" aria-label="Back">${icon('back')}</button><h2>${r.t}</h2></div>${panes[on]()}</div></div>`;
@@ -3130,9 +3130,16 @@ function spacePage() {
     ${tab === 'chats' ? `<div class="hrows">${chats.map(u => `<button class="hrow sp-c" data-act="chatMenu" data-id="${esc(u.id)}" data-key="u-${esc(u.id)}">${u.one ? `<span class="cv-av more">${icon('file')}</span>` : avatar(u.name)}<span class="sp"><b>${esc(u.name)}</b><small>${esc(u.sub)} · ${u.files.length ? plural(u.files.length, 'file') : 'no files'}</small><i class="sp-b" style="--w:${(u.bytes / big * 100).toFixed(1)}%"></i></span><span class="muted">${u.bytes ? gbs(u.bytes) : ''}</span></button>`).join('') || '<p class="empty">Nothing here yet.</p>'}</div>`
     : `<div class="chips">${SPK.map(([k, l]) => `<button class="chip ${(S.spKind || '') === k ? 'on' : ''}" data-act="spKind" data-k="${k}">${l}</button>`).join('')}</div><div class="hrows">${files.slice(0, lim).map(f => { const key = f.u.id + '|' + f.n, sure = S.sure === 'f' + key; return `<div class="hrow sp-f" data-key="f-${esc(key)}"><span class="ico k-${f.k}">${icon(KICON[f.k] || 'file')}</span><span class="sp"><b>${esc(f.n)}</b><small>${gbs(f.size)} · ${esc(f.u.name)}${f.ts ? ' · ' + nice(f.ts) : ''}</small></span><button class="btn sm ${sure ? 'dangb' : 'ghost'}" data-act="spDel" data-id="${esc(f.u.id)}" data-n="${esc(f.n)}" aria-label="Delete ${esc(f.n)}">${sure ? 'Delete it?' : icon('trash', 's')}</button></div>`; }).join('') || '<p class="empty">No files like this.</p>'}</div>${files.length > lim ? `<button class="btn" data-act="spMore">Show more</button>` : ''}<p class="small muted">The message stays in its chat. The file doesn't come back when you import the chat again.</p>`}`;
 }
+// Whose Cloudflare account it is. Setting up Cloud storage saves that, so only
+// storage from before 0.2.12, or a setup where Cloudflare didn't say, needs a key for it.
+const whoCard = () => {
+  const c = myCloud();
+  return c ? `<div class="card"><div><small class="muted">Cloudflare account</small><br><b class="who-id">${esc(c.e || c.n || 'No name')}</b></div>${c.e ? '' : '<p class="small muted">Several people can open this account, so the app shows its name and not an email.</p>'}</div>`
+    : `<div class="card"><div><small class="muted">Cloudflare account</small><br><b>Email not known yet</b></div><p class="small muted">Copy one new key, only this once, and it shows here on all your devices.</p><button class="btn" data-act="mailGo">Show my Cloudflare email</button></div>`;
+};
 const cloudPage = () => {
   const have = desk.ledger && !desk.ledger.empty, second = '<button class="btn" data-act="ownJoin">I already have Cloud storage</button>';
-  if (acct.own) return moveCard() + spaceCard();
+  if (acct.own) return whoCard() + moveCard() + spaceCard();
   const now = signedIn() && ME ? `<div class="card space">${spaceBar(ME.used, ME.cap, 'Shared storage you use now', gib)}<p class="small muted">It belongs to the person who gave you this app.</p></div>` : '';
   if (!canOwn()) return now || `<div class="card"><p>Cloud storage works in the app on your phone or PC.</p></div>`;
   if (hasMoved()) return `<div class="card"><p>Your chats are in your Cloud storage. You are looking at the old copy now, and what you add here stays here.</p><button class="btn pri" data-act="ownOpen">Open my Cloud storage</button><button class="btn" data-act="mvAdd">Copy new things from here</button></div>` + now;
@@ -3159,25 +3166,8 @@ const morePage = () => {
       + box('Close my account, keep my chats', `Deletes your account and what is on your other devices. This ${here()} keeps your chats, without a lock.`, btn('delAcct', 'Close my account', 'danger')) : '')
     + (!on ? box('Recovery key, address and more', 'These show here once you have Cloud storage or an account.', '') : '');
 };
-// The two names people mix up: whose Cloudflare account holds the storage, and
-// what they signed in to this app with.
-const idCard = (l, v, t, b = '') => `<div class="card"><div><small class="muted">${l}</small><br><b class="who-id">${esc(v)}</b></div><p class="small muted">${t}</p>${b}</div>`;
-const cfRow = () => { const c = myCloud(); return acct.own ? c?.e || (c ? 'Shared by several people' : 'Tap to show the email') : own.rec ? 'Open your Cloud storage to see it' : 'None yet'; };
-const cfPage = () => {
-  const c = myCloud(), when1 = c && nice(new Date(c.t)), again = '<button class="btn" data-act="mailGo">Look it up again</button>';
-  if (!acct.own) return own.rec ? `<div class="card"><p>Open your Cloud storage to see which Cloudflare account it is in.</p><button class="btn pri" data-act="ownOpen">Open my Cloud storage</button></div>`
-    : `<div class="card"><p>${signedIn() ? 'Your chats are in shared storage, which belongs to the person who gave you this app. So there is no Cloudflare account of yours in the app yet.' : 'You have no Cloud storage yet, so there is no Cloudflare account in the app.'}</p><button class="btn pri" data-act="hub" data-k="cloud">See My Cloud storage</button></div>`;
-  if (!c) return `<div class="card"><p>The app doesn't know the email yet, because it never kept your Cloudflare key. Copy one new key, once, and the email shows here on all your devices.</p><button class="btn pri" data-act="mailGo">Show my Cloudflare email</button></div>`;
-  if (!c.e) return idCard('Account name at Cloudflare', c.n || 'No name', `Several people can open this Cloudflare account, so the app can't tell which email is yours. Looked up on ${when1}.`, again);
-  return idCard('Email', c.e, `Your Cloud storage is in the Cloudflare account with this email. Use it to sign in on Cloudflare's website.`) + `<div class="card"><p class="small muted">Looked up on ${when1}. If you changed your email at Cloudflare after that, look it up again.</p>${again}</div>`;
-};
+// What they signed in to this app with, here or on a linked device before Cloud storage.
 const myLogin = () => real.rec?.login || (acct.own && SET.login) || '';
-const loginPage = () => {
-  const l = myLogin(), free = 'Your Cloud storage needs no sign-in. It opens with your app lock, and on a new device with a code or your recovery key.';
-  if (!l) return `<div class="card"><p>You have none, and you don't need one.</p><p class="small muted">${acct.own ? free : 'The app works without a sign-in, also with Cloud storage.'}</p></div>`;
-  if (!acct.own) return idCard('Email or username', l, 'With this and your password, you sign in on another device.');
-  return idCard('Email or username', l, `You signed in to Client Vault with this${real.rec ? '' : ' on another device'}. It is only for ${own.rec.from ? 'your old copy' : 'your other chats'} in the shared storage.`) + `<div class="card"><p class="small muted">${free}</p></div>`;
-};
 // Only for the owner of the shared storage.
 function friendsPage() {
   const O = OWNER, opt = (v, cur, l) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`, caps = [500, 1024, 2048, 5120];
@@ -3201,16 +3191,13 @@ function vAccount() {
   top('Account', '', on && r.mode !== 'once' ? `<button class="btn" data-act="lockNow" aria-label="Lock now">${icon('lock', 's')}<span class="w">Lock now</span></button>` : '');
   const name = acct.own ? 'My Cloud storage' : on ? r.login : `Only on this ${here()}`, line = on ? syncLine(st) : localCount() ? `${localCount()} saved here` : 'Nothing saved yet';
   const rows = [[
-    { k: 'cfacc', i: 'link', t: 'Cloudflare account', s: esc(cfRow()) },
-    { k: 'login', i: 'user', t: 'Client Vault sign-in', s: esc(myLogin()) || 'None, and none needed' },
-  ], [
-    { k: 'cloud', first: 1, i: 'cloud', t: 'My Cloud storage', s: acct.own ? ME ? usedOf(ME) : 'On' : hasMoved() ? 'Your chats are in it' : own.rec ? 'Not open now' : 'Not added yet' },
+    { k: 'cloud', i: 'cloud', t: 'My Cloud storage', s: acct.own ? ME ? usedOf(ME) : 'On' : hasMoved() ? 'Your chats are in it' : own.rec ? 'Not open now' : 'Not added yet' },
     { k: 'space', i: 'pie', t: 'What takes up space', s: 'Delete big files or whole chats' },
     { k: 'devices', i: phoneApp ? 'phone' : 'pc', t: 'My devices', s: n > 1 ? `${n} devices` : `Only this ${here()}` },
     { k: 'lock', i: 'lock', t: 'App lock', s: on ? { password: 'Password', pin: 'PIN', once: 'Nothing' }[r.mode] : 'Nothing' },
     { k: 'delete', i: 'trash', t: 'Delete my data', s: on ? `On this ${here()} or all my devices` : `On this ${here()}` },
   ], [...(OWNER && !acct.own ? [{ k: 'friends', i: 'users', t: 'Friends', s: 'Only you see this' }] : []), { k: 'more', i: 'more', t: 'More options', quiet: 1 }]];
-  return hub('account', rows, { cloud: cloudPage, space: spacePage, devices: devicePage, lock: lockPage, delete: delPage, more: morePage, friends: friendsPage, cfacc: cfPage, login: loginPage }, `<div class="card me">${on && !acct.own ? avatar(r.login) : `<span class="me-i">${icon(on ? 'cloud' : phoneApp ? 'phone' : 'pc')}</span>`}<div class="sp"><b>${esc(name)}</b><small>${line}</small></div></div>${notices()}`);
+  return hub('account', rows, { cloud: cloudPage, space: spacePage, devices: devicePage, lock: lockPage, delete: delPage, more: morePage, friends: friendsPage }, `<div class="card me">${on && !acct.own ? avatar(r.login) : `<span class="me-i">${icon(on ? 'cloud' : phoneApp ? 'phone' : 'pc')}</span>`}<div class="sp"><b>${esc(name)}</b><small>${line}</small>${acct.own && myLogin() ? `<small class="me-id">Client Vault sign-in: ${esc(myLogin())}</small>` : ''}</div></div>${notices()}`);
 }
 
 function vSettings() {
