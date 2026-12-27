@@ -30,7 +30,9 @@
       var type = (o.data.type || 'application/zip').split(';')[0]; if (type === 'text/markdown') type = 'text/plain';
       for (var i = 0; i === 0 || i < o.data.size; i += PIECE) await T.core.invoke('share_put', { piece: { name: o.name, first: i === 0, data: b64(new Uint8Array(await o.data.slice(i, i + PIECE).arrayBuffer())) } });
       await T.core.invoke('share_send', { piece: { name: o.name, type: type, to: o.to || '' } });
-    }
+    },
+    // words instead of a file: they land in the other app's own text box
+    text: function (t, to) { return T.core.invoke('share_send', { piece: { text: t, type: 'text/plain', to: to || '' } }); }
   };
   // On Windows: the icons of the apps that are installed here, by the names in
   // the Start menu. { WhatsApp: { src: 'data:…', tile: '#fff' } }. tile: what
@@ -51,6 +53,7 @@
   };
   if (T.clipboardManager) window.CVClip = {
     read: function () { return T.clipboardManager.readText(); },
+    write: function (t) { return T.clipboardManager.writeText(t); },
     clear: function () { return T.clipboardManager.writeText(''); }
   };
   // Links in chats open in the browser. They must never replace the app's own

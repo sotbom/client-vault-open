@@ -44,6 +44,7 @@ if (phase === 'first') {
   check(cf.status >= 400 && cf.status < 500 && /"success":\s*false/.test(cf.body), `Cloudflare answers the app, and refuses a made-up key (${cf.status} ${cf.body.replace(/\s+/g, ' ').slice(0, 160)})`);
   check(await run(() => window.CVCloudSend({ method: 'GET', url: 'https://example.com/' }).then(() => false, () => true)), 'and the app asks nobody else that way');
   check(await run(async () => { await window.CVClip.clear(); const t = await window.CVClip.read().catch(() => ''); return !t; }), 'the clipboard can be read and emptied');
+  check(await run(async () => { await window.CVClip.write('Client: a made-up draft'); const t = await window.CVClip.read(); await window.CVClip.clear(); return t === 'Client: a made-up draft'; }), 'and a draft can be copied to it');
   check(await run(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => false, () => true)), 'and nothing else on the web');
 } else {
   check(await run(async () => { const db = await CVStore.openIdb('smoke'), k = await db.get('meta', 'k'), a = await db.get('meta', 'a'); return !!k && CVCore.b64u(await CVKeys.open(a)) === k; }), 'after closing the app, the saved key still opens');
@@ -66,5 +67,6 @@ if (phase === 'first') {
     mkdirSync('shots', { recursive: true }); for (const n of found) writeFileSync(`shots/icon-${n.replace(/ /g, '-')}.png`, Buffer.from(got[n].src.split(',')[1], 'base64'));
   }
 }
+if (phase === 'again' && await run(() => !!window.CVShare)) { const err = await run(() => window.CVShare.text('Client: a made-up draft').then(() => '', (e) => String(e.message || e))); check(!err, `the phone's share sheet opens with words alone${err ? ': ' + err : ''}`); }
 const rules = log.filter((t) => /Content Security Policy|Refused to|Uncaught/i.test(t) && !/example\.com/.test(t)); check(!rules.length, 'no script errors and nothing blocked by the content rules' + (rules.length ? ': ' + rules.join(' | ').slice(0, 800) : ''));
 ws.close(); process.exit(bad.length ? 1 : 0);

@@ -1,4 +1,4 @@
-// Hands a finished file to another app on the phone. CI copies this next to
+// Hands a finished file, or a short text, to another app on the phone. CI copies this next to
 // MainActivity (see scripts/android-project.sh).
 //
 // The page sends the file in pieces. It is kept in the app's cache only until
@@ -31,6 +31,7 @@ class ShareArgs {
   var first: Boolean = false
   var type: String = ""
   var to: String = ""
+  var text: String = ""
 }
 
 @TauriPlugin
@@ -86,6 +87,12 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
   fun send(invoke: Invoke) {
     try {
       val a = invoke.parseArgs(ShareArgs::class.java)
+      if (a.text.isNotEmpty()) { // only words, no file
+        val t = intent("text/plain").putExtra(Intent.EXTRA_TEXT, a.text)
+        val app = known[a.to]?.firstOrNull { takes(it, "text/plain") }
+        activity.startActivity(if (app != null) t.setPackage(app) else Intent.createChooser(t, null))
+        invoke.resolve(JSObject()); return
+      }
       val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file(a.name))
       val i = intent(a.type).putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TITLE, a.name).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
       i.clipData = ClipData.newUri(activity.contentResolver, a.name, uri)
