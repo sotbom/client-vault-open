@@ -27,7 +27,7 @@
     'background:rgba(2,8,5,.5);-webkit-backdrop-filter:blur(21px);backdrop-filter:blur(21px);animation:cvUpFade .233s ease-out both}',
     '#cv-up .pn{position:relative;width:min(34rem,100%);max-height:100%;overflow:auto;border-radius:2.125rem;padding:3.4375rem 2.618rem 1.3125rem;color:#02140b;background:#00ec72;',
     'box-shadow:0 2.125rem 5.5rem rgba(0,0,0,.45);font:400 1rem/1.5 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:cvUpDrop .754s var(--spring,cubic-bezier(.2,1.25,.35,1)) .055s both}',
-    '#cv-up .lk{display:block;width:3.4375rem;overflow:visible}',
+    '#cv-up .lk{display:block;width:3.4375rem;overflow:visible;filter:drop-shadow(0 .11rem .14rem rgba(0,80,42,.5))}',
     '#cv-up .lk path{transform-origin:66px 46px;animation:cvUpLock .987s var(--spring,ease-out) .61s backwards}',
     '#cv-up h2{margin:1.3125rem 0 .3rem;font-weight:600;font-size:clamp(2.058rem,8vw,2.618rem);line-height:1.05;letter-spacing:-.04em}',
     '#cv-up .ver{opacity:.72}',
@@ -69,7 +69,7 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', 'Update available');
-    box.innerHTML = '<div class="pn"><svg class="lk" viewBox="0 0 89 111" aria-hidden="true"><path d="M23.27 57V30.59a21.23 21.23 0 0 1 42.46 0V57" fill="none" stroke="#fff" stroke-width="14.73"/><rect x="2.44" y="42.87" width="84.12" height="66.13" rx="17.68" fill="#fff"/><circle cx="44.5" cy="75.94" r="9.46" fill="#00ec72"/></svg>' +
+    box.innerHTML = '<div class="pn"><svg class="lk" viewBox="0 0 89 111" aria-hidden="true"><path d="M23.27 57V30.59a21.23 21.23 0 0 1 42.46 0V57" fill="none" stroke="#fff" stroke-width="14.73"/><rect x="2.44" y="42.87" width="84.12" height="66.13" rx="17.68" fill="#fff"/><g fill="#00a656" stroke="#00a656" stroke-linejoin="round"><circle cx="44.5" cy="69.33" r="9.22" stroke="none"/><path d="M41.54 72.62 38.25 90.07H50.75L47.46 72.62Z" stroke-width="2.63"/></g></svg>' +
       '<h2>' + (info.test ? 'A test version is ready' : 'A new version is ready') + '</h2><div class="ver">Client Vault ' + esc(info.version) + '. You have ' + esc(current) + '.</div>' +
       (list.length ? '<ul aria-label="What\'s new">' + list.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '<ul></ul>') +
       '<button class="go" data-cv="update">Update now</button>' +

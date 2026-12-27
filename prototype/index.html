@@ -18,7 +18,7 @@
   --bg:#050807;--panel:#0c1210;--panel2:#141c19;--sunk:#1c2622;--t-bg:#17211d;
   --line:rgba(226,255,241,.08);--line2:rgba(226,255,241,.16);
   --ink:#eef6f2;--ink2:#a9b8b1;--ink3:#7d8d86;
-  --neon:#1ff78b;--neon-h:#6dffb6;--neon-ink:#02140b;--lock:#00c25d;
+  --neon:#1ff78b;--neon-h:#6dffb6;--neon-ink:#02140b;--lock:#0dff83;--hole:#00a656;
   --accent:#2dfc95;--accent-soft:rgba(45,252,149,.11);--accent-line:rgba(45,252,149,.36);
   --mine:#0b3323;--mine-ink:#e9fff4;
   --gold:#ffd166;--gold-soft:rgba(255,209,102,.13);--or:#ffab5e;--or-soft:rgba(255,150,60,.17);
@@ -33,7 +33,7 @@
   --bg:#ffffff;--panel:#f3f7f5;--panel2:#e9f0ec;--sunk:#dde7e2;--t-bg:#ffffff;
   --line:rgba(8,38,24,.09);--line2:rgba(8,38,24,.18);
   --ink:#0a1811;--ink2:#435349;--ink3:#64736b;
-  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#00c25d;
+  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#0dff83;--hole:#00a656;
   --accent:#00733f;--accent-soft:rgba(0,214,104,.14);--accent-line:rgba(0,150,76,.4);
   --mine:#d3fbe3;--mine-ink:#07210f;
   --gold:#855400;--gold-soft:rgba(255,190,60,.22);--or:#9a4300;--or-soft:rgba(255,140,40,.2);
@@ -48,7 +48,7 @@
   --bg:#ffffff;--panel:#f3f7f5;--panel2:#e9f0ec;--sunk:#dde7e2;--t-bg:#ffffff;
   --line:rgba(8,38,24,.09);--line2:rgba(8,38,24,.18);
   --ink:#0a1811;--ink2:#435349;--ink3:#64736b;
-  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#00c25d;
+  --neon:#00ec72;--neon-h:#33f792;--neon-ink:#02140b;--lock:#0dff83;--hole:#00a656;
   --accent:#00733f;--accent-soft:rgba(0,214,104,.14);--accent-line:rgba(0,150,76,.4);
   --mine:#d3fbe3;--mine-ink:#07210f;
   --gold:#855400;--gold-soft:rgba(255,190,60,.22);--or:#9a4300;--or-soft:rgba(255,140,40,.2);
@@ -199,7 +199,8 @@ pre.src{margin:0;font:400 .85rem/1.62 var(--mono);white-space:pre-wrap;overflow-
 .gold>*>.sh:first-child{margin-top:0}
 
 /* ---------- the padlock ---------- */
-.lock{width:var(--s6);height:auto;overflow:visible}.lock .tile,.lock .hole{fill:var(--lock)}
+.lock{width:var(--s6);height:auto;overflow:visible}.lock .tile,.logo .tile{fill:var(--lock)}.hole{fill:var(--hole);stroke:var(--hole);stroke-linejoin:round}
+.lock .cast{filter:url(#lk178)}.lock.busy .cast{filter:none}
 .lock .shk{transform-box:fill-box;transform-origin:100% 77%;transform:rotate(0);transition:transform var(--d4) var(--spring)}
 .lock.open .shk,.drop:hover .lock .shk,body.dragging .drop .lock .shk{transform:translateY(-9px) rotate(16deg)}
 .lock.snap .shk{animation:snap 987ms var(--spring) 233ms backwards}
@@ -262,7 +263,6 @@ body.dragging .drop::after{opacity:1;transform:none}
 @keyframes scan{from{transform:translateY(-100%)}90%{opacity:1}to{transform:translateY(262%);opacity:0}}
 .wf-res{animation:enter var(--d4) var(--ease) backwards;--dx:0;--dy:var(--s4)}
 .wf-res .hd{display:flex;gap:var(--s2);align-items:center}.wf-res .hd .lock{width:2.618rem;margin:0 .3rem}.wf-res .hd b{display:block;overflow-wrap:anywhere}
-.wf-res .hole{fill:var(--panel)}
 .wf-res .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1);margin-top:var(--s3)}
 .wf-res .acts .btn{padding:0 var(--s1)}
 .wf-res .acts .wide{grid-column:1/-1}.wf-res .x{display:none;margin-left:auto}
@@ -780,7 +780,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <body>
 <div id="app">
   <aside id="side" aria-label="Main navigation">
-    <div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="#00c25d"/><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/><circle cx="17" cy="20.93" r="1.91" fill="#00c25d"/></svg><b>Client Vault</b></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect class="tile" width="34" height="34"/><g filter="url(#lk34)"><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/></g><g class="hole"><circle cx="17" cy="19.59" r="1.86" stroke="none"/><path d="M16.4 20.26 15.74 23.78H18.26L17.6 20.26Z" stroke-width=".53"/></g></svg><b>Client Vault</b></div>
     <nav id="nav"></nav>
     <p class="sfoot">Your chats are read on this device.</p>
   </aside>
@@ -797,6 +797,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <div id="toasts" aria-live="polite"></div>
 <input type="file" id="fileIn" multiple hidden>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="lk34" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy=".53" stdDeviation=".66" flood-color="#00502a" flood-opacity=".5"/></filter><filter id="lk178" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="2.8" stdDeviation="3.5" flood-color="#00502a" flood-opacity=".5"/></filter>
 <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.8.7 2.8 2.4 3 5.2"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
@@ -1459,11 +1460,11 @@ function mdHtml(src, files) {
 }
 
 /* ---------- drawing the screen ---------- */
-// The app icon: a white padlock on green. In lockArt the shackle is its own part, so it
+// The app icon: a white padlock with a keyhole on neon green, and a soft shadow so the white stays clear. In lockArt the shackle is its own part, so it
 // can lift when files hover over a drop zone and snap shut when work is done.
-const LOCK_SHK = '<path d="M23.27 57V30.59a21.23 21.23 0 0 1 42.46 0V57" fill="none" stroke="currentColor" stroke-width="14.73"/>', LOCK_BODY = '<rect x="2.44" y="42.87" width="84.12" height="66.13" rx="17.68" fill="currentColor"/><circle class="hole" cx="44.5" cy="75.94" r="9.46"/>';
-const lockArt = (cls = '') => `<svg class="lock ${cls}" viewBox="0 0 178 178" aria-hidden="true"><rect class="tile" width="178" height="178" rx="41"/><g transform="translate(44.5 33.5)" color="#fff"><g class="shk">${LOCK_SHK}</g>${LOCK_BODY}</g></svg>`;
-const logo = () => `<svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="#00c25d"/><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/><circle cx="17" cy="20.93" r="1.91" fill="#00c25d"/></svg>`;
+const LOCK_SHK = '<path d="M23.27 57V30.59a21.23 21.23 0 0 1 42.46 0V57" fill="none" stroke="currentColor" stroke-width="14.73"/>', LOCK_BODY = '<rect x="2.44" y="42.87" width="84.12" height="66.13" rx="17.68" fill="currentColor"/>', LOCK_HOLE = '<g class="hole"><circle cx="44.5" cy="69.33" r="9.22" stroke="none"/><path d="M41.54 72.62 38.25 90.07H50.75L47.46 72.62Z" stroke-width="2.63"/></g>';
+const lockArt = (cls = '') => `<svg class="lock ${cls}" viewBox="0 0 178 178" aria-hidden="true"><rect class="tile" width="178" height="178" rx="41"/><g transform="translate(44.5 33.5)" color="#fff"><g class="cast"><g class="shk">${LOCK_SHK}</g>${LOCK_BODY}</g>${LOCK_HOLE}</g></svg>`;
+const logo = () => `<svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect class="tile" width="34" height="34"/><g filter="url(#lk34)"><path d="M12.71 16.92V11.77a4.29 4.29 0 0 1 8.57 0V16.92" fill="none" stroke="#fff" stroke-width="2.97"/><rect x="8.51" y="14.25" width="16.98" height="13.35" rx="3.57" fill="#fff"/></g><g class="hole"><circle cx="17" cy="19.59" r="1.86" stroke="none"/><path d="M16.4 20.26 15.74 23.78H18.26L17.6 20.26Z" stroke-width=".53"/></g></svg>`;
 const avatar = n => `<span class="cv-av" style="--c:${col(n)}">${esc(initials(n))}</span>`;
 const blank = (h, p, acts) => `<div class="blank"><div class="art">${lockArt('snap')}</div><h2>${h}</h2><p>${p}</p><div class="row">${acts}</div></div>`;
 const isPhone = () => matchMedia('(max-width:899px)').matches;
