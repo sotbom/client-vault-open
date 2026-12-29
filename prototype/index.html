@@ -2122,7 +2122,7 @@ function dcRules(P) {
     R.push({ kind, re: new RegExp(B0 + TITLES + '(?:' + v.map(reEsc).join('|') + ')' + B1, 'gi'), key: () => key, rep });
   };
   for (const { c, alias } of P.clients) { const n = c.name.trim(); if (n !== alias) nameRule('client', 'client|' + n.toLowerCase(), [n, ...clientParts(n)], () => alias); }
-  for (const g of P.groups) { nameRule('group', g.key, [g.n], () => g.title || g.alias); nameRule('group', g.key, clientParts(g.n), () => g.alias); }
+  for (const g of P.groups) { nameRule('group', g.key, [g.n], () => g.title || g.alias); nameRule('group', g.key, clientParts(g.n).filter(w => TOOLS.has(w.toLowerCase()) || !knownWord(w)), () => g.alias); }
   for (const p of P.people.values()) { const n = p.name.replace(TITLE_RE, '').trim(); nameRule('person', 'person|' + p.name.toLowerCase(), nameWords(n), () => p.me ? (meOut() === 'I' ? '[my name]' : meOut()) : p.label); }
   // The user's own names count even where they wrote nothing themselves.
   for (const w of setNames()) if (![...P.people.keys()].some(n => sameName(nameKey(n), w.k))) nameRule('person', 'person|' + w.n.toLowerCase(), nameWords(w.n), () => meOut() === 'I' ? '[my name]' : meOut());

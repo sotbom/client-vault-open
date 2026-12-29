@@ -121,6 +121,10 @@ test('an unknown word of a longer group name is offered as a chip where it is us
   const d = await filed('Zorbal pump and fan board', [['Omar Siddiqui', 'Zorbal wants two'], ['Tamsin Vale', 'ok'], ['Me', 'ok']]); assert.deepEqual(d.P.aiExport().may, ['Zorbal']);
 });
 
+test('an ordinary first word of a group with another client does not stand for the client', async () => {
+  const d = await filed('Pump cover team', [['Omar Siddiqui', 'the pump and the Pump cover'], ['Tamsin Vale', 'ok'], ['Me', 'ok']], 'Bright'); assert.match(d.P.aiExport().structure, /the pump and the Pump cover/);
+});
+
 test('two projects with the same clean name keep their own folders', async () => {
   const d = await filed('Zorbal pump', [...two], 'Bright'); const b = open(d, 'Brisket pump', ...two); names(d, b); d.P.pickClient(b, d.S.clients[0].id); d.P.fileItem(b, true);
   const X = d.P.aiExport(), paths = X.files.map((f) => f.path); assert.equal(new Set(paths).size, paths.length); assert.deepEqual([...X.names.values()], ['pump', 'pump 2']);
