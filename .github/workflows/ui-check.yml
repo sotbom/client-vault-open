@@ -33,6 +33,7 @@ jobs:
       - run: node tests/ui/shots.mjs
       - run: node tests/ui/defaults.mjs
       - run: node tests/ui/quick.mjs
+      - run: node tests/ui/leave.mjs
       # Two people's worth of screens: signs up on a phone, signs in on a PC and
       # syncs, against the real service code running next to it.
       - run: CV_UPDATE_URL=http://127.0.0.1:8788 npm run frontend

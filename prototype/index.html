@@ -312,7 +312,7 @@ body.dragging .drop::after{opacity:1;transform:none}
 .sw{position:relative;border-radius:var(--r3);touch-action:pan-y}.sw .cv-it{position:relative;background:var(--panel);transition:background-color var(--d2),transform var(--d2) var(--ease)}.sw.go .cv-it{transition:none}.sw-bg{position:absolute;inset:0;border-radius:var(--r3);display:flex;justify-content:space-between;align-items:center;padding:0 var(--s3);font-weight:600;font-size:.92rem;opacity:0}.sw.go .sw-bg{opacity:1}.sw-bg span{display:flex;gap:var(--s1);align-items:center}
 .sw[data-side=r] .sw-bg{background:var(--accent-soft);color:var(--accent)}.sw[data-side=l] .sw-bg{background:var(--or-soft);color:var(--or)}.sw[data-side=r] .sw-bg span+span,.sw[data-side=l] .sw-bg span:first-child{visibility:hidden}.sw.far .sw-bg{filter:saturate(1.6)}
 .cv-arch{color:var(--ink2);font-weight:500}.cv-hint{padding:var(--s2)}.cv-file.away{border:0;cursor:pointer;text-align:left;width:100%}.cv-file.busy{opacity:.55}button.cv-file{border:0;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
-.hrow[disabled]{opacity:.55;cursor:default}.hrow.dangr>.i:first-child,.hrow.dangr b{color:var(--err)}.sp-b{display:block;height:.3rem;border-radius:1rem;background:var(--accent);width:var(--w);margin-top:.35rem;min-width:.3rem}.sp-f{cursor:default}#gate.g-chat .goes{background:var(--panel2)}#gate.g-chat .card{display:block}#gate.g-chat ul{margin:.4rem 0 0;padding-left:1.15rem;display:grid;gap:.3rem}@media(max-width:899px){#gate.g-chat .g-art{display:none}}.dangb{background:var(--err-soft);color:var(--err)}
+.hrow[disabled]{opacity:.55;cursor:default}.hrow.dangr>.i:first-child,.hrow.dangr b{color:var(--err)}.sp-b{display:block;height:.3rem;border-radius:1rem;background:var(--accent);width:var(--w);margin-top:.35rem;min-width:.3rem}.sp-f{cursor:default}#gate:is(.g-chat,.g-leave) .goes{background:var(--panel2)}#gate:is(.g-chat,.g-leave) .card{display:block}#gate:is(.g-chat,.g-leave) ul{margin:.4rem 0 0;padding-left:1.15rem;display:grid;gap:.3rem}@media(max-width:899px){#gate:is(.g-chat,.g-leave) .g-art{display:none}}.dangb{background:var(--err-soft);color:var(--err)}
 .cv-pane{animation:enter var(--d3) var(--ease) backwards;--dx:var(--s3);--dy:0}
 .cv-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);flex-wrap:wrap}
 .cv-h .it{flex:1 1 8rem}.cv-h .it b{display:block;font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -344,7 +344,7 @@ body.dragging .drop::after{opacity:1;transform:none}
 .cv-b.selm{cursor:pointer}.cv-b.selm:hover{transform:scale(.99)}
 .cv-b.selm.on{box-shadow:0 0 0 2px var(--info)}
 .selbar,.own-hint{display:flex;gap:var(--s1);align-items:center;flex-wrap:wrap;padding:var(--s2) var(--s3) 0;animation:rise var(--d3) var(--ease)}
-.own-hint .small{color:var(--gold);font-weight:500}
+.own-hint .small{color:var(--gold);font-weight:500}.own-hint.may{padding-bottom:var(--s1)}.dcsum+.own-hint.may{padding:0 0 var(--s2)}
 .who-ask{padding:var(--s1) 0 0}.who-tip{color:var(--gold);font-weight:500;margin-top:var(--s1)}.wf-chat>.who-ask{padding:0 var(--s3) var(--s1)}
 .wf-res .inside{margin-top:var(--s2)}.wf-side .inside,.wf-res .inside{font-size:.88rem}.dc-in{margin:var(--s2) 0 var(--s3)}.dckinds{margin-bottom:var(--s3)}
 .who .row{padding:.2rem 0}.who small{display:block}.who-add{flex-wrap:nowrap}.who-add input{flex:1;min-width:0}
@@ -931,6 +931,16 @@ function head(line) {
   return { f, d: [m[1], m[2], m[3]], t: [+m[4], +m[5], +(m[6] || 0)], ap: m[7] ? m[7].toLowerCase() : '', rest: m[8] };
 }
 
+// Names of people who may never write themselves: WhatsApp puts marks around a
+// name after an @, and says who made the group and who was added.
+const AT_NAME = /@\u2068~?\s*([^\u2069\n]{2,60})\u2069/g;
+const SYS_WHO = /^(.{2,60}?) (?:created (?:this |the )?(?:group|community)|added |removed |left\.?$|joined |was (?:added|removed)|changed |turned |pinned |requested to |is now an? )/, SYS_WHOM = /^.{2,60}? (?:added|removed) (.{2,300}?)\.?$/, SYS_CODE = /^Your security code with (.{2,60}?) changed/;
+function sysNames(t) {
+  const l = t.split('\n')[0].replace(/^-\s+/, '').trim(), out = []; let m;
+  if ((m = l.match(SYS_CODE))) out.push(m[1]); else { if ((m = l.match(SYS_WHO))) out.push(m[1]); if ((m = l.match(SYS_WHOM))) out.push(...m[1].split(/,\s*|\s+and\s+/)); }
+  return out.map(n => n.replace(/^~\s*/, '').trim()).filter(n => n.length > 1 && /\p{L}/u.test(n) && !/^(?:you|your|this|the|a|an|admins?|only|messages|\d.*)\b/i.test(n));
+}
+
 function parseChat(text, order) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const raw = [], fmt = { ios: 0, android: 0 };
@@ -945,7 +955,7 @@ function parseChat(text, order) {
     for (const r of raw) { const [a, b] = r.h.d; if (a.length === 4) { o = 'ymd'; break; } if (+a > 12) { o = 'dmy'; break; } if (+b > 12) { o = 'mdy'; break; } }
     o = o || 'dmy';
   }
-  const now = new Date(), msgs = [], warn = [];
+  const now = new Date(), msgs = [], warn = [], around = new Set();
   for (const r of raw) {
     const [a, b, c] = r.h.d; let Y, M, D;
     if (o === 'ymd') { Y = +a; M = +b; D = +c; } else if (o === 'dmy') { D = +a; M = +b; Y = c ? +c : 0; } else { M = +a; D = +b; Y = c ? +c : 0; }
@@ -972,10 +982,14 @@ function parseChat(text, order) {
       if (/^(This message was deleted|You deleted this message)\.?$/i.test(firstC)) { deleted = true; txt = ''; }
       if (/<This message was edited>\s*$/.test(txt)) { edited = true; txt = txt.replace(/\s*\u200e?<This message was edited>\s*$/, ''); }
     }
+    const names = system ? [] : [...new Set([...txt.matchAll(AT_NAME)].map(m => m[1].replace(DIRS, '').replace(NB, ' ').trim()).filter(n => /\p{L}/u.test(n)))];
+    if (system) sysNames(txt.replace(DIRS, '').replace(NB, ' ')).forEach(n => around.add(n));
     txt = txt.replace(DIRS, '').replace(/\s+$/, '');
-    msgs.push({ ts, sender, text: txt, system, attach, omitted, deleted, edited, noYear: o !== 'ymd' && !c });
+    msgs.push({ ts, sender, text: txt, system, attach, omitted, deleted, edited, noYear: o !== 'ymd' && !c, ...(names.length ? { names } : {}) });
   }
   if (!msgs.length) return null;
+  // The vault can leave WhatsApp's own lines out, so the names in them stay with the first message.
+  const m1 = around.size && msgs.find(m => !m.system); if (m1) m1.names = [...new Set([...(m1.names || []), ...around])];
   const people = [...new Set(msgs.filter(m => !m.system && m.sender).map(m => m.sender))];
   return { format: fmt.ios > fmt.android ? 'ios' : 'android', order: o, copied: noYear > 0, msgs, people, warn };
 }
@@ -999,10 +1013,11 @@ const sameName = (a, b) => a === b || (a[0] === '+' && b[0] === '+' && Math.min(
 function myNames() {
   const out = [], has = k => out.some(x => sameName(x.k, k));
   for (const [k, w] of Object.entries(SET.who)) if (w.on && !has(k)) out.push({ k, n: w.n, c: w.c || '' });
-  for (const n of ['Me', ...String(SET.me).split(',')]) { const k = nameKey(n); if (k && !SET.who[k] && !has(k)) out.push({ k, n: n.trim(), c: '' }); }
+  for (const n of ['Me', 'You', ...String(SET.me).split(',')]) { const k = nameKey(n); if (k && !SET.who[k] && !has(k)) out.push({ k, n: n.trim(), c: '' }); }
   return out;
 }
-const setNames = () => myNames().filter(x => x.k !== 'me');
+const ALWAYS_ME = new Set(['me', 'you']); // some exports call the user "You"
+const setNames = () => myNames().filter(x => !ALWAYS_ME.has(x.k));
 const myLabel = () => setNames()[0]?.n || 'Me';
 const whoKey = (chat, n) => nameKey(chat) + '\n' + nameKey(n);
 const chatOf = it => it.kind === 'chat' ? it.name : '';
@@ -1061,12 +1076,12 @@ function tapMe(h, n) {
   let say = '', me = h.people.filter(x => x === n ? on : h.me.includes(x)); S.whoAsk = null;
   const learn = x => { h.set(me); const more = knowMe(x, 1, h.label); say = `${x} is you from now on, in every chat.${more ? ` ${plural(more, 'other chat')} updated too.` : ''}`; };
   if (on) { if (!was) { if (!setNames().length) learn(n); else S.whoAsk = { id: h.id, n }; } }
-  else if (was && was.k !== 'me') {
+  else if (was && !ALWAYS_ME.has(was.k)) {
     // Taken off where it was learned: a slip, so it is forgotten everywhere.
     if (was.c && (was.c === h.label || h.chats.includes(was.c))) { h.set(me); knowMe(n, 0); say = `${n} is no longer you.`; }
     else say = `${n} is someone else in this chat. Elsewhere it is still you.`;
   }
-  if (!on && !setNames().length && me.length === 1 && nameKey(me[0]) !== 'me') learn(me[0]);
+  if (!on && !setNames().length && me.length === 1 && !ALWAYS_ME.has(nameKey(me[0]))) learn(me[0]);
   for (const c of h.chats) for (const x of h.people) if (nameKey(x) === k) delete SET.whoIn[whoKey(c, x)];
   const now = meIn(h.people, h.chats);
   for (const c of h.chats) for (const x of h.people) if (nameKey(x) === k && now.includes(x) !== me.includes(x)) SET.whoIn[whoKey(c, x)] = me.includes(x) ? 1 : 0;
@@ -1074,7 +1089,7 @@ function tapMe(h, n) {
 }
 // Names picked as "you" in chats from before the app remembered them.
 function pastMe() {
-  const out = new Map(), add = n => { const k = nameKey(n); if (k !== 'me' && !SET.who[k] && !setNames().some(x => sameName(x.k, k))) out.set(k, n); };
+  const out = new Map(), add = n => { const k = nameKey(n); if (!ALWAYS_ME.has(k) && !SET.who[k] && !setNames().some(x => sameName(x.k, k))) out.set(k, n); };
   for (const it of S.inbox) if (it.p && !it.done) it.me.forEach(add);
   for (const st of Object.values(S.store)) for (const [k, m] of st.msgs) if (m.me && m.sender && !OWN[k]) add(m.sender);
   return [...out.values()];
@@ -1519,7 +1534,7 @@ function placeInd() {
 // On a phone, Android's back button first closes what is open (the More sheet,
 // the finished file, a chat, a client, a note) and only then leaves the app.
 let backOn = false, backSkip = 0;
-const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
+const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat', 'leave'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
 function syncBack() {
   const on = isPhone() && !!openPart();
   try { if (on && !backOn) { backOn = true; history.pushState({ cv: 1 }, ''); } else if (!on && backOn) { backOn = false; backSkip++; history.back(); } } catch (e) { backOn = false; }
@@ -1795,7 +1810,7 @@ function vPhone() {
 /* ---------- AI-safe copy: offline declutter ---------- */
 // web: what happens to links ('full', 'domain', 'remove'; empty until chosen).
 // links: the same choice as older versions kept it.
-const DCDEF = { labels: {}, aliases: {}, linkMode: {}, kindOn: {}, tools: {}, meLabel: 'Me', keep: [], words: [], drop: [], files: [], noFiles: [], links: 'domain', web: '', inImage: true, inDoc: true, inVideo: false, inAudio: false, amounts: true, projects: 'scrub' };
+const DCDEF = { labels: {}, aliases: {}, linkMode: {}, kindOn: {}, tools: {}, meLabel: 'Me', keep: [], words: [], drop: [], names: [], files: [], noFiles: [], links: 'domain', web: '', inImage: true, inDoc: true, inVideo: false, inAudio: false, amounts: true, projects: 'scrub' };
 const newDc = () => JSON.parse(JSON.stringify(DCDEF));
 SET.dc = { ...newDc(), ...(SET.dc || {}) };
 const dc = () => SET.dc;
@@ -1821,8 +1836,8 @@ const TITLE_RE = /^(?:Dr|Mr|Mrs|Ms|Miss|Engr|Eng|Prof|Sir|Madam)\.?\s+/i;
 const TITLES = '(?:(?:Dr|Mr|Mrs|Ms|Miss|Engr|Eng|Prof|Sir|Madam)\\.?\\s+)?';
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const B0 = '(?<![A-Za-z0-9])', B1 = '(?![A-Za-z0-9])';
-const KIND_NAMES = { person: 'Names', client: 'Company names', link: 'Web links', email: 'Email addresses', phone: 'Phone numbers', id: 'ID, card and bank numbers', amount: 'Money amounts', word: 'Your own words' };
-const KIND_ONE = { person: ['name', 'names'], client: ['company name', 'company names'], link: ['web link', 'web links'], email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], id: ['ID, card or bank number', 'ID, card or bank numbers'], amount: ['money amount', 'money amounts'], word: ['word you added', 'words you added'] };
+const KIND_NAMES = { person: 'Names', client: 'Company names', name: 'Names in messages', link: 'Web links', email: 'Email addresses', phone: 'Phone numbers', id: 'ID, card and bank numbers', amount: 'Money amounts', word: 'Your own words' };
+const KIND_ONE = { person: ['name', 'names'], client: ['company name', 'company names'], name: ['name in a message', 'names in messages'], link: ['web link', 'web links'], email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], id: ['ID, card or bank number', 'ID, card or bank numbers'], amount: ['money amount', 'money amounts'], word: ['word you added', 'words you added'] };
 const kindWord = (name, k) => {
   if (k === 'image') return 'a photo'; if (k === 'audio') return 'a voice note'; if (k === 'video') return 'a video'; if (k === 'contact') return 'a contact card';
   const e = (name.split('.').pop() || 'file').toUpperCase();
@@ -1843,7 +1858,7 @@ function dcPeople(src) {
     Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).forEach((n, j) => { if (!people.has(n)) people.set(n, { name: n, me: false, def: j ? `Client contact ${j + 1}` : 'Client', client: c.name }); });
   });
   for (const p of people.values()) p.label = p.me ? 'I' : ((D.labels[p.name] || '').trim() || p.def);
-  return { people, clients };
+  return { people, clients, heard: heardIn(src) };
 }
 
 // Names of well-known tools and products. In a chat they nearly always mean the
@@ -1873,6 +1888,73 @@ function clientParts(n) {
   return f.length >= 4 && /^[A-Z]/.test(f) && !GENERIC.has(f.toLowerCase()) && !PLAIN.has(f.toLowerCase()) && !w.slice(1).some(x => TITLE_WORDS.has(x.toLowerCase())) ? [f] : [];
 }
 
+/* names of people who are only mentioned */
+// Without an AI a name can't be told from a word for certain. So what clearly is
+// one comes out (an @mention, a greeting, a title, a common first name, someone
+// from another chat), and what only may be one is offered as a chip.
+const COMMON = new Set(`a an the and or but so if then than that this these those there here it its is are was were be been am do does did done has have had can could will would shall should may might must not no yes yeah yep ok okay fine sure right well now just also only very too much many more most some any all both each every other another one two three first last next new old good great nice perfect best better bad big small high low full half max min typical room top bottom left right front back side
+i we you he she they me my mine our ours your yours his her their them us him who what when where which why how again soon later today tomorrow tonight yesterday morning evening afternoon night day days week weeks month months year years hour hours time date monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december
+please kindly thanks thank thankyou welcome sorry hello hi hey dear regards sincerely cheers congratulations congrats happy sad eid mubarak ramadan christmas new god allah inshallah insha sha alhamdulillah mashallah masha jazakallah salam salaam assalam alaikum walaikum
+send sent sending share shared sharing check checked checking see seen look looking find found get got give given take taken make made need needed want wanted let call called calling reply replied message messages text write wrote read ask asked tell told say said says know known think thought work working works add added remove removed change changed update updated use used using review reviewed confirm confirmed order ordered pay paid wait waiting come coming go going start started stop finish finished complete completed attach attached attachment export import download upload open close move put keep try help
+everyone everybody anyone someone nobody team guys guy friend friends brother brothers bro sis sister sir madam maam mam boss man mate folks all here channel group buddy uncle aunty client customer person people user admin member engineer designer developer manager owner company office shop factory university college
+from to in on at by for with of about into over under between after before during since until as because while via per up down out off
+file files folder photo photos picture video audio voice note notes link links page sheet image drawing drawings document documents list part parts component components item items unit units piece pieces sample samples design designs version draft final option options issue issues problem error errors question questions answer price cost budget quote invoice payment advance total amount
+proposal supplier vendor delivery shipment report software hardware interested available ready busy free possible important urgent electrical electronic mechanical digital analog input output express north south east west central
+acha achha accha theek thik han haan haa ji jee gee nahi nahin nhi ni na kya kia kyu kyun kaise kab kahan kaha kidher kidhar kaun kon kitna kitne kitni ye yeh yaar yar wo woh aur ya mein main me mai mera meri mere tera teri aap ap apka apki apko hum ham humne tum tumhara koi kuch kuchh sab sub sath saath abhi abi phir phr kal aaj aj raat subha subah sham dopehr bhai bhaiya bhaijan baji apa sahab sahib saab hai hain he hy ho hoga hogi hua howa hoa tha thi the thay gaya gayi gya gyi kar karna krna karo kro karta krta raha rha rahi rhi rahe rhe wala wali lekin magar agar bas bus lagta lagi light ghar bahr bahar kaam kam zyada bohot bohat bahut achi achy bilkul shukria shukriya meherbani sirf pehle pehla baad wapsi din hafta mahina paisa paise paisay rupay`.split(/\s+/));
+// First names common in Pakistan, India, the Arab world and in English. Names
+// that are also words, units or parts (Will, Jack, Henry, Sara, Kamal) are left out.
+const FIRST_NAMES = new Set(`aamir aaron abbas abdul abdullah abdur abid abigail abrar adam adeel adil adnan afzal ahmad ahmed ahsan aidan aiman aisha ajay akash akbar akhtar akram alan alaina alejandro alex alexander alexandra alexis alfred alice ali alina alisha alison aliya aliza amanda amara amelia amina amir amit amjad amna amy ananya andre andrea andreas andrew angela anil anita anjali ankit anna anne anthony antonio anum anwar aqib aqsa arham arif arjun arooj arshad arslan arthur asad asghar ashfaq ashley ashraf asif asim asma atif awais ayaan ayesha ayub azhar aziz babar barbara basit beatrice benjamin bernard bethany bilal brandon brenda brian bushra cameron carlos caroline catherine cecilia charles charlotte christian christina christine christopher claire claudia connor craig cynthia daniel danish daniyal daud david deborah deepak denise dennis derek diana diego dmitri dominic donald donna dorothy douglas duncan edward ehsan eileen elaine eleanor elena elizabeth ellen emily emma eric erik erica ethan eugene evelyn fahad fahim faisal faizan farah faraz farhan farida farooq faryal fatima fawad felix fernando fiona frances francesco francis franz fraz gabriel gary geoffrey george georgia gerald ghulam gloria gordon graham gregory gulzar habib hadi hafeez hafiz hafsa haider hamid hammad hamza hannah hanif haris harish haroon harold harry hasan hashim hassan hassaan heather helen hina howard humaira hussain hussein ian ibrahim iftikhar ijaz ikram ilyas imad imran inam inayat iqbal iqra irfan irina irum isaac isabel isabella ishaq ismail ivan jacob jacqueline jahangir jalal jamal jameel james jamil jamshed jane janet jared jasmin jason javed javier jawad jeffrey jennifer jeremy jerry jessica joan joanna joel johan johanna john jonathan jordan jorge jose joseph joshua joyce juan judith juliet junaid justin kamran karen karim karthik kashif katherine kathleen kathryn katie kavita keith kenneth kevin khadija khalid khalil khawar khizar khurram khurshid kiran komal krishna kristen kyle laiba lakshmi larry laura lauren lawrence layla leah lena leonard leonardo liam liaqat linda lisa logan louis louise lucas lucia lucy luis lukas luke madiha maham mahmood mahmoud mahnoor malik manoj manuel maqsood marcus margaret maria mariam marie marilyn mario martha martin marwa mary maryam mateo matthew matthias maureen megan mehmood mehreen mehwish melissa michael michelle miguel mike mirza misbah mohamed mohammad mohammed mohammad mohsin moin monica mubashir mudassar muhammad muhammed mujtaba mukesh muneeb munir murtaza musa mustafa mutahir muzammil nabeel nabil nadeem nadia naeem naila najam nancy naomi nasir nasreen natalie natasha nathan naveed nawaz neelam neha nicholas nick nicole nida nikhil nimra nisar noah noman nouman noreen nosheen obaid olivia omar omer oscar osama owais pablo pamela patricia patrick paul paula pedro peter philip pooja prakash priya qadir qaiser qamar qasim quratulain rabia rachel rafael rafiq raheel rahim rahul raja rajesh rakesh ramesh ramsha rana rashid raul ravi raza rebecca rehan rehman ricardo richard rida riaz rimsha rizwan robert roberto roger rohail rohan rohit ronald rosemary roshan rubina russell ruth ryan saad sabir sabrina sadaf sadia safdar saeed sahil saif saima saira sajid sajjad saleem salim salma salman samantha samina samir samra samreen samuel sana sandra sanjay saqib sarah sarfraz sarmad sasha saud saqlain scott sean sebastian sergio shabbir shafiq shafqat shahbaz shaheen shahid shahida shahzad shahzaib shaista shakeel shakir shan shane shannon sharjeel sharon shazia shehroz shehryar sheila sheraz shoaib shreya shumaila sidra simon sobia sohail sophia sophie stefan stephanie stephen steven stuart suleman sultan sumaira sunil suresh susan suzanne syed sylvia tabish taha tahir talha tamara tanveer tanya tariq tasneem tayyab teresa theodore theresa thomas timothy touseef tyler ubaid umair umar umer umme usama usman uzair uzma valentina vanessa vasim veronica vijay vikram vincent vinod vivek wahab wajahat wajid walter waleed waqar waqas waseem wasim wendy william xavier yahya yaqoob yasin yasir yasmin yasmeen yousaf yousuf youssef yusuf yvonne zachary zafar zahid zahir zahra zaid zaheer zain zainab zakir zara zarina zeeshan zohaib zoe zubair zulfiqar`.split(/\s+/));
+const CAP = "\\p{Lu}[\\p{L}\\p{M}'\u2019]*[\\p{Ll}\\p{M}]", CAPS3 = `${CAP}(?:[ -]${CAP}){0,3}`, HON = '(?:bhai|bhaiya|bhaijan|sahab|sahib|saab|sb|baji|aapa|ji|jee|g)', EDGE = "(?![\\p{L}\\p{N}'\u2019])";
+const GREET = "(?:[Hh]i+|HI|[Hh]ell?o|HELLO|[Hh]ey|[Dd]ear|[Ss]alaa?m|(?:[Aa]s+alaa?m|AOA|[Aa]oa|[Aa]laikum|[Aa]likum|[Aa]laykum)|[Tt]hanks|[Tt]hank you|[Ss]hukriya?|[Gg]ood (?:morning|afternoon|evening|night)|[Mm]y name is|[Mm]era naam)", TITLED = '(?:Mr|Mrs|Ms|Miss|Dr|Engr|Prof)\\.? +';
+const NAME_AT = new RegExp(`(?<![\\p{L}\\p{N}_.+/-])@~?(${CAPS3}|\\p{L}[\\p{L}\\p{M}\\p{N}._]{2,})(?![\\p{L}\\p{N}/@])`, 'gu'), NAME_HI = new RegExp(`(?<![\\p{L}\\p{N}])(?:${GREET} +(?:[Dd]ear +|Sir +|${TITLED})?|${TITLED})(${CAPS3})${EDGE}`, 'gu'), NAME_HON = new RegExp(`(?<![\\p{L}\\p{N}])(${CAPS3}) ${HON}${EDGE}`, 'gu'), NAME_BYE = new RegExp(`(?:[Rr]egards|[Ss]incerely|[Cc]heers|[Tt]hanks)[,.! ]*\\n\\s*(${CAPS3})\\s*$`, 'gu'), NAME_CAP = new RegExp(`(?<![\\p{L}\\p{N}@])${CAPS3}${EDGE}`, 'gu');
+const lowW = w => w.toLowerCase().replace(/['\u2019]s$/, '');
+const plainWord = w => { const x = lowW(w); return COMMON.has(x) || PLAIN.has(x) || TOOLS.has(x) || GENERIC.has(x) || TITLE_WORDS.has(x); };
+// The words of a find that can be a name: up to the first ordinary one.
+const upTo = s => { const out = []; for (const w of s.split(/[ -]+/)) { if (plainWord(w)) break; out.push(w.replace(/['\u2019]s$/, '')); } return out.join(' '); };
+function namesSaid(t) {
+  const out = new Set(), add = s => { const n = upTo(s); if (n.length > 2) out.add(n); };
+  for (const re of [NAME_AT, NAME_HI, NAME_BYE]) for (const m of t.matchAll(re)) add(m[1]);
+  for (const m of t.matchAll(NAME_HON)) { const w = m[1].split(/[ -]+/), i = w.findLastIndex(plainWord); add(w.slice(i + 1).join(' ')); }
+  for (const [s] of t.matchAll(NAME_CAP)) { const w = s.split(/[ -]+/), i = w.findIndex(x => FIRST_NAMES.has(lowW(x))); if (i >= 0) add(w.slice(i).join(' ')); }
+  return [...out];
+}
+const SAID = new WeakMap(); // a long chat is looked through once, not at every redraw
+function heardIn(src) {
+  const out = new Map(), add = n => { const k = nameKey(n); if (k && !out.has(k)) out.set(k, n); };
+  for (const c of src) for (const p of c.projects) {
+    for (const m of p.st.msgs.values()) { let l = SAID.get(m); if (!l || l.t !== m.text) SAID.set(m, l = { t: m.text, n: [...(m.names || []), ...(m.system ? [] : namesSaid(String(m.text || '')))] }); l.n.forEach(add); }
+    for (const n of p.st.notes) namesSaid(String(n.text || '')).forEach(add);
+  }
+  return [...out.values()];
+}
+// What is left in the clean text and may be a name: a word after a greeting or
+// before "said", or a first name in small letters.
+const MAY_HI = /(?<![\p{L}\p{N}])(?:hi+|hell?o|hey|dear|salaa?m|thanks|sir|madam|ask|tell|told|inform|contact|call|cc) +(\p{L}[\p{L}\p{M}]{2,})(?![\p{L}\p{N}'\u2019])(?= *(?:[,.!?\n]|$|to\b|about\b|for\b|ko\b|se\b))/giu, MAY_SAY = /(?<![\p{L}\p{N}])(\p{Lu}[\p{Ll}\p{M}]{2,}) (?:said|says|told|asked|ne)(?![\p{L}\p{N}])/gu, MAY_LOW = /(?<![\p{L}\p{N}@._/-])\p{Ll}{3,}(?![\p{L}\p{N}@_/-])/gu;
+const MAYS = new Map(); // the same text is looked through once
+function mayIn(t) {
+  let l = MAYS.get(t); if (l) return l; l = [];
+  for (const re of [MAY_HI, MAY_SAY]) for (const m of t.matchAll(re)) l.push(m[1]); for (const [w] of t.matchAll(MAY_LOW)) if (FIRST_NAMES.has(w)) l.push(w);
+  if (MAYS.size > 1e5) MAYS.clear(); MAYS.set(t, l); return l;
+}
+function maybeNames(texts) {
+  const n = new Map(), keep = new Set(dc().keep), add = w => { const k = w.toLowerCase(); if (!plainWord(k) && !keep.has('name|' + k)) { const x = n.get(k) || { w, n: 0 }; x.n++; n.set(k, x); } };
+  for (const t of texts) mayIn(t).forEach(add);
+  return [...n.values()].sort((a, b) => b.n - a.n).map(x => x.w);
+}
+const mayBar = l => l.length ? `<div class="own-hint may" data-key="may"><span class="small">Is this a name? Tap to take it out.</span>${l.slice(0, 6).map(w => `<button class="chip" data-act="mayOut" data-n="${esc(w)}">${esc(w)}</button>`).join('')}<button class="btn sm ghost" data-act="mayOk" data-l="${esc(l.join('|'))}">${l.length > 1 ? 'None of them' : 'No'}</button></div>` : '';
+
+// "20K" is a price in one message and a resistor in the next, so what stands around it decides.
+const MONEY = /\b(?:price|prices|cost|costs|budget|quote|quoted|quotation|rate|rates|charge|charges|fees?|pay|paid|payment|advance|total|deal|final|offer|discount|amount|invoice|balance|remaining|rupees?|rs|pkr|usd|paisa|paise|paisay|pese|salary|kitn[aei]|per (?:board|unit|piece|hour|day|month)|\d+\s*-?\s*(?:days?|din|weeks?|hafte|months?|mahine|hours?))\b/i;
+const PARTS = /ohms?\b|\u03a9|\u2126|\bresist|\bpull|\bR\d|\bdivider|\bntc\b|\bpot(?:entiometer)?\b|\d\s?[km]?hz\b|\bbaud|\brpm\b|\bsamples?\b|\bsps\b|\badc\b|\bvalues?\b|\bimpedance|\bseries\b|\bfeedback\b|\bgain\b|\bcycles\b|\bkb\b|\bflash\b/i;
+const isPrice = (o, t, i) => { const j = i + o.length, near = n => t.slice(Math.max(0, i - n), i) + ' ' + t.slice(j, j + n); return !PARTS.test(near(24)) && (MONEY.test(near(48)) || !/[\p{L}\p{N}]/u.test(t.slice(0, i) + t.slice(j))); };
+const PRICES = [
+  [/(?:(?<!\p{L})(?:Rs\.?|PKR|USDT?|EUR|GBP|INR|AED|US\$|\$|\u20ac|\u00a3|\u20b9)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|lacs?|lakhs?|crore|m)\b)?)|(?:\b\d[\d,]*(?:\.\d+)?\s?(?:k\s?)?(?:PKR|USDT?|EUR|GBP|INR|AED|SAR|rupees|rupay|dollars|euros|bucks|Rs)\b)/giu, o => !/^RS\d/.test(o) && !/^rs\s?(?:232|42[23]|485)$/i.test(o)], // RS485 is a cable standard, not a price
+  [/(?<![\w.])\d+(?:\.\d+)?\s?(?:lacs?|lakhs?|crores?|hazaa?r)\b/gi],
+  [/(?<![\w.\/])\d[\d,]*(?:\.\d+)?\s?\/-(?!\d)/g],
+  [/(?<![\w.])\d+(?:[.,]\d+)?(?:\s?(?:-|to)\s?\d+(?:[.,]\d+)?)?\s?k(?![\p{L}\p{N}])/giu, isPrice],
+  [/(?<=\b(?:price|cost|budget|advance|payment|fees?|charges|quoted?|amount|balance)\s*(?:is|was|of|will be|would be|around|about|:|=|-)?\s*)\d[\d,]{2,}(?:\.\d+)?(?![\w%]|\.\d|\s*(?:pcs|pieces?|boards?|units?|nos|mm|m?ah?|m?v|m?w|k?hz|k\b))/gi, o => !/^(?:19|20)\d\d$/.test(o)],
+];
+
 function dcRules(P) {
   const D = dc(), R = [], tools = new Map(); toolOuts = new Set(); linkToks = D.words.map(flatS).filter(t => t.length >= 4);
   const nameRule = (kind, key, variants, rep) => {
@@ -1889,6 +1971,7 @@ function dcRules(P) {
   for (const w of setNames()) if (![...P.people.keys()].some(n => sameName(nameKey(n), w.k))) nameRule('person', 'person|' + w.n.toLowerCase(), nameWords(w.n), () => meOut() === 'I' ? '[my name]' : meOut());
   for (const [w, t] of tools) { if (toolOut(w) && w.length >= 4) linkToks.push(w); R.push({ kind: t.kind, re: new RegExp(B0 + reEsc(w) + B1, 'gi'), key: () => 'tool|' + w, rep: t.rep }); }
   for (const w of D.words) if (w.trim()) R.push({ kind: 'word', re: new RegExp(B0 + reEsc(w.trim()) + B1, 'gi'), key: () => 'word|' + w.trim().toLowerCase(), rep: () => '[removed]' });
+  for (const x of dropKnown(R, P)) R.push(x);
   R.push({ kind: 'email', re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, rep: () => '[email]' });
   R.push({ kind: 'link', re: /(?:https?:\/\/|www\.)[^\s<>"']*[^\s<>"'.,;:!?)]/gi, rep: u => {
     if (linkState('link|' + u.toLowerCase(), u) === 'remove') return '[link]';
@@ -1899,14 +1982,33 @@ function dcRules(P) {
   R.push({ kind: 'id', re: /\b\d{5}-\d{7}-\d\b|\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g, rep: () => '[ID number]' });
   R.push({ kind: 'id', re: /\b\d{4}([ -]?)\d{4}\1\d{4}\1\d{1,7}\b/g, rep: () => '[card number]' });
   R.push({ kind: 'phone', re: /(?<![\w+])\+?\d[\d \-().]{8,17}\d(?!\w)/g, test: m => { const d = m.replace(/\D/g, '').length; return d >= 10 && d <= 15 && !/\d{4}-\d{2}-\d{2}/.test(m); }, rep: () => '[phone]' });
-  if (D.amounts) R.push({ kind: 'amount', re: /(?:(?:Rs\.?|PKR|USD|US\$|\$|€|£)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|lac|lakh|m)\b)?)|(?:\b\d[\d,]*(?:\.\d+)?\s?(?:k\s?)?(?:PKR|USD|rupees|dollars|Rs)\b)/gi, rep: () => '[amount]' });
+  if (D.amounts) for (const [re, test] of PRICES) R.push({ kind: 'amount', re, test, rep: () => '[amount]' });
   return R;
+}
+
+// Rules for people and companies without a message here: names said in this chat,
+// names the user added, and the clients and people of the other chats. A name
+// that is also an ordinary word counts only with a capital.
+function dropKnown(R, P) {
+  const here = new Set([...P.people.keys(), ...P.clients.map(x => x.c.name), ...P.clients.flatMap(x => x.c.also || [])].map(nameKey)), mine = myNames(), done = new Set(), out = [];
+  const add = (key, n, words, rep) => {
+    const v = [...new Set(words)].filter(w => w.length >= 3 && /\p{L}/u.test(w) && (w === n && /\s/.test(w) || !plainWord(w) || key.startsWith('person|') && WORD_NAMES.has(w.toLowerCase()))).sort((a, b) => b.length - a.length); if (!v.length) return;
+    const full = flatS(n); if (full.length >= 6 && !dc().keep.includes(key)) linkToks.push(full);
+    for (const [list, f] of [[v.filter(w => !WORD_NAMES.has(w.toLowerCase())), 'gi'], [v.filter(w => WORD_NAMES.has(w.toLowerCase())), 'g']]) if (list.length) out.push({ kind: 'name', re: new RegExp(B0 + '(?:' + list.map(reEsc).join('|') + ')' + B1, f), key: () => key, rep: () => rep });
+  };
+  const person = (pre, n) => { const k = nameKey(n); if (!k || done.has(k) || here.has(k) || mine.some(x => sameName(x.k, k))) return; done.add(k); const w = n.replace(TITLE_RE, '').trim(); add(pre + n.toLowerCase(), w, nameWords(w), '[name]'); };
+  for (const n of dc().names || []) person('name|', n);
+  for (const n of P.heard || []) person('name|', n);
+  const K = P.known ??= knownNames();
+  for (const n of K.clients) { const w = n.trim(); if (w && !here.has(nameKey(w))) add('client|' + w.toLowerCase(), w, [w, ...clientParts(w)], '[company]'); }
+  for (const n of K.people) person('person|', n);
+  return out;
 }
 
 function scrub(text, rules, found) {
   text = String(text || '');
   const hits = [];
-  for (const r of rules) { r.re.lastIndex = 0; let m; while ((m = r.re.exec(text))) { if (!m[0]) { r.re.lastIndex++; continue; } if (r.test && !r.test(m[0])) continue; hits.push({ s: m.index, e: m.index + m[0].length, o: m[0], r }); } }
+  for (const r of rules) { r.re.lastIndex = 0; let m; while ((m = r.re.exec(text))) { if (!m[0]) { r.re.lastIndex++; continue; } if (r.test && !r.test(m[0], text, m.index)) continue; hits.push({ s: m.index, e: m.index + m[0].length, o: m[0], r }); } }
   hits.sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s));
   const keep = new Set(dc().keep), segs = []; let pos = 0;
   for (const h of hits) {
@@ -1926,8 +2028,8 @@ const workLine = () => { const w = String(SET.work || '').replace(/\s+/g, ' ').t
 const nameWords = n => /\p{L}/u.test(n) ? [n, ...n.split(/\s+/)] : [n]; // a number stands only as a whole
 const fileSafe = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, '').replace(/\s+/g, ' ').trim() || 'file';
 function aiExport(src = vaultSrc(), bad = new Set()) {
-  const D = dc(), P = dcPeople(src), rules = dcRules(P), found = new Map();
-  const sc = t => scrub(t, rules, found).text;
+  const D = dc(), P = dcPeople(src), rules = dcRules(P), found = new Map(), left = [];
+  const sc = t => { const x = scrub(t, rules, found); left.push(x.segs.map(s => s.o === undefined ? s.t : '\u2026').join('')); return x.text; };
   const keep = new Set(D.keep), drop = new Set(D.drop), wants = inRules();
   const ME = meOut(); const who = m => { if (m.me) return ME; const p = P.people.get(m.sender); if (!p) return 'Client'; return keep.has('person|' + p.name.toLowerCase()) ? p.name : p.label; };
   const files = [], graph = [], S2 = [];
@@ -2010,13 +2112,14 @@ function aiExport(src = vaultSrc(), bad = new Set()) {
     `- **${P.clients.map(x => x.alias).join(', ')}** ${P.clients.length === 1 ? 'is a client company. Its real name was removed.' : 'are client companies. Their real names were removed.'}`,
     `- **Client** is the main contact at that client. **Client contact 2, 3, …** are other people on the client's side.${labels.filter(l => !/^Client( contact \d+)?$/.test(l)).length ? ' Other labels used: ' + labels.filter(l => !/^Client( contact \d+)?$/.test(l)).join(', ') + '.' : ''}`,
     `- **${ME}** is the owner of the vault${workLine()}, working for these clients.`,
-    `- Replaced details look like ${['[my name]', kinds.has('email') && '[email]', kinds.has('phone') && '[phone]', kinds.has('link') && (linkDef() === 'remove' ? '[link]' : '[link: website]'), kinds.has('amount') && '[amount]', kinds.has('id') && '[ID number]', kinds.has('word') && '[removed]'].filter(Boolean).join(', ')}.`,
+    `- Replaced details look like ${['[my name]', kinds.has('name') && '[name]', kinds.has('email') && '[email]', kinds.has('phone') && '[phone]', kinds.has('link') && (linkDef() === 'remove' ? '[link]' : '[link: website]'), kinds.has('amount') && '[amount]', kinds.has('id') && '[ID number]', kinds.has('word') && '[removed]'].filter(Boolean).join(', ')}.`,
     `- Files marked "file not included in this copy" exist in the original vault but were left out. ${nFileIn ? plural(nFileIn, 'file is', 'files are') + ' included.' : 'No files are included.'}${nFileIn ? ' Only the text was anonymised, so a file can still show real names.' : ''}`,
     ...([...found.values()].some(f => f.kind === 'link' && f.kept) ? ['- Web links written out in full are the real ones from the chat.'] : []), '',
     '## Folder tree', '', '```', ...tree, '```', '',
     '## How the notes link', '', ...graph.map(([a, b]) => `- ${a} → ${b}`), '',
     '## Everything, client by client', '', ...S2];
-  return { files, structure: ST.join('\n'), found, P, rules, stats: { nMsg, nDrop, nFileIn, nFileOut, nKind, nFull: [...found.values()].filter(f => f.kind === 'link' && f.kept).length, nHid: [...found.values()].filter(f => f.hid).length } };
+  const kept = [...found.values()].filter(f => f.kept && /^(?:person|client|name)$/.test(f.kind) && !TOOLS.has(f.o.toLowerCase())).length;
+  return { files, structure: ST.join('\n'), found, P, rules, may: maybeNames(left), stats: { kept, nMsg, nDrop, nFileIn, nFileOut, nKind, nFull: [...found.values()].filter(f => f.kind === 'link' && f.kept).length, nHid: [...found.values()].filter(f => f.hid).length } };
 }
 
 function segHtml(segs) {
@@ -2037,7 +2140,7 @@ function vAI() {
   const row = (real, side, input, k, kept) => `<div class="dcrow"><div><b>${esc(real)}</b><small>${side}</small></div>${input}${k ? `<label class="chk"><input type="checkbox" data-dckeepchk="${esc(k)}" ${kept ? 'checked' : ''}>Keep the real name</label>` : ''}</div>`;
   const peopleRows = [...X.P.people.values()].map(p => { const k = 'person|' + p.name.toLowerCase(), kept = keep.has(k); return p.me ? row(p.name, 'You', '<span class="me">shown as I</span>') : row(p.name, esc((X.P.clients.find(x => x.c.name === p.client) || {}).alias || ''), `<input data-dclabel="${esc(p.name)}" value="${esc(p.label)}" aria-label="Label for ${esc(p.name)}" ${kept ? 'disabled' : ''}>`, k, kept); }).join('');
   const clientRows = X.P.clients.map(({ c, alias }) => { const k = 'client|' + c.name.toLowerCase(), kept = keep.has(k); return row(c.name, 'Company', `<input data-dcalias="${esc(c.name)}" value="${esc(alias)}" aria-label="Label for ${esc(c.name)}" ${kept ? 'disabled' : ''}>`, k, kept); }).join('');
-  const other = ['link', 'email', 'phone', 'id', 'amount', 'word'].filter(k => groups[k]).map(k => `<div class="dcgrp"><h3>${KIND_NAMES[k]}<span class="count">${groups[k].length}</span></h3><div class="chips">${groups[k].map(([key, f]) => `<button class="chip ${f.kept ? '' : 'on'}" data-act="dckeep" data-k="${esc(key)}" title="${f.kept ? 'Kept. Tap to remove it.' : 'Removed. Tap to keep it.'}">${f.kept ? esc(f.o) + ' · kept' : `<s>${esc(f.o)}</s> ${esc(f.rep)}`}</button>`).join('')}</div></div>`).join('');
+  const other = ['name', 'link', 'email', 'phone', 'id', 'amount', 'word'].filter(k => groups[k]).map(k => `<div class="dcgrp"><h3>${KIND_NAMES[k]}<span class="count">${groups[k].length}</span></h3><div class="chips">${groups[k].map(([key, f]) => `<button class="chip ${f.kept ? '' : 'on'}" data-act="dckeep" data-k="${esc(key)}" title="${f.kept ? 'Kept. Tap to remove it.' : 'Removed. Tap to keep it.'}">${f.kept ? esc(f.o) + ' · kept' : `<s>${esc(f.o)}</s> ${esc(f.rep)}`}</button>`).join('')}</div></div>`).join('');
   const allAtts = []; for (const { c, alias } of X.P.clients) for (const p of c.projects) for (const a of p.st.atts.values()) allAtts.push({ a, p, alias, key: p.id + '|' + a.name });
   const inc = inRules();
   const fileRows = allAtts.map(({ a, p, alias, key }) => `<label class="chk dcf"><input type="checkbox" data-dcfile="${esc(key)}" data-pid="${p.id}" data-n="${esc(a.name)}" ${a.blob && inc(p.id, a.name, a.kind) ? 'checked' : ''} ${a.blob ? '' : 'disabled'}><span>${segHtml(scrub(a.name, X.rules).segs)} <small class="muted">· ${esc(alias)} · ${a.blob ? size(a.blob.size) : 'not in the export'}</small></span></label>`).join('');
@@ -2066,6 +2169,7 @@ function vAI() {
   const num = (n, l) => `<div><b data-count="${n}">${n}</b><small>${l}</small></div>`;
   return `<div class="dcsum"><p>Replaced <b>${esc(summary)}</b> across ${plural(X.stats.nMsg, 'message')}. Tap anything highlighted to keep it.</p>
     <div class="dcnums">${num(X.stats.nMsg, 'messages in the copy')}${num(X.stats.nDrop, 'left out by you')}${num(X.stats.nFileIn, 'files included')}</div></div>
+  ${mayBar(X.may)}
   ${insideNote(X).length ? `<div class="note inside dc-in">${icon('info')}<span>${insideNote(X).map(esc).join(' ')}</span></div>` : ''}
   <div class="seg dctabs" style="--n:4;--i:${tabs.findIndex(x => x[0] === tab)}">${tabs.map(([v, l]) => `<button class="${v === tab ? 'on' : ''}" data-act="dcTab" data-t="${v}">${l}</button>`).join('')}</div>
   <div class="gold dcg" data-tab="${tab}"><div>
@@ -2081,7 +2185,7 @@ function vAI() {
         <label>Project names<select data-dcopt="projects"><option value="scrub" ${D.projects === 'scrub' ? 'selected' : ''}>Keep, without client names</option><option value="keep" ${D.projects === 'keep' ? 'selected' : ''}>Keep exactly</option></select></label>
         <label class="chk"><input type="checkbox" data-dcopt="amounts" ${D.amounts ? 'checked' : ''}>Remove money amounts</label>
       </div></div>
-      <div class="note" style="margin-top:1.3rem">${icon('info')}<span>It can't catch everything: names of people who never wrote in the chat, street addresses, and anything inside documents, drawings and photos. Add those words above, and check the files before you share the copy.</span></div></div>
+      <div class="note" style="margin-top:1.3rem">${icon('info')}<span>It can't catch everything. An unusual name, a street address, and anything inside documents, drawings and photos can stay. Add those words above, and check the files before you share the copy.</span></div></div>
     <div data-part="files"><div class="sh"><h2>Files</h2></div>
     <div class="card">${kb ? `<div class="chips dckinds">${kb}</div>` : ''}<div class="dcfiles">${fileRows || '<p class="muted">No files.</p>'}</div><p class="small muted" style="margin-top:1.3rem">Photos are saved again without location data. Documents and CAD files go in as they are. Names inside any of them stay readable.</p></div>
     <div class="sh"><h2>structure.md</h2><span class="small muted">${size(stx.length)}</span></div>
@@ -2098,8 +2202,10 @@ function kindBar(projects, X) {
 }
 // What someone who gets this copy can still see, in plain words.
 function insideNote(X) {
-  const { nKind: k, nFull, nHid } = X.stats, L = { ...KLABEL, audio: ['voice message', 'voice messages'] }, f = ['image', 'doc', 'video', 'audio', 'contact'].filter(x => k[x]).map(x => k[x] === 1 ? L[x][0] : k[x] + ' ' + L[x][1]);
+  const { nKind: k, nFull, nHid, kept, nMsg } = X.stats, L = { ...KLABEL, audio: ['voice message', 'voice messages'] }, f = ['image', 'doc', 'video', 'audio', 'contact'].filter(x => k[x]).map(x => k[x] === 1 ? L[x][0] : k[x] + ' ' + L[x][1]);
   const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0], out = [];
+  if (nMsg) out.push('The app can miss a name, an address or a price, so read the text once before you share it.');
+  if (kept) out.push(`${plural(kept, 'name is', 'names are')} there as written, because you kept ${kept === 1 ? 'it' : 'them'}.`);
   if (f.length) out.push(`Names inside the ${list(f)} are not hidden, so check them before you share.`);
   if (nFull) out.push(`${plural(nFull, 'link is', 'links are')} there in full, so whoever gets the file can open ${nFull === 1 ? 'it' : 'them'}.`);
   if (nHid) out.push(`${plural(nHid, 'link was', 'links were')} shortened for holding a name or a private key. Tap ${nHid === 1 ? 'it' : 'one'} in the chat to keep it whole.`);
@@ -2401,10 +2507,10 @@ function vStart() {
     body += wfBubble(k, m, st, it, ctx, !!who && who === prev); prev = who;
   }
   const nMsg = it.p.msgs.filter(m => !m.system).length, nAtt = [...st.atts.values()].filter(a => a.blob).length;
-  let kinds = '', inside = [];
+  let kinds = '', inside = [], may = '';
   let facts = [[nMsg, nMsg === 1 ? 'message' : 'messages'], [nAtt, nAtt === 1 ? 'file' : 'files'], [it.p.people.length, it.p.people.length === 1 ? 'person' : 'people']];
   if (W.dec) {
-    const found = new Map(), X = aiExport(wfSrc()); kinds = kindBar([{ id: 'wf:' + it.id, st }], X); inside = insideNote(X); for (const [k, f] of X.found) if (!f.kept) found.set(f.kind, (found.get(f.kind) || 0) + 1);
+    const found = new Map(), X = aiExport(wfSrc()); kinds = kindBar([{ id: 'wf:' + it.id, st }], X); inside = insideNote(X); may = mayBar(X.may); for (const [k, f] of X.found) if (!f.kept) found.set(f.kind, (found.get(f.kind) || 0) + 1);
     const fIn = [...st.atts.values()].filter(a => a.blob && ctx.files('wf:' + it.id, a.name, a.kind)).length;
     facts = [...[...found].map(([k, n]) => [n, KIND_ONE[k][n === 1 ? 0 : 1] + ' replaced']), [`${fIn}/${nAtt}`, 'files included'], [X.stats.nDrop, X.stats.nDrop === 1 ? 'message left out' : 'messages left out']];
   }
@@ -2417,7 +2523,7 @@ function vStart() {
       ${W.dec ? (kinds ? `<div class="chips wf-me"><span class="small muted">In the file</span>${kinds}</div>` : '') : `<div class="chips wf-me"><span class="small muted">You are</span>${meChips(it)}</div>`}</div>
     <div class="wf-sum">${facts.map(([n, l]) => `<span>${n} ${l}</span>`).join('')}</div>
     ${W.dec ? `<details class="wf-hint only-ph"><summary>How to edit</summary>${how}</details>` : !it.me.length ? `<div class="wf-hint warn">${whoTip()}</div>` : whoBar(it)}
-    <div class="cv-body wf-body" id="wfBody">${body}</div>${W.dec ? '' : ownBar('wf:' + it.id, [...st.msgs.values()], m => m.me)}${S.sel ? '' : composer('i:' + it.id)}</section>`;
+    ${may}<div class="cv-body wf-body" id="wfBody">${body}</div>${W.dec ? '' : ownBar('wf:' + it.id, [...st.msgs.values()], m => m.me)}${S.sel ? '' : composer('i:' + it.id)}</section>`;
   let side = stepsHtml + `<div class="wf-facts ${facts.length % 3 ? 'two' : ''}">${facts.map(([n, l]) => `<div data-key="${esc(l)}"><b data-count="${n}">${n}</b><small>${l}</small></div>`).join('')}</div>${W.dec ? `<div class="wf-hint fadein">${how}</div>` : ''}`;
   const insideHtml = a => a.length ? `<div class="note inside">${icon('info')}<span>${a.map(esc).join(' ')}</span></div>` : '';
   if (W.dec && !W.built) side += `<div class="only-pc">${insideHtml(inside)}</div>`;
@@ -2565,16 +2671,7 @@ function knownNames() {
   return { people: [...people], clients: [...clients] };
 }
 function quickRules(q, P) {
-  const R = dcRules(P).filter(r => !(q.amounts && r.kind === 'amount')), here = new Set([...P.people.keys()].map(nameKey)), mine = myNames();
-  const add = (kind, n, words, rep) => {
-    const v = [...new Set(words)].filter(w => w.length >= 3 && /\p{L}/u.test(w) && !GENERIC.has(w.toLowerCase()) && !TOOLS.has(w.toLowerCase())).sort((a, b) => b.length - a.length); if (!v.length) return;
-    const key = kind + '|' + n.toLowerCase(), full = flatS(n); if (full.length >= 6 && !dc().keep.includes(key)) linkToks.push(full);
-    for (const [list, f] of [[v.filter(w => !WORD_NAMES.has(w.toLowerCase())), 'gi'], [v.filter(w => WORD_NAMES.has(w.toLowerCase())), 'g']]) if (list.length) R.push({ kind, re: new RegExp(B0 + '(?:' + list.map(reEsc).join('|') + ')' + B1, f), key: () => key, rep: () => rep });
-  };
-  const K = q.known ??= knownNames();
-  for (const n of K.clients) { const w = n.trim(); if (!PLAIN.has(w.toLowerCase()) && !TITLE_WORDS.has(w.toLowerCase())) add('client', w, [w, ...clientParts(w)], '[company]'); }
-  for (const n of K.people) { const k = nameKey(n); if (!here.has(k) && !mine.some(x => sameName(x.k, k))) { const w = n.replace(TITLE_RE, '').trim(); add('person', n, nameWords(w), '[name]'); } }
-  return R;
+  P.known = q.known ??= knownNames(); return dcRules(P).filter(r => !(q.amounts && r.kind === 'amount'));
 }
 const joinAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 // Everything that the draft holds, in parts that the screen and the text share.
@@ -2599,7 +2696,8 @@ function quickDraft(q) {
     labels.length ? `Private details were replaced, like ${joinAnd(labels.slice(0, 3))}.` : ''].filter(Boolean).join(' ');
   const plain = s => s.map(x => x.t).join('');
   const text = [plain(ask), about, ...days.map(d => ({ d: d.d, l: d.rows.filter(r => !r.out).map(r => (r.who ? r.who + ': ' : '') + plain(r.segs)) })).filter(d => d.l.length).map(d => (d.d ? d.d + '\n' : '') + d.l.join('\n'))].filter(Boolean).join('\n\n');
-  return { ask, about, days, text, n, found, P, loose: q.p.msgs.some(m => m.loose), msgs: [...src[0].projects[0].st.msgs.values()], hid: [...found.values()].filter(f => f.kind === 'amount' && !f.kept).length };
+  const may = maybeNames(days.flatMap(d => d.rows).filter(r => !r.out).map(r => r.segs.map(x => x.o === undefined ? x.t : '\u2026').join('')));
+  return { ask, about, days, text, n, found, P, may, loose: q.p.msgs.some(m => m.loose), msgs: [...src[0].projects[0].st.msgs.values()], hid: [...found.values()].filter(f => f.kind === 'amount' && !f.kept).length };
 }
 // Keeping the messages puts them, as they were copied, with the chats that are
 // not filed yet. Kept again after adding more, it is still one item.
@@ -2637,7 +2735,7 @@ function vQuick() {
   if (!any) return `<section class="card qd-new" data-key="qdnew"><h2>Paste your messages</h2>${form}</section>`;
   S.fill = true; S.deep = 'deep'; const D = quickDraft(q);
   const asks = `<div class="chips qd-ask"><span class="small muted">Ask the AI</span>${Object.entries(QD_ASK).map(([k, [l]]) => `<button class="chip ${q.ask === k ? 'on' : ''}" data-act="qdAsk" data-k="${k}">${l}</button>`).join('')}</div>`;
-  const tip = 'Tap a name or a detail to change it, or a message to leave it out.', warn = "Names from this and your other chats are replaced. A name that the app hasn't seen stays, so have a quick look.", gone = "The draft isn't saved. It is gone when you close the app.";
+  const tip = 'Tap a name or a detail to change it, or a message to leave it out.', warn = 'Names, numbers and prices are replaced. The app can miss one, so have a quick look.', gone = "The draft isn't saved. It is gone when you close the app.";
   const doc = `<div class="qd-d">${q.ask === 'own' ? `<textarea id="qdOwn" data-keep rows="2" placeholder="Type your question, or leave this empty to send only the messages" aria-label="Your question">${esc(q.own)}</textarea>` : `<p class="qd-q">${quickSegs(D.ask, D.P)}</p>`}<p class="qd-a">${esc(D.about)}</p>
     ${q.amounts || (q.ask === 'quote' && D.hid) ? `<div class="qd-am"><span class="small">${q.amounts ? 'Amounts show in this draft.' : `${plural(D.hid, 'amount')} ${D.hid === 1 ? 'is' : 'are'} hidden. The AI can price better when it sees ${D.hid === 1 ? 'it' : 'them'}.`}</span><button class="btn sm" data-act="qdAmounts">${q.amounts ? 'Hide them' : D.hid === 1 ? 'Show it' : 'Show them'}</button></div>` : ''}
     ${D.days.map((d, i) => `${d.d ? `<h3>${d.d}</h3>` : ''}${d.rows.map(r => `<div class="qd-r ${r.out ? 'out' : ''}${selCls(r.k)}" data-key="${esc(r.k)}" ${S.sel ? selAttr(r.k) : `data-act="qdOut" data-k="${esc(r.k)}" title="Tap to ${r.out ? 'bring it back' : 'leave it out'}"`}>${r.who ? `<b class="${r.me ? 'me' : ''}" ${r.name && !S.sel ? `data-act="wfName" data-who="${r.me ? 'me' : esc('person|' + r.name.toLowerCase())}" title="Was: ${esc(r.name)}. Tap to rename."` : ''}>${esc(r.who)}</b> ` : ''}<span>${S.sel ? esc(r.segs.map(x => x.t).join('')) : quickSegs(r.segs, D.P)}</span></div>`).join('')}`).join('')}</div>
@@ -2648,7 +2746,7 @@ function vQuick() {
   const chat = `<section class="wf-chat qd" id="qd"><div class="cv-h"><button class="x cv-back" data-act="qdClose" aria-label="Back to Start">${icon('back')}</button><div class="it"><b>Your draft</b><small>${plural(D.n, 'message')}${named ? `, ${plural(named, 'person', 'people')}` : ''}</small></div><button class="btn sm qd-mk ${S.sel ? 'on' : ''}" data-act="${S.sel ? 'selDone' : 'selStart'}" title="Pick messages to mark as yours or the client's">${icon('select', 's')}<span class="w">${S.sel ? 'Done' : 'Mark mine'}</span></button>
       ${named ? `<div class="chips wf-me"><span class="small muted">You are</span>${meChips(q)}</div>` : ''}${D.loose ? `<div class="chips wf-me"><span class="small muted">${named ? 'Without a name' : 'Who wrote it?'}</span>${[['client', 'The client'], ['me', 'Me']].map(([k, l]) => `<button class="chip ${q.from === k ? 'on' : ''}" data-act="qdFrom" data-k="${k}">${l}</button>`).join('')}</div>` : ''}${S.sel ? '' : asks}</div>
     ${ownBar('qd' + q.no, D.msgs.filter(m => !m.loose), m => m.me)}${S.sel ? '' : named && !D.msgs.some(m => m.me) ? `<div class="wf-hint warn">${whoTip()}</div>` : whoBar(q)}
-    <div class="cv-body qd-b ${S.sel ? 'pick' : ''}" id="qdBody">${doc}</div></section>`;
+    ${S.sel ? '' : mayBar(D.may)}<div class="cv-body qd-b ${S.sel ? 'pick' : ''}" id="qdBody">${doc}</div></section>`;
   const phone = !!window.CVShare, ks = ['claude', 'chatgpt'].filter(k => sendTo().includes(k) && (phone ? APPS?.[k]?.text : window.CVOpen));
   const go = ks.length || phone ? `<div class="wf-res qd-go"><span class="small muted">${phone ? 'Send straight to' : 'Copy it, then open'}</span><div class="apps">${ks.map(k => `<button data-act="qdSend" data-k="${k}">${appIcon(k)}<span>${SEND[k][0]}</span></button>`).join('')}${phone ? `<button data-act="qdSend" data-k=""><span class="appi plain">${icon('share')}</span><span>Other apps</span></button>` : ''}</div></div>` : '';
   const side = `<div class="card qd-tip only-pc"><h3>Check it, then take it to your AI</h3><p>${tip}</p><p class="muted">${warn}</p><p class="muted">${gone}</p></div>${go}`;
@@ -2825,8 +2923,25 @@ const STEPS = {
     const free = !on ? ['Free up this ' + dev, `This ${dev} has the only copy, because you have no Cloud storage. Add it first, under Account.`, true] : off ? ['Free up this ' + dev, `This ${dev} is kept offline, so its files may not be in your Cloud storage.`, true] : G.local === undefined ? ['Free up this ' + dev, 'Counting…', true] : G.local > 0 ? ['Free up this ' + dev, `Removes ${gbs(G.local)} of photos and files from this ${dev} only. Your Cloud storage keeps them, and they open from there when you tap them.`, false] : u.bytes ? ['Its files are not on this ' + dev, 'They open from your Cloud storage when you tap them.', true] : ['Free up this ' + dev, 'This chat has no files, so there is nothing to free up.', true];
     return { h: esc(u.name), p: `${u.item ? 'Not filed' : esc(u.sub)} · ${u.files.length ? `${plural(u.files.length, 'file')}, ${gbs(u.bytes)}` : 'no files'}`, back: 1, b: `<div class="hrows">${opt('chatArch', 'arch', arch ? 'Bring it back' : 'Archive', arch ? 'Shows it in your chats again.' : `Takes it out of the list${on ? ', on all your devices' : ''}. Nothing is deleted.`)}${opt('chatFree', 'cloud', G.busy ? G.busy : free[0], free[1], '', free[2])}${G.freed ? opt('chatKeep', 'down', 'Keep its files on this ' + dev, 'They are fetched from your Cloud storage again.') : ''}${opt('chatAskDel', 'trash', on ? 'Delete everywhere' : 'Delete it', on ? 'From all your devices and your Cloud storage, for good.' : 'For good. Nobody can bring it back.', 'dangr')}</div>${G.err ? `<p class="g-err">${esc(G.err)}</p>` : ''}` };
   },
+  // Before something leaves the app without Declutter.
+  leave: () => ({ h: 'This may hold names and private details', p: `You are about to ${LEAVE[G.what][0]}. It has not been through Declutter.`, back: 1, b: `<div class="card goes"><b>What is in it</b><ul>${G.has.map(x => `<li>${x}</li>`).join('')}</ul></div><button type="button" class="btn lg pri wide" data-act="leaveClean">Make a clean copy instead</button><button type="button" class="btn lg wide" data-act="leaveGo">${LEAVE[G.what][1]}</button><p class="small muted">${LEAVE[G.what][2]}</p>` }),
   ask: () => ({ h: G.h, p: G.p, b: `${(G.fields || []).join('')}${field('gPw', G.pwLabel || 'Password', { type: 'password', auto: 'current-password' })}${(G.after || []).join('')}${go(G.btn, G.danger ? 'danger' : 'pri')}`, back: 1 })
 };
+const LEAVE = {
+  vault: ['save your whole vault', 'Save it as it is', 'Fine for your own Obsidian. For an AI or anyone else, make a clean copy.'],
+  note: ['copy this note', 'Copy it as it is', 'Fine for your own notes. For an AI or anyone else, make a clean copy.'],
+};
+// Says what private details a text holds, or nothing when none are found in it.
+// text: one note. Without it, the whole vault.
+function leaveHas(text) {
+  const src = vaultSrc(), n = {}; let found = new Map(), files = 0;
+  if (text === undefined) { const X = aiExport(src); found = X.found; for (const p of X.P.people.values()) if (!p.me) found.set('person|' + p.name.toLowerCase(), { kind: 'person' }); for (const { c } of X.P.clients) found.set('client|' + c.name.toLowerCase(), { kind: 'client' }); for (const c of src) for (const p of c.projects) for (const a of p.st.atts.values()) if (a.blob) files++; }
+  else scrub(text, dcRules(dcPeople(src)), found);
+  for (const [k, f] of found) if (!k.startsWith('tool|') && f.kind !== 'link') { const g = /^(?:person|client|name)$/.test(f.kind) ? 'who' : f.kind; n[g] = (n[g] || 0) + 1; }
+  const L = { ...KIND_ONE, who: ['name of a person or company', 'names of people and companies'] };
+  return [...['who', 'phone', 'email', 'id', 'amount', 'word'].filter(k => n[k]).map(k => plural(n[k], L[k][0], L[k][1])), ...(files ? [plural(files, 'photo or file', 'photos and files')] : [])];
+}
+function leave(what, go, text) { const has = leaveHas(text); if (has.length) gate('leave', { what, go, has }); else go(); }
 function gate(step, x = {}) { G = { step, pin: '', mode: 'password', ...x }; if (/^(bring)?pin/.test(step)) document.activeElement?.blur?.(); drawGate(true); }
 function drawGate(fresh) {
   const box = $('#gate'); if (!G) { box.hidden = true; return; }
@@ -3425,8 +3540,12 @@ const ACT = {
   vopen: a => { S.vsel = a.dataset.path; S.vOpen = true; S.view = 'vault'; render(); },
   vtog: a => { const k = a.dataset.k; S.closed.has(k) ? S.closed.delete(k) : S.closed.add(k); render(); },
   vmode: a => { S.vmode = a.dataset.m; render(); },
-  copy: async () => { const f = S.vfiles.find(x => x.path === S.vsel); try { await navigator.clipboard.writeText(f.text); toast('Copied the markdown'); } catch (e) { toast('Copy is blocked here. Switch to Markdown and select the text.'); } },
-  download: () => downloadVault(),
+  copy: () => { const f = S.vfiles.find(x => x.path === S.vsel); leave('note', async () => { try { await navigator.clipboard.writeText(f.text); toast('Copied the markdown'); } catch (e) { toast('Copy is blocked here. Switch to Markdown and select the text.'); } }, f.text); },
+  download: () => leave('vault', downloadVault),
+  leaveGo: () => { const { go } = G; closeGate(); go(); },
+  leaveClean: () => { S.view = 'ai'; closeGate(); $('#view').scrollTop = 0; },
+  mayOut: a => { (dc().names ??= []).push(a.dataset.n); saveSet(); render(); toast(`${a.dataset.n} is taken out. Tap it in the text to put it back.`); },
+  mayOk: a => { for (const w of a.dataset.l.split('|')) dc().keep.push('name|' + w.toLowerCase()); saveSet(); render(); },
   flow: a => { S.flow = +a.dataset.i; S.step = 0; S.phoneTarget = null; render(); },
   ptap: async () => { const st = FLOWS[S.flow].steps[S.step]; if (!st[1]) return; if (st[0] === 'app') { await phoneAdd(); S.lastPhoneP = S.last?.p; } S.step++; render(); },
   pback: () => { if (S.step) S.step--; render(); },
@@ -3497,7 +3616,7 @@ const ACT = {
   chatDel: async () => { if (G.busy) return; if (!G.sure) { G.sure = true; return drawGate(); } G.busy = 1; drawGate(); try { const n = await wipeChat(G.id); closeGate(); render(); toast(`Deleted${n >= 1e5 ? `. That frees ${gbs(n)}` : ''}`); sync?.kick(); if (acct.own && CLOUDV && CLOUDV < 5) toast('To free the space in your Cloud storage too, open Account, then What takes up space.'); } catch (e) { G.busy = 0; G.err = 'It could not be deleted. Try again.'; drawGate(); } },
   chatFree: async () => { if (G.busy) return; const id = G.id, refs = chatRefs(id); G.busy = 'Checking your Cloud storage…'; G.err = ''; drawGate(); try { const { bytes, kept } = await sync.freeUp(refs); const k = new Set(kept.map(r => r.h)); for (const r of refs) if (!k.has(r.h)) desk.freed.add(r.h); letGo(id, k); if (G?.step === 'chat') closeGate(); render(); toast(`${gbs(bytes)} freed on this ${here()}.${kept.length ? ` ${plural(kept.length, 'file')} stayed, because ${kept.length === 1 ? 'it is' : 'they are'} not in your Cloud storage yet.` : ''}`); } catch (e) { if (G?.step === 'chat') { G.busy = 0; G.err = e.code === 'offline' ? `You are offline. Nothing was removed from this ${here()}.` : sayErr(e); drawGate(); } } },
   chatKeep: async () => { for (const r of chatRefs(G.id)) { await desk.shelf.unfree(r); desk.freed.delete(r.h); } closeGate(); render(); sync?.kick(); toast('Fetching its files. Big ones come when you open them.'); },
-  getFile: async a => { const cv = convList().find(x => x.id === S.cvSel), b = cv?.media(a.dataset.n), n = a.dataset.n; if (!b) return; if (a.classList.contains('away')) a.classList.add('busy'); try { const f = await fileOf(b); if (kindOf(n) === 'image' && isImg(b)) { urlCache.set(b, URL.createObjectURL(f)); return keepRender(); } if (!DL) return toast('Saving files is not available in this view.'); await DL.save({ filename: n, data: f }); toast('Saved'); } catch (e) { a.classList.remove('busy'); if (e?.code !== 'declined') toast(e?.code === 'offline' || e?.code === 'missing' ? 'This file is in your Cloud storage. Connect to the internet to open it.' : 'The file could not be opened.'); } },
+  getFile: async a => { const cv = convList().find(x => x.id === S.cvSel), b = cv?.media(a.dataset.n), n = a.dataset.n; if (!b) return; if (a.classList.contains('away')) a.classList.add('busy'); try { const f = await fileOf(b); if (kindOf(n) === 'image' && isImg(b)) { urlCache.set(b, URL.createObjectURL(f)); return keepRender(); } if (!DL) return toast('Saving files is not available in this view.'); await DL.save({ filename: n, data: f }); toast('Saved as it is. It can hold names and private details.'); } catch (e) { a.classList.remove('busy'); if (e?.code !== 'declined') toast(e?.code === 'offline' || e?.code === 'missing' ? 'This file is in your Cloud storage. Connect to the internet to open it.' : 'The file could not be opened.'); } },
   spTab: a => { S.spTab = a.dataset.t; S.spMore = 0; render(); },
   spKind: a => { S.spKind = a.dataset.k; S.spMore = 0; render(); },
   spMore: () => { S.spMore = (S.spMore || 25) + 50; render(); },

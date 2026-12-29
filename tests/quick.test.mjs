@@ -33,7 +33,7 @@ test('the draft: a question, what it is, then the messages without private detai
   const a = day(2), b = day(1), { D } = await draft(`[${dm(a)}, 9:38 pm] Omar Siddiqui: Hi Lena, can you send the quote for Omar's pump board?\nCall me on +92 300 1234567\n[${dm(a)}, 9:41 pm] Me: Sure, it is $450\n[${dm(b)}, 8:02 am] Omar Siddiqui: Ok, https://drive.google.com/file/d/abc123/view and omar@example.com`);
   assert.equal(D.n, 3); assert.match(D.text, /^Sum up these messages/); assert.match(D.about, /^These are 3 messages from a work chat, .* to .*\. "Me" is me, and "Client" is on the client's side\. Private details were replaced, like /);
   assert.doesNotMatch(D.text, /Omar|Siddiqui|300 1234567|\$450|omar@/);
-  const l = lines(D); assert.equal(l[1], "Client: Hi Lena, can you send the quote for Client's pump board?"); assert.equal(l[2], 'Call me on [phone]'); assert.equal(l[3], 'Me: Sure, it is [amount]');
+  const l = lines(D); assert.equal(l[1], "Client: Hi [name], can you send the quote for Client's pump board?"); assert.equal(l[2], 'Call me on [phone]'); assert.equal(l[3], 'Me: Sure, it is [amount]');
   assert.equal(l.at(-1), 'Client: Ok, https://drive.google.com/file/d/abc123/view and [email]');
 });
 
