@@ -610,6 +610,15 @@ details.pv{margin-top:var(--s2)}
 .rkey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);user-select:text;-webkit-user-select:text}
 .rkey.five{grid-template-columns:repeat(5,minmax(0,1fr))}.rkey.five span{font-size:var(--t1)}
 .rkey span{font:600 var(--t2)/1 var(--mono);letter-spacing:.04em;text-align:center;background:var(--accent-soft);color:var(--accent);border-radius:var(--r2);padding:var(--s2) 0}
+/* The QR code: dark on white in both looks, or cameras can't read it. */
+.qrc{width:min(17rem,100%);margin:0 auto;border-radius:var(--r3);overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line2),var(--glow);transition:opacity var(--d3)}.qr{display:block;width:100%;height:auto}.qrc.gone{opacity:.12;box-shadow:none}
+.g-note{text-align:center}.g-note:empty{display:none}.g-code details>.card,.g-code details>.rkey,.g-code details>.qrc{margin-top:var(--s2)}
+.cam{position:relative;width:min(20rem,100%,46vh);aspect-ratio:1;margin:0 auto;border-radius:var(--r4);overflow:hidden;background:#050807;color:#fff;isolation:isolate}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity var(--d4)}.cam.on video,.cam.got video{opacity:1}.cam.got video{filter:brightness(.45)}
+.cam-c{position:absolute;width:2.6rem;height:2.6rem;border:.25rem solid var(--lock);transition:transform var(--d3) var(--spring)}.cam-c:nth-of-type(1){left:12%;top:12%;border-right:0;border-bottom:0;border-top-left-radius:var(--r3)}.cam-c:nth-of-type(2){right:12%;top:12%;border-left:0;border-bottom:0;border-top-right-radius:var(--r3)}.cam-c:nth-of-type(3){left:12%;bottom:12%;border-right:0;border-top:0;border-bottom-left-radius:var(--r3)}.cam-c:nth-of-type(4){right:12%;bottom:12%;border-left:0;border-top:0;border-bottom-right-radius:var(--r3)}
+.cam.got .cam-c:nth-of-type(1){transform:translate(40%,40%)}.cam.got .cam-c:nth-of-type(2){transform:translate(-40%,40%)}.cam.got .cam-c:nth-of-type(3){transform:translate(40%,-40%)}.cam.got .cam-c:nth-of-type(4){transform:translate(-40%,-40%)}
+.cam-l{position:absolute;left:16%;right:16%;top:16%;height:68%;opacity:0;overflow:hidden}.cam-l::before{content:"";display:block;height:.125rem;border-radius:1rem;background:var(--lock);box-shadow:0 0 1rem .1rem var(--lock)}.cam.on .cam-l{opacity:.9;animation:camScan 2.6s ease-in-out infinite alternate;overflow:visible}@keyframes camScan{to{transform:translateY(100%)}}
+.cam-t{position:absolute;inset:0;display:grid;place-items:center}.cam-t .i{width:3.6rem;height:3.6rem;color:rgba(255,255,255,.55)}.cam.got .cam-t .i{color:var(--lock);stroke-width:2.4;animation:pop var(--d3) var(--spring)}.cam.off{width:min(10rem,46%);background:var(--panel2)}.cam.off .cam-c{width:1.6rem;height:1.6rem;border-color:var(--ink3)}.cam.off .cam-t .i{color:var(--ink2);width:2.6rem;height:2.6rem}
 .dots{display:flex;justify-content:center;gap:var(--s2);height:1rem;align-items:center}
 .dots i{width:.8125rem;height:.8125rem;border-radius:50%;background:var(--sunk);transition:background-color var(--d2),transform var(--d3) var(--spring)}.dots i.on{background:var(--neon);transform:scale(1.18)}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1) var(--s2);width:min(18rem,100%);margin:0 auto}
@@ -745,7 +754,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
   /* sign-up, sign-in and unlock */
   #gate{display:flex;flex-direction:column}
   .g-art{position:static;height:auto;flex:1 0 auto;min-height:9rem;background:none;gap:var(--s2);padding-top:var(--s4)}.g-art .lock{width:5.2rem}.g-art b{display:none}
-  .g-up .g-art,.g-rec .g-art,.g-how .g-art,.g-key .g-art,.g-ask .g-art,.g-cf .g-art,.g-cfPick .g-art,.g-cfRun .g-art,.g-cfDone .g-art,.g-ownrec .g-art,.g-ownjoin .g-art,.g-ownpw .g-art,.g-mvhow .g-art,.g-moved .g-art,.g-bringpw .g-art,.g-code .g-art,.g-del .g-art,.g-limit .g-art,.g-gone .g-art{min-height:6.4rem;flex-grow:.2;padding-top:var(--s3)}.g-up .g-art .lock,.g-rec .g-art .lock,.g-how .g-art .lock,.g-key .g-art .lock,.g-ask .g-art .lock,.g-cf .g-art .lock,.g-cfPick .g-art .lock,.g-cfRun .g-art .lock,.g-cfDone .g-art .lock,.g-ownrec .g-art .lock,.g-ownjoin .g-art .lock,.g-ownpw .g-art .lock,.g-mvhow .g-art .lock,.g-moved .g-art .lock,.g-bringpw .g-art .lock,.g-code .g-art .lock,.g-del .g-art .lock,.g-limit .g-art .lock,.g-gone .g-art .lock{width:3.6rem}
+  .g-up .g-art,.g-rec .g-art,.g-how .g-art,.g-key .g-art,.g-ask .g-art,.g-cf .g-art,.g-cfPick .g-art,.g-cfRun .g-art,.g-cfDone .g-art,.g-ownrec .g-art,.g-ownjoin .g-art,.g-ownpw .g-art,.g-mvhow .g-art,.g-moved .g-art,.g-bringpw .g-art,.g-code .g-art,.g-scan .g-art,.g-del .g-art,.g-limit .g-art,.g-gone .g-art{min-height:6.4rem;flex-grow:.2;padding-top:var(--s3)}.g-up .g-art .lock,.g-rec .g-art .lock,.g-how .g-art .lock,.g-key .g-art .lock,.g-ask .g-art .lock,.g-cf .g-art .lock,.g-cfPick .g-art .lock,.g-cfRun .g-art .lock,.g-cfDone .g-art .lock,.g-ownrec .g-art .lock,.g-ownjoin .g-art .lock,.g-ownpw .g-art .lock,.g-mvhow .g-art .lock,.g-moved .g-art .lock,.g-bringpw .g-art .lock,.g-code .g-art .lock,.g-scan .g-art .lock,.g-del .g-art .lock,.g-limit .g-art .lock,.g-gone .g-art .lock{width:3.6rem}
   .g-pin .g-art,.g-pinlock .g-art,.g-pinask .g-art,.g-bringpin .g-art{min-height:7rem}
   .g-box{flex:none;margin:0 auto;padding:var(--s2) var(--s3) var(--s3);gap:var(--s2)}
   .g-h{text-align:center;margin-bottom:var(--s1)}.g-h h1{font-size:var(--t3)}
@@ -836,6 +845,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <symbol id="i-select" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.6 4.9-5.4"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.3 11v5M13.7 11v5"/></symbol>
 <symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7.5h7.2M12 12h8.4M12 16.5h7.2"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><path d="M14 14h2.5v2.5M20 14v2M14 20h2M19 20h1v-1"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9.5" rx="2.6"/></symbol>
 </defs></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -849,6 +859,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 <script src="vault/move.js"></script>
 <script src="vault/desk.js"></script>
 <script src="vault/kdf.js"></script>
+<script src="vault/scan.js"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -1519,7 +1530,7 @@ function placeInd() {
 // On a phone, Android's back button first closes what is open (the More sheet,
 // the finished file, a chat, a client, a note) and only then leaves the app.
 let backOn = false, backSkip = 0;
-const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
+const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat', 'scan'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
 function syncBack() {
   const on = isPhone() && !!openPart();
   try { if (on && !backOn) { backOn = true; history.pushState({ cv: 1 }, ''); } else if (!on && backOn) { backOn = false; backSkip++; history.back(); } } catch (e) { backOn = false; }
@@ -2764,7 +2775,7 @@ const pad10 = () => `${oops()}<div class="dots" aria-label="${plural(G.pin.lengt
   <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-act="gPin" data-n="${n}">${n}</button>`).join('')}<button type="button" class="fn" data-act="gPin" data-n="del" aria-label="Delete the last digit">${icon('back')}</button><button type="button" data-act="gPin" data-n="0">0</button><button class="fn ok" aria-label="Continue" ${G.pin.length < 6 || G.busy ? 'disabled' : ''}>${icon('check')}</button></div>`;
 const STEPS = {
   busy: () => ({ h: G.h || 'Opening…', p: '', b: '' }),
-  hello: () => ({ h: 'One vault, on your phone and PC', p: 'Create an account and your clients, chats and files are the same on both. Everything is locked with your password before it leaves this device.', b: `<button type="button" class="btn lg pri wide" data-act="gTo" data-s="up">Create account</button><button type="button" class="btn lg wide" data-act="gTo" data-s="in">I have an account</button>${canOwn() ? alt('cfTest', 'Add my own Cloud storage instead') : ''}${alt('gClose', 'Not now')}` }),
+  hello: () => ({ h: 'One vault, on your phone and PC', p: 'Create an account and your clients, chats and files are the same on both. Everything is locked with your password before it leaves this device.', b: `<button type="button" class="btn lg pri wide" data-act="gTo" data-s="up">Create account</button><button type="button" class="btn lg wide" data-act="gTo" data-s="in">I have an account</button>${canOwn() ? alt('cfTest', 'Add my own Cloud storage instead') : ''}${canOwn() && canScan() ? alt('scanGo', 'Scan a QR code from my PC') : ''}${alt('gClose', 'Not now')}` }),
   up: () => ({ h: 'Create your account', p: 'Pick a password you will remember. Nobody can reset it for you.', b: `${field('gLogin', 'Email or username', { auto: 'username' })}${field('gPw', 'Password', { type: 'password', auto: 'new-password', ph: 'At least 10 characters' })}${field('gPw2', 'Password again', { type: 'password', auto: 'new-password' })}${field('gCode', 'Invite code', { ph: 'From the person who shared the app' })}
     ${localCount() ? `<p class="small muted">${localCount()} on this device will move into your account.</p>` : ''}${go('Create account')}<p class="small muted">The person who runs the app can see your username and how much space you use. They can never see what is in your vault.</p>${alt('gTo', 'I already have an account', 'data-s="in"')}`, back: 1 }),
   key: () => ({ h: 'Save your recovery key', p: acct.own ? 'With this key and the address below, you get back in after losing your devices. Nobody can make a new one for you.' : 'If you forget your password, this key is the only way back in. Lose both, and nobody can open your vault, not even the person who runs the app.', b: `<div class="rkey" aria-label="Recovery key">${G.key.split('-').map(x => `<span>${x}</span>`).join('')}</div><div class="row two"><button type="button" class="btn" data-act="gKeyCopy">${icon('copy', 's')}Copy</button><button type="button" class="btn" data-act="gKeySave">${icon('down', 's')}Save as file</button></div>
@@ -2776,8 +2787,23 @@ const STEPS = {
     ${localCount() ? `<label class="chk"><input type="checkbox" id="gAdopt" ${G.adopt === false ? '' : 'checked'}>Add what is on this device to my account (${localCount()})</label>` : ''}${go('Sign in')}<div class="row two">${alt('gTo', 'Forgot password?', 'data-s="rec"')}${alt('gTo', 'Create account', 'data-s="up"')}</div>`, back: 1 }),
   rec: () => ({ h: 'Use your recovery key', p: 'Then choose a new password. Your other devices will ask for the new one.', b: `${field('gLogin', 'Email or username', { auto: 'username', val: acct.rec?.login || '' })}${field('gKey', 'Recovery key', { ph: '32 letters and numbers' })}${field('gPw', 'New password', { type: 'password', auto: 'new-password', ph: 'At least 10 characters' })}${field('gPw2', 'New password again', { type: 'password', auto: 'new-password' })}${go('Set new password')}`, back: 1 }),
   ownpw: () => ({ h: 'Choose a password', p: 'For this device only. Nobody can reset it, but your recovery key opens the vault too.', b: `${field('gPw', 'Password', { type: 'password', auto: 'new-password', ph: 'At least 10 characters' })}${field('gPw2', 'Password again', { type: 'password', auto: 'new-password' })}${go('Continue')}`, back: 1 }),
-  ownjoin: () => ({ h: 'Open my Cloud storage', p: 'On your other device, open Account, then My devices, and tap Add a device. It shows what to type here.', b: `${field('gAddr', 'Storage address', { ph: 'Like vault-k3m9x2p4qr', val: G.addr || '' })}${field('gKey', 'Code or recovery key', { ph: 'Letters and numbers' })}${go('Open')}`, back: 1 }),
-  code: () => ({ h: 'Add a device', p: 'On the other phone or PC, open Account, then My Cloud storage, and tap <b>I already have Cloud storage</b>. Type these there.', b: `<div class="card"><small class="muted">Storage address</small><br><b class="mono code addr">${esc(own.address)}</b></div><div class="rkey five" aria-label="One-time code">${G.code.split('-').map(x => `<span>${x}</span>`).join('')}</div><p class="small muted">${G.expires > Date.now() ? `The code works once, for ${plural(Math.max(1, Math.ceil((G.expires - Date.now()) / 60000)), 'more minute')}.` : 'This code has run out.'}</p>${G.expires > Date.now() ? '' : '<button type="button" class="btn lg wide pri" data-act="ownCode">Show a new code</button>'}<button type="button" class="btn lg wide" data-act="gClose">Done</button>` }),
+  ownjoin: () => ({ h: 'Open my Cloud storage', p: 'On your other device, open Account, then My devices, and tap Add a device. It shows what to type here.', b: `${field('gAddr', 'Storage address', { ph: 'Like vault-k3m9x2p4qr', val: G.addr || '' })}${field('gKey', 'Code or recovery key', { ph: 'Letters and numbers' })}${go('Open')}${canScan() ? alt('scanGo', `${icon('qr', 's')}Scan the QR code instead`) : ''}`, back: 1 }),
+  // The phone reads both from the other screen. The picture itself is `CAM`, below.
+  scan: () => {
+    const no = G.cam === 'no', off = no || G.cam === 'off', stop = off || !!G.err;
+    return { h: 'Scan the QR code', p: 'On your PC, open Account, then My devices, and tap <b>Add a device</b>. Then point this phone at the QR code there.', b: `<div class="cam ${G.busy ? 'got' : stop ? 'off' : G.cam === 'on' ? 'on' : ''}" data-key="cam"><video id="cam" data-keep muted playsinline autoplay disablepictureinpicture aria-label="What the camera sees"></video><i class="cam-l"></i><b class="cam-c"></b><b class="cam-c"></b><b class="cam-c"></b><b class="cam-c"></b><span class="cam-t">${G.busy ? icon('check') : stop ? icon('qr') : ''}</span></div>
+      ${off ? `<p class="small g-note" role="alert">${no ? 'The app may not use the camera. Allow it in your phone\'s settings, under Apps, Client Vault, Permissions. Or type the code.' : 'The camera did not start. Try again, or type the code.'}</p>` : `<p class="small ${G.note ? '' : 'muted'} g-note" role="status">${G.busy || esc(G.note || '')}</p>`}${oops()}
+      ${stop && !G.busy ? '<button type="button" class="btn lg wide pri" data-act="scanAgain">Try again</button>' : ''}${alt('scanType', 'Type it instead')}`, back: 1 };
+  },
+  code: () => {
+    const live = G.expires > Date.now(), typed = `<div class="card"><small class="muted">Storage address</small><br><b class="mono code addr">${esc(own.address)}</b></div><div class="rkey five" aria-label="One-time code">${G.code.split('-').map(x => `<span>${x}</span>`).join('')}</div>`;
+    const pic = G.qr ? `<div class="qrc ${live ? '' : 'gone'}" data-key="qr">${G.qr}</div>` : '', left = `<p class="small muted g-note">${live ? `The code works once, for ${plural(Math.max(1, Math.ceil((G.expires - Date.now()) / 60000)), 'more minute')}.` : 'This code has run out.'}</p>`;
+    const path = 'open Account, then My Cloud storage, and tap <b>I already have Cloud storage</b>.';
+    // A phone's camera reads the picture. A PC gets it typed, so on a phone that comes first.
+    return { h: 'Add a device', p: pic && !phoneApp ? `On your phone, ${path} Then point it at this code.` : `On the other phone or PC, ${path} Type these there.`,
+      b: (pic && !phoneApp ? `${pic}${left}<details data-key="typed"><summary>Can't scan, or adding a PC? Type it instead</summary><p class="small muted">Open the same place there, and type these.</p>${typed}</details>` : `${typed}${left}${pic ? `<details data-key="pic"><summary>Adding a phone? Show a QR code</summary>${pic}</details>` : ''}`)
+        + `${live ? '' : '<button type="button" class="btn lg wide pri" data-act="ownCode">Show a new code</button>'}<button type="button" class="btn lg wide" data-act="gClose">Done</button>` };
+  },
   mvhow: () => ({ h: 'Copy my chats', p: 'There is something in your Cloud storage already. What should happen with it?', b: `${oops()}<button type="button" class="btn lg wide pri" data-act="mvAdd">Keep it, and add my chats</button><p class="small muted">Both end up together in your Cloud storage.</p><button type="button" class="btn danger lg wide" data-act="mvFresh">${G.sure ? 'Tap again to delete it' : 'Delete it, then copy my chats'}</button><p class="small muted">Choose this if you only tried samples there. The chats you see now are not touched.</p>`, back: 1 }),
   moved: () => ({ h: 'Your chats are in your Cloud storage', p: `You copied them there on another device. Do you want to use it on this ${here()} too?`, b: `<p class="small muted">What is only on this ${here()} is added to it. Your old copy stays as it is.${own.rec && own.rec.uid !== G.note.u ? ' It takes the place of the Cloud storage you tried here before.' : ''}</p>${go('Use it here too')}${alt('mvLater', 'Later')}` }),
   bringpw: () => ({ h: 'Open your old copy', p: `Enter the password of ${esc(real.rec.login)}, so your chats can be copied.`, b: `${field('gPw', 'Password', { type: 'password', auto: 'current-password' })}${go('Copy my chats')}`, back: 1 }),
@@ -2829,6 +2855,7 @@ const STEPS = {
 };
 function gate(step, x = {}) { G = { step, pin: '', mode: 'password', ...x }; if (/^(bring)?pin/.test(step)) document.activeElement?.blur?.(); drawGate(true); }
 function drawGate(fresh) {
+  if (G?.step !== 'scan') camOff();
   const box = $('#gate'); if (!G) { box.hidden = true; return; }
   const v = STEPS[G.step](), html = `<div class="g-art">${lockArt(G.step === 'busy' ? 'busy' : 'snap')}<b>Client Vault</b></div><form class="g-box" id="gateF" data-key="g-${G.step}${G.first ? 2 : ''}" novalidate>${v.back ? `<button type="button" class="x" data-act="gBack" aria-label="Back">${icon('back')}</button>` : ''}<div class="g-h"><h1>${v.h}</h1>${v.p ? `<p>${v.p}</p>` : ''}</div>${v.b}</form>`;
   box.hidden = false; box.className = 'g-' + G.step; if (box.firstChild) morph(box, html); else box.innerHTML = html;
@@ -2836,7 +2863,7 @@ function drawGate(fresh) {
   if (G.err) box.querySelector('.g-err')?.scrollIntoView({ block: 'nearest' });
   syncBack();
 }
-function closeGate() { const box = $('#gate'); box.classList.add('bye'); box.querySelector('.lock')?.classList.add('open'); G = null; setTimeout(() => { if (!G) { box.hidden = true; box.innerHTML = ''; box.className = ''; } }, calm() ? 0 : 377); render(); }
+function closeGate() { camOff(); const box = $('#gate'); box.classList.add('bye'); box.querySelector('.lock')?.classList.add('open'); G = null; setTimeout(() => { if (!G) { box.hidden = true; box.innerHTML = ''; box.className = ''; } }, calm() ? 0 : 377); render(); }
 // Runs a slow step with its button showing what happens, and says so if it fails.
 async function work(label, f) { if (!G || G.busy) return; const g = G; g.busy = label; g.err = ''; drawGate(); await new Promise(r => setTimeout(r, 30)); try { await f(); } catch (e) { if (G === g) { g.err = sayErr(e); g.pin = ''; } if (!e?.code) console.error(e); } g.busy = ''; if (G === g) drawGate(); }
 const val = id => $('#' + id)?.value || '';
@@ -2854,7 +2881,7 @@ async function gateSubmit() {
   if (g.step === 'rec') return work('Checking the key…', async () => { if (desk.shelf && !desk.shelf.box) await desk.save(); const r = await acct.recover({ login: val('gLogin'), recoveryKey: val('gKey'), password: val('gPw') }); await useAccount(); gate('key', { key: r.recoveryKey, next: 'how', again: 1 }); });
   if (g.step === 'key') { if (!g.saved) return; await acct.keep({ savedKey: true }); return g.next ? gate(g.next) : closeGate(); }
   if (g.step === 'ownpw') { if (val('gPw') !== val('gPw2')) { g.err = 'The two passwords are not the same.'; return drawGate(); } return work('Saving…', async () => { await acct.setMethod('password', val('gPw')); closeGate(); toast('Your password is set for this device'); }); }
-  if (g.step === 'ownjoin') return work('Opening your vault…', async () => { const k = val('gKey'); try { if (CVCore.cleanRecovery(k)) await own.join({ address: val('gAddr'), recoveryKey: k }); else await own.joinCode({ address: val('gAddr'), code: k }); } catch (e) { const c = { offline: 'own_offline', wrong_recovery: 'own_recovery' }[e.code]; throw c ? Object.assign(e, { code: c }) : e; } await openOwn(g.move && await firstSource()); gate('how', { mode: safeKeys ? 'pin' : 'password' }); });
+  if (g.step === 'ownjoin') return work('Opening your vault…', async () => { const k = val('gKey'); try { if (CVCore.cleanRecovery(k)) await own.join({ address: val('gAddr'), recoveryKey: k }); else await own.joinCode({ address: val('gAddr'), code: k }); } catch (e) { const c = { offline: 'own_offline', wrong_recovery: 'own_recovery' }[e.code]; throw c ? Object.assign(e, { code: c }) : e; } await joined(g); });
   if (g.step === 'moved') return work('Following…', async () => { const src = { ...await firstSource(), left: true }; try { await own.joinCode({ address: g.note.a, code: g.note.c }); } catch (e) { throw e.code === 'offline' ? Object.assign(e, { code: 'own_offline' }) : e; } await openOwn(src); gate('how', { mode: safeKeys ? 'pin' : 'password' }); });
   if (g.step === 'bringpw' || g.step === 'bringpin') return work(g.step === 'bringpw' ? 'Opening it…' : 'Checking…', async () => { await bringIn(g.step === 'bringpw' ? val('gPw') : g.pin); closeGate(); });
   if (g.step === 'limit') {
@@ -2875,6 +2902,29 @@ async function gateSubmit() {
   if (g.step === 'cf') return cfStart(val('cfKey'));
   if (g.step === 'ask') return work(g.doing || 'One moment…', () => g.run(val('gPw')));
 }
+async function joined(g) { await openOwn(g.move && await firstSource()); gate('how', { mode: safeKeys ? 'pin' : 'password' }); }
+
+/* adding this phone by scanning: the camera runs only while that screen shows */
+const canScan = () => phoneApp && !!navigator.mediaDevices?.getUserMedia;
+let CAM = null, camN = 0;
+function camOff() { camN++; CAM?.stop(); CAM = null; }
+async function camOn() {
+  camOff(); const g = G, n = camN; if (g?.step !== 'scan') return;
+  g.cam = g.err = g.note = ''; drawGate();
+  try { const c = await CVScan.watch($('#cam'), t => scanned(g, t)); if (n !== camN) return c.stop(); CAM = c; g.cam = 'on'; }
+  catch (e) { if (n !== camN) return; g.cam = e.name === 'NotAllowedError' ? 'no' : 'off'; if (g.cam === 'off') console.warn('camera:', e.name, e.message); }
+  drawGate();
+}
+function scanned(g, t) {
+  if (G !== g || g.busy || g.err) return;
+  const r = CVScan.read(t), say = r === 'newer' ? 'That code is from a newer version of the app. Update the app on this phone first.' : r ? '' : 'That is another QR code. Use the one under Add a device.';
+  if (say) { if (g.note !== say) { g.note = say; drawGate(); } return; }
+  CAM?.hold(); work('Opening your vault…', async () => { await own.joinCode(r); await joined(g); });
+}
+// The phone's settings are another app, so look again when they come back from there.
+document.addEventListener('visibilitychange', () => { if (G?.step !== 'scan' || G.busy) return; if (document.hidden) camOff(); else camOn(); });
+// The code's minutes run down while its screen is open.
+setInterval(() => { if (G?.step === 'code' && !document.hidden) drawGate(); }, 15000);
 const askPw = (h, p, btn, run, x = {}) => gate('ask', { h, p, btn, run, ...x });
 
 /* test versions: only the owner can switch them on, one device at a time.
@@ -3148,7 +3198,7 @@ const cloudPage = () => {
     + (!signedIn() && cloudBase ? `<div class="card"><p class="muted">Did someone give you an invite code for their shared storage?</p><button class="btn" data-act="gOpen" data-s="up">Create an account</button><button class="btn ghost" data-act="gOpen" data-s="in">Sign in</button></div>` : '');
 };
 const devicePage = () => !signedIn() ? `<div class="card"><p>The app is only on this ${here()} now. With Cloud storage, your chats are the same on your phone and PC.</p><button class="btn pri" data-act="hub" data-k="cloud">See My Cloud storage</button></div>`
-  : (ME ? deviceList() : `<div class="card"><p class="muted">The list shows when you are connected to the internet.</p></div>`) + (acct.own ? `<div class="card"><button class="btn pri" data-act="ownCode">Add a device</button><p class="small muted">It shows a code to type on the other phone or PC.</p></div>` : `<div class="card"><b>Add a device</b><p>Open the app on it and sign in as <b>${esc(acct.rec.login)}</b>.</p></div>`);
+  : (ME ? deviceList() : `<div class="card"><p class="muted">The list shows when you are connected to the internet.</p></div>`) + (acct.own ? `<div class="card"><button class="btn pri" data-act="ownCode">Add a device</button><p class="small muted">It shows a QR code to scan with your phone, and a code to type on a PC.</p></div>` : `<div class="card"><b>Add a device</b><p>Open the app on it and sign in as <b>${esc(acct.rec.login)}</b>.</p></div>`);
 const lockPage = () => !signedIn() ? `<div class="card"><p>The app opens without a lock now. You can choose a password or a PIN once you have Cloud storage or an account.</p><button class="btn pri" data-act="hub" data-k="cloud">See My Cloud storage</button></div>`
   : `<p class="hub-p">How should the app open on this ${here()}?</p>${methodList(acct.rec.mode, 'setMode')}${acct.own ? '' : '<div class="card"><button class="btn" data-act="changePw">Change password</button><p class="small muted">Your other devices ask for the new one.</p></div>'}`;
 const delPage = () => {
@@ -3509,7 +3559,10 @@ const ACT = {
   tour: () => tourGo(0), tourNo: () => tourEnd(), tourNext: () => T.i < TOUR().length - 1 ? tourGo(T.i + 1) : tourEnd(), tourBack: () => tourGo(T.i - 1), tourTry: () => { tourEnd(); ACT.wfSample(); }, tourSkip: () => { tourSeen(true); render(); },
   ownOpen: async () => { await desk.save().catch(() => {}); await setOpen('own'); location.reload(); },
   ownBack: async () => { await desk.save().catch(() => {}); await setOpen(''); location.reload(); },
-  ownJoin: () => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : gate('ownjoin'),
+  ownJoin: () => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : canScan() ? ACT.scanGo() : gate('ownjoin'),
+  scanGo: () => { gate('scan', { move: G?.move, from: G?.step === 'hello' ? 'hello' : G?.from }); camOn(); },
+  scanAgain: () => camOn(),
+  scanType: () => gate('ownjoin', { move: G.move, from: G.from }),
   ownRec: () => gate('ownrec'),
   ownCopy: async () => { try { await navigator.clipboard.writeText(acct.address); toast('Address copied'); } catch (e) { toast('Copying is blocked here.'); } },
   hub: a => { if (a.dataset.k === 'space') findLeft(); HUB[S.view] = a.dataset.k; S.sure = ''; render(); if (isPhone()) $('#view').scrollTop = 0; },
@@ -3521,7 +3574,7 @@ const ACT = {
   cfEmpty: () => cfOpenGate(),
   ownForget: async () => { if (!twice('forget')) return; gate('busy', { h: 'Removing…' }); await desk.save().catch(() => {}); sync?.stop(); desk.close(); await setOpen(''); await acct.signOut(); location.reload(); },
   ownRemove: () => { CF = null; gate('cf', { why: 'remove' }); },
-  ownCode: async () => { if (CLOUDV && CLOUDV < CVOwn.VERSION) return gate('cf', { why: 'update', then: 'code' }); try { gate('code', await own.invite()); } catch (e) { if (e.code === 'not_found') { CLOUDV = 1; return ACT.ownCode(); } toast(sayErr(e)); } },
+  ownCode: async () => { if (CLOUDV && CLOUDV < CVOwn.VERSION) return gate('cf', { why: 'update', then: 'code' }); try { const c = await own.invite(), qr = await CVScan.draw(CVScan.text(own.address, c.code)).catch(() => ''); gate('code', { ...c, qr }); } catch (e) { if (e.code === 'not_found') { CLOUDV = 1; return ACT.ownCode(); } toast(sayErr(e)); } },
   mvStart: () => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : own.rec ? gate('mvhow') : cfOpenGate('move'),
   mvAdd: async () => { try { sessionStorage.setItem('cv.bring', '1'); } catch (e) {} await ACT.ownOpen(); },
   mvFresh: () => { if (!G.sure) { G.sure = true; return drawGate(); } cfOpenGate('fresh'); },
