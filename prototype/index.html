@@ -2793,7 +2793,7 @@ const STEPS = {
     const no = G.cam === 'no', off = no || G.cam === 'off', stop = off || !!G.err;
     return { h: 'Scan the QR code', p: 'On your PC, open Account, then My devices, and tap <b>Add a device</b>. Then point this phone at the QR code there.', b: `<div class="cam ${G.busy ? 'got' : stop ? 'off' : G.cam === 'on' ? 'on' : ''}" data-key="cam"><video id="cam" data-keep muted playsinline autoplay disablepictureinpicture aria-label="What the camera sees"></video><i class="cam-l"></i><b class="cam-c"></b><b class="cam-c"></b><b class="cam-c"></b><b class="cam-c"></b><span class="cam-t">${G.busy ? icon('check') : stop ? icon('qr') : ''}</span></div>
       ${off ? `<p class="small g-note" role="alert">${no ? 'The app may not use the camera. Allow it in your phone\'s settings, under Apps, Client Vault, Permissions. Or type the code.' : 'The camera did not start. Try again, or type the code.'}</p>` : `<p class="small ${G.note ? '' : 'muted'} g-note" role="status">${G.busy || esc(G.note || '')}</p>`}${oops()}
-      ${stop && !G.busy ? '<button type="button" class="btn lg wide pri" data-act="scanAgain">Try again</button>' : ''}${alt('scanType', 'Type it instead')}`, back: 1 };
+      ${stop && !G.busy ? '<button type="button" class="btn lg wide pri" data-act="scanAgain" data-key="again">Try again</button>' : ''}${alt('scanType', 'Type it instead', 'data-key="type"')}`, back: 1 };
   },
   code: () => {
     const live = G.expires > Date.now(), typed = `<div class="card"><small class="muted">Storage address</small><br><b class="mono code addr">${esc(own.address)}</b></div><div class="rkey five" aria-label="One-time code">${G.code.split('-').map(x => `<span>${x}</span>`).join('')}</div>`;
