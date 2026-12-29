@@ -26,6 +26,13 @@ if ! grep -q 'com.openai.chatgpt' "$m"; then
 fi
 grep -q 'com.openai.chatgpt' "$m" && grep -q 'androidx.core.content.FileProvider' "$m" || { echo "::error::sharing is not set up in $m"; exit 1; }
 grep -q 'cache-path' src-tauri/gen/android/app/src/main/res/xml/file_paths.xml || { echo "::error::other apps can't read the shared file"; exit 1; }
+# The camera, only to scan the QR code that adds this phone. Android asks the
+# person the first time. A phone without a camera can still install the app.
+if ! grep -q 'android.permission.CAMERA' "$m"; then
+  c='<uses-permission android:name="android.permission.CAMERA"/>'; for f in camera camera.autofocus; do c="$c<uses-feature android:name=\"android.hardware.$f\" android:required=\"false\"/>"; done
+  sed -i "s#<application#$c\n    <application#" "$m"
+fi
+grep -q 'android.permission.CAMERA' "$m" && grep -q 'android.hardware.camera" android:required="false"' "$m" || { echo "::error::the camera is not set up in $m"; exit 1; }
 # Target Android 15 (API 35) rather than the newest SDK, so phone
 # installers that read the app before installing (e.g. Xiaomi
 # HyperOS) see a target they know. Raise this when phones catch up.

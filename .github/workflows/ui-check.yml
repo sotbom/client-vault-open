@@ -40,7 +40,7 @@ jobs:
       # Side by side, because one after the other takes over 20 minutes.
       - run: |
           PORT=8801 node tests/ui/accounts.mjs moving,space & a=$!
-          PORT=8802 node tests/ui/accounts.mjs walk,erase & b=$!
+          PORT=8802 node tests/ui/accounts.mjs walk,erase,scan & b=$!
           PORT=8803 node tests/ui/accounts.mjs tried,more & c=$!
           bad=0; for p in $a $b $c; do wait $p || bad=1; done; exit $bad
       - uses: actions/upload-artifact@v4

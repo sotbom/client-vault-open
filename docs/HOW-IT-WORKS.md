@@ -52,6 +52,8 @@ It stays inside Cloudflare's free plan: about 950 MB of files, 950 file pieces a
 
 **Another device** joins with a code that is good for ten minutes, or with the recovery key.
 
+**A phone scans it.** Add a device shows a QR code with the storage address and that same code, and nothing more. The phone app films it with its own scanner (`prototype/vault/scan.js`), so nothing is typed. The pictures are read on the phone, in a worker, and never kept. The camera runs only while the scanner is on screen, and Android asks for it the first time. Typing works everywhere, also without a camera. The code is drawn with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) and read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0).
+
 **Moving a vault** into it is a copy, made on the device. The old one is only read, the app compares everything at the end, and it can go on after a stop.
 
 `VERSION` in `cloud/own/worker.js` says how new an installed service is. When a feature needs a newer one, the app asks for a key once and puts the new code in place. Tables are only added, never changed.

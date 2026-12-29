@@ -4,6 +4,8 @@ set -uo pipefail
 app=com.sotbom.clientvault
 mkdir -p shots
 adb install app.apk || exit 1
+# As if the person tapped Allow. The emulator films a made-up scene.
+adb shell pm grant "$app" android.permission.CAMERA || exit 1
 start() {
   echo "Starting the app"
   adb shell am start -W -n "$app/.MainActivity"
