@@ -3574,7 +3574,7 @@ const ACT = {
   cfEmpty: () => cfOpenGate(),
   ownForget: async () => { if (!twice('forget')) return; gate('busy', { h: 'Removing…' }); await desk.save().catch(() => {}); sync?.stop(); desk.close(); await setOpen(''); await acct.signOut(); location.reload(); },
   ownRemove: () => { CF = null; gate('cf', { why: 'remove' }); },
-  ownCode: async () => { if (CLOUDV && CLOUDV < CVOwn.VERSION) return gate('cf', { why: 'update', then: 'code' }); try { const c = await own.invite(), qr = await CVScan.draw(CVScan.text(own.address, c.code)).catch(() => ''); gate('code', { ...c, qr }); } catch (e) { if (e.code === 'not_found') { CLOUDV = 1; return ACT.ownCode(); } toast(sayErr(e)); } },
+  ownCode: async () => { if (CLOUDV && CLOUDV < CVOwn.VERSION) return gate('cf', { why: 'update', then: 'code' }); try { const at = Date.now(), c = await own.invite(), qr = await CVScan.draw(CVScan.text(own.address, c.code)).catch(() => ''); gate('code', { code: c.code, qr, expires: at + 600000 }); /* ten minutes by this device's own clock, which may be wrong */ } catch (e) { if (e.code === 'not_found') { CLOUDV = 1; return ACT.ownCode(); } toast(sayErr(e)); } },
   mvStart: () => SET.localOnly ? toast('This device is kept offline. Change that in Settings, under More options.') : own.rec ? gate('mvhow') : cfOpenGate('move'),
   mvAdd: async () => { try { sessionStorage.setItem('cv.bring', '1'); } catch (e) {} await ACT.ownOpen(); },
   mvFresh: () => { if (!G.sure) { G.sure = true; return drawGate(); } cfOpenGate('fresh'); },
