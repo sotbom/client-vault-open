@@ -10,6 +10,7 @@ fn main() {
             "cloud_send",
             "share_apps",
             "share_put",
+            "share_save",
             "share_send",
             "app_icons",
         ]),

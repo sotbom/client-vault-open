@@ -26,6 +26,11 @@ pub async fn share_put(app: tauri::AppHandle, piece: Piece) -> Result<(), String
 }
 
 #[tauri::command]
+pub async fn share_save(app: tauri::AppHandle, piece: Piece) -> Result<serde_json::Value, String> {
+    run(&app, "save", piece)
+}
+
+#[tauri::command]
 pub async fn share_send(app: tauri::AppHandle, piece: Piece) -> Result<(), String> {
     run(&app, "send", piece).map(|_| ())
 }

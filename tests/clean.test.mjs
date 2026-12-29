@@ -39,10 +39,10 @@ test('the choice syncs, and an app from before it leaves it alone', async () => 
 });
 
 test('the file name follows the pattern, and never gives a name away', async () => {
-  const d = await made('Acme Robotics', ['Ali Raza', 'Hello'], ['Me', 'ok']), { P } = d, day = new Date().toLocaleDateString('sv');
+  const d = await made('Acme Robotics', ['Ali Raza', 'Hello'], ['Me', 'ok']), { P } = d, p2 = (n) => String(n).padStart(2, '0'), now = new Date(), day = `${p2(now.getDate())}-${p2(now.getMonth() + 1)}-${p2(now.getFullYear() % 100)}`;
   d.S.clients[0].projects[0].name = 'Acme motor: driver / Ali'; let f = await P.buildAi(P.vaultSrc(), 'x', null, 'txt');
   assert.equal(f.name, `CV_Client-A-motor-driver-Client_[${day}].txt`);
-  P.getSET().aiName = '{client} {project} {date}'; f = await P.buildAi(P.vaultSrc(), 'x', null, 'md'); assert.equal(f.name, `Client-A Client-A-motor-driver-Client ${day}.md`);
+  P.getSET().aiName = '{client} {project} {date}'; f = await P.buildAi(P.vaultSrc(), 'x', null, 'md'); assert.equal(f.name, `Client-A Client-A-motor-driver-Client [${day}].md`);
   for (const bad of ['', '   ', '...', '///']) assert.equal(P.aiNameWith({ project: 'P', client: 'C', date: 'D' }, bad), 'CV_P_[D]'); assert.equal(P.aiNameWith({ project: 'P', client: 'C', date: 'D' }, 'a/b:{project}'), 'a b P');
 });
 

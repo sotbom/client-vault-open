@@ -315,7 +315,7 @@ body.dragging .drop::after{opacity:1;transform:none}
 .hrow[disabled]{opacity:.55;cursor:default}.hrow.dangr>.i:first-child,.hrow.dangr b{color:var(--err)}.sp-b{display:block;height:.3rem;border-radius:1rem;background:var(--accent);width:var(--w);margin-top:.35rem;min-width:.3rem}.sp-f{cursor:default}#gate:is(.g-chat,.g-leave) .goes{background:var(--panel2)}#gate:is(.g-chat,.g-leave) .card{display:block}#gate:is(.g-chat,.g-leave) ul{margin:.4rem 0 0;padding-left:1.15rem;display:grid;gap:.3rem}@media(max-width:899px){#gate:is(.g-chat,.g-leave) .g-art{display:none}}.dangb{background:var(--err-soft);color:var(--err)}
 .cv-pane{animation:enter var(--d3) var(--ease) backwards;--dx:var(--s3);--dy:0}
 .cv-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);flex-wrap:wrap}
-.cv-h .it{flex:1 1 8rem}.cv-h .it b{display:block;font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-do{display:contents}.cv-h .it{flex:1 1 8rem}.cv-h .it b{display:block;font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-h .it b.rep{display:table;max-width:100%}
 .cv-h .it small{display:block;color:var(--ink2);font-size:var(--t0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-back,.only-ph{display:none!important}
@@ -628,11 +628,12 @@ details.pv{margin-top:var(--s2)}
 /* ---------- floating things ---------- */
 #toasts{position:fixed;left:0;right:0;bottom:var(--s4);display:flex;flex-direction:column;align-items:center;gap:var(--s1);z-index:80;pointer-events:none;padding:0 var(--s2)}
 .toast{background:var(--ink);color:var(--bg);font-weight:500;font-size:.95rem;padding:var(--s2) var(--s3);border-radius:var(--r3);box-shadow:var(--lift);max-width:30rem;animation:toast var(--d4) var(--spring) backwards;transition:opacity var(--d2),transform var(--d2)}
+.toast.run::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.6em;vertical-align:-.08em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@media (prefers-reduced-motion:reduce){.toast.run::before{animation:none}}
 .toast.bye{opacity:0;transform:translateY(.5rem) scale(.96)}
 @keyframes toast{from{opacity:0;transform:translateY(2.125rem) scale(.9)}}
 #dragov{position:fixed;inset:0;z-index:40;display:none;place-items:center;pointer-events:none;background:var(--scrim);font-size:var(--t4);font-weight:600;letter-spacing:-.03em;color:#fff}
 body.dragging #dragov{display:grid;animation:fade var(--d2)}
-@keyframes fade{from{opacity:0}}
+@keyframes fade{from{opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
 .pop{position:fixed;z-index:60;background:var(--panel2);border-radius:var(--r3);padding:var(--s1);box-shadow:var(--lift),0 0 0 1px var(--line);animation:pop var(--d2) var(--ease)}
 .pop small{display:block;padding:var(--s1) var(--s2);color:var(--ink3);overflow-wrap:anywhere;font-size:var(--t0)}
 .pop button{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:0;background:none;border-radius:var(--r2);padding:.6rem var(--s2);text-align:left;min-height:2.75rem;transition:background-color var(--d2)}
@@ -640,7 +641,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
 .pop button b{font-size:.95rem}.pop button span{font:.8rem var(--mono);color:var(--ink3);overflow-wrap:anywhere}
 #more{display:none}
 
-@media (min-width:900px) and (max-width:1599px){.cv-pane .cv-h .btn:has(.i) .w{display:none}}
+@media (min-width:900px) and (max-width:1599px){.cv-pane .cv-h .btn:not(.dec):has(.i) .w{display:none}}
 /* a narrow desktop window keeps the rail, as icons */
 @media (min-width:900px) and (max-width:1139px){
   #side{width:4.9rem;align-items:stretch}.brand{padding-inline:0;justify-content:center}.brand b,.sfoot,#nav button>.l{display:none}
@@ -711,6 +712,7 @@ body.dragging #dragov{display:grid;animation:fade var(--d2)}
   .cv-back{display:grid!important;margin-left:-.5rem;margin-right:-.5rem}
   .cv-h{padding:var(--s1) var(--s2);gap:.35rem}.cv-h .cv-av{width:2.4rem;height:2.4rem;font-size:.8rem}.cv-h .it{flex:1 1 4.5rem}
   .cv-h .btn .w{display:none}.cv-h .btn{width:2.5rem;height:2.5rem;padding:0;border-radius:50%}
+  .cv-do{display:flex;order:9;flex:1 1 100%;gap:var(--s1)}.cv-h .cv-do .btn,.cv-h .cv-do .btn.pri{flex:1;width:auto;height:2.4rem;border-radius:2rem;padding:0 var(--s2)}.cv-h .cv-do .btn .w{display:inline}
   .cv-h .btn.qd-mk .w{display:inline}.cv-h .btn.qd-mk{width:auto;padding:0 var(--s2);border-radius:2rem;height:2.25rem}.cv-h .btn.pri .w{display:inline}.cv-h .btn.pri{width:auto;padding:0 var(--s2);border-radius:2rem}
   .find{order:9;flex:1 1 100%;width:100%;display:none}.find.on{display:block;animation:rise var(--d3) var(--ease)}
   .cv-b{max-width:86%}
@@ -870,6 +872,7 @@ const pad = n => String(n).padStart(2, '0');
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dmy = d => `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${pad(d.getFullYear() % 100)}`;
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const nice = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
@@ -1109,10 +1112,8 @@ function pastMe() {
 function learnPast() { if (setNames().length || Object.keys(SET.who).length) return ''; const p = pastMe(); if (p.length !== 1) return ''; knowMe(p[0], 1); return p[0]; }
 
 /* ---------- import ---------- */
-function defaultTarget(name) {
-  const r = name && SET.rules[name];
-  if (r) { const c = S.clients.find(x => x.name === r.client); if (c) { const p = c.projects.find(x => x.name === r.project); return { client: c.id, project: p ? p.id : '__new', newClient: '', newProject: p ? '' : r.project }; } return { client: '__new', project: '__new', newClient: r.client, newProject: r.project }; }
-  if (name) { const c = S.clients.find(x => x.name.toLowerCase() === name.toLowerCase()); if (c) return { client: c.id, project: c.projects[0]?.id || '__new', newClient: '', newProject: 'General' }; return { client: '__new', project: '__new', newClient: name, newProject: SAMPLE_PROJ[name] || 'General' }; }
+// Where something without a chat of its own goes: the project used last.
+function defaultTarget() {
   if (S.last) return { client: S.last.c, project: S.last.p, newClient: '', newProject: '' };
   return { client: '__new', project: '__new', newClient: '', newProject: 'General' };
 }
@@ -1127,18 +1128,19 @@ function addChatItem(fname, p, media, inner, dir) {
     was.media ??= new Map(); for (const [n, b] of media) if (!was.media.get(n) && !(was.gone || []).includes(n)) was.media.set(n, b);
     WFST.delete(was.id); return was;
   }
-  const me = meIn(p.people, name), it = { id: uid(), kind: 'chat', name, fname, p, media, me, ...defaultTarget(name) };
+  const it = freshen({ id: uid(), kind: 'chat', name, fname, p, media, me: meIn(p.people, name), au: 3 });
   S.inbox.unshift(it); return it;
 }
 function addFileItem(blob, name, extra = {}) {
-  S.inbox.unshift({ id: uid(), kind: 'file', name, blob: typed(blob, name), size: blob.size, fkind: kindOf(name), caption: '', ...defaultTarget(''), ...extra });
+  S.inbox.unshift({ id: uid(), kind: 'file', name, blob: typed(blob, name), size: blob.size, fkind: kindOf(name), caption: '', ...defaultTarget(), ...extra });
 }
+const copiedItem = (p, me) => freshen({ id: uid(), kind: 'copied', name: 'Copied WhatsApp messages', p, me, ...defaultTarget(), au: S.last ? 0 : 3 });
 function addTextItem(text) {
   const p = parseChat(text, SET.order);
-  if (p && p.msgs.length) S.inbox.unshift({ id: uid(), kind: 'copied', name: 'Copied WhatsApp messages', p, me: meIn(p.people), ...defaultTarget('') });
-  else S.inbox.unshift({ id: uid(), kind: 'text', name: 'Note', text, ...defaultTarget('') });
+  if (p && p.msgs.length) S.inbox.unshift(copiedItem(p, meIn(p.people)));
+  else S.inbox.unshift({ id: uid(), kind: 'text', name: 'Note', text, ...defaultTarget() });
 }
-function addLinkItem(url, note) { S.inbox.unshift({ id: uid(), kind: 'link', name: url, url, note, ...defaultTarget('') }); }
+function addLinkItem(url, note) { S.inbox.unshift({ id: uid(), kind: 'link', name: url, url, note, ...defaultTarget() }); }
 
 const readText = f => f.text ? f.text() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); });
 // File names can be spelled in two ways in Unicode (é as one sign or as two).
@@ -1251,10 +1253,11 @@ async function importFiles(list, opt = {}) {
 // The same client made on the phone and on the PC gets the same id, so the two
 // become one. Placeholder names ("New client") must not, and get a random one.
 const idFor = (k, s, taken) => { const id = k + CVState.id2(k + '|' + s); return /^(.*\|)?new (client|project)( \d+)?$/.test(s) || taken.includes(id) ? k + uid() + uid() : id; };
-function ensureClient(name) { name = clean(name); let c = S.clients.find(x => x.name.toLowerCase() === name.toLowerCase()); if (!c) { c = { id: idFor('c', name.toLowerCase(), S.clients.map(x => x.id)), name, created: new Date(), projects: [] }; S.clients.push(c); } return c; }
+// "Client A" is such a name too, unless it is for the same chat on both devices.
+function ensureClient(name, chat) { name = clean(name); let c = S.clients.find(x => x.name.toLowerCase() === name.toLowerCase()); if (!c) { c = { id: idFor('c', CLIENT_NO.test(name) ? chat ? name.toLowerCase() + '|' + nameKey(chat) : 'new client' : name.toLowerCase(), S.clients.map(x => x.id)), name, created: new Date(), projects: [] }; S.clients.push(c); } return c; }
 function ensureProject(c, name) { name = clean(name || 'General'); let p = c.projects.find(x => x.name.toLowerCase() === name.toLowerCase()); if (!p) { p = { id: idFor('p', c.id + '|' + name.toLowerCase(), S.clients.flatMap(x => x.projects.map(y => y.id))), name, created: new Date() }; c.projects.push(p); S.store[p.id] = { msgs: new Map(), atts: new Map(), links: [], notes: [] }; } return p; }
 function resolve(it) {
-  const c = it.client === '__new' ? (it.newClient.trim() ? ensureClient(it.newClient) : null) : S.clients.find(x => x.id === it.client);
+  const c = it.client === '__new' ? (it.newClient.trim() ? ensureClient(it.newClient, it.kind === 'chat' && it.name) : null) : S.clients.find(x => x.id === it.client);
   if (!c) return null;
   const p = it.project === '__new' || !c.projects.find(x => x.id === it.project) ? ensureProject(c, it.newProject || 'General') : c.projects.find(x => x.id === it.project);
   return { c, p };
@@ -1336,7 +1339,7 @@ function carryIn(it, pid, st) {
   for (const [n] of restOf(it)) { const kind = kindOf(n), on = ok(from, n, kind); if (st.atts.has(n) && on !== !!SET.dc[KIND_RULE[kind]]) setIn(pid, n, kind, on); }
 }
 function fileItem(it, silent) {
-  const t = resolve(it);
+  const t = resolve(freshen(it));
   if (!t) { toast('Type a client name first'); return false; }
   const st = S.store[t.p.id]; let sum = '';
   if (it.kind === 'chat' || it.kind === 'copied') {
@@ -1545,7 +1548,7 @@ function placeInd() {
 // On a phone, Android's back button first closes what is open (the More sheet,
 // the finished file, a chat, a client, a note) and only then leaves the app.
 let backOn = false, backSkip = 0;
-const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat', 'scan', 'leave'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
+const openPart = () => T ? 'tour' : G ? (['up', 'in', 'rec', 'ask', 'del', 'chat', 'scan', 'leave'].includes(G.step) && !G.busy ? 'gate' : '') : document.body.classList.contains('more') ? 'more' : quickOn() ? 'quick' : S.view === 'start' && S.wf.ask ? 'fileask' : S.view === 'start' && S.wf.built && !S.wf.shut ? 'file' : S.view === 'start' && S.wf.from ? 'dec' : S.view === 'chats' && S.cvMobile ? 'cv' : S.view === 'clients' && S.clOpen ? 'cl' : S.view === 'vault' && S.vOpen ? 'v' : HUB[S.view] ? 'hub' : '';
 function syncBack() {
   const on = isPhone() && !!openPart();
   try { if (on && !backOn) { backOn = true; history.pushState({ cv: 1 }, ''); } else if (!on && backOn) { backOn = false; backSkip++; history.back(); } } catch (e) { backOn = false; }
@@ -1553,7 +1556,7 @@ function syncBack() {
 addEventListener('popstate', () => {
   if (backSkip) { backSkip--; if (backOn && !history.state?.cv) history.pushState({ cv: 1 }, ''); return; }
   backOn = false;
-  const p = openPart(); if (p) ({ tour: () => T.i ? tourGo(T.i - 1) : tourEnd(), gate: ACT.gBack, more: ACT.more, quick: ACT.qdClose, file: ACT.wfShut, fileask: ACT.wfAskNo, cv: ACT.cvBack, cl: ACT.clBack, v: ACT.vBack, hub: ACT.hubBack })[p]();
+  const p = openPart(); if (p) ({ tour: () => T.i ? tourGo(T.i - 1) : tourEnd(), gate: ACT.gBack, more: ACT.more, quick: ACT.qdClose, file: ACT.wfShut, dec: ACT.wfReset, fileask: ACT.wfAskNo, cv: ACT.cvBack, cl: ACT.clBack, v: ACT.vBack, hub: ACT.hubBack })[p]();
 });
 // While the phone's keyboard is open the tab bar steps aside. Android shrinks
 // the page for the keyboard, so a much shorter page with a field in use is it.
@@ -1590,6 +1593,7 @@ function top(title, sub, acts = '') { morph($('#top'), `<div data-key="t-${S.vie
 function clientOpts(it) { return S.clients.map(c => `<option value="${c.id}" ${it.client === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('') + `<option value="__new" ${it.client === '__new' ? 'selected' : ''}>New client…</option>`; }
 function projOpts(it) { const c = S.clients.find(x => x.id === it.client); return (c ? c.projects.map(p => `<option value="${p.id}" ${it.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') : '') + `<option value="__new" ${it.project === '__new' || !c ? 'selected' : ''}>New project…</option>`; }
 function assignHtml(it) {
+  freshen(it);
   const c = S.clients.find(x => x.id === it.client);
   const newP = it.project === '__new' || !c || !c.projects.find(x => x.id === it.project);
   return `<div class="assign">
@@ -1768,15 +1772,15 @@ function phoneScreen(s, hk) {
     <div><i></i>Drive</div><div><i></i>Gmail</div><div><i></i>Quick Share</div><div><i></i>Files</div><div><i></i>Bluetooth</div><div><i></i>Messages</div><div><i></i>More</div></div></div>`;
   const f = FLOWS[S.flow];
   switch (s) {
-    case 'chat': return sb() + waH('Acme Robotics', 'Ali, Sara, You') + msgsA(false);
-    case 'menu': return sb() + waH('Acme Robotics', 'Ali, Sara, You', '') + msgsA(false) + `<div class="menu"><div>Group info</div><div>Group media</div><div>Search</div><div>Mute notifications</div><div>Disappearing messages</div><div>Wallpaper</div><div class="${H('more')}">More ▸</div></div>`;
-    case 'more': return sb() + waH('Acme Robotics', 'Ali, Sara, You', '') + msgsA(false) + `<div class="menu"><div>Report</div><div>Exit group</div><div>Clear chat</div><div class="${H('export')}">Export chat</div><div>Add shortcut</div></div>`;
-    case 'media': return sb() + waH('Acme Robotics', 'Ali, Sara, You', '') + msgsA(false) + `<div class="dim"></div><div class="dlg"><b>Export chat</b>Including media will make the export larger.<div class="ba"><span>WITHOUT MEDIA</span><span class="${H('incl')}" style="padding:2px 6px">INCLUDE MEDIA</span></div></div>`;
-    case 'share': return sb() + (S.flow === 1 ? waH('Acme Robotics', 'Ali, Sara, You', '') + msgsA(false) : waH(S.flow === 2 ? 'Acme · inbox' : 'Acme Robotics', 'You', '') + msgsA(false)) + shareSheet(S.flow === 1 ? 'Gerber_review_notes.pdf' : 'WhatsApp Chat with Acme Robotics.zip');
-    case 'chatdoc': return sb() + waH('Acme Robotics', 'Ali, Sara, You', '') + `<div class="wa-b"><div class="wb">Ali: Review notes from our side<i>10:02 am</i></div><div class="wb ${H('doc')}"><div class="doc"><span>PDF</span><div><b>Gerber_review_notes.pdf</b><br><small>2 pages · 84 KB</small></div></div><i>10:03 am</i></div><div class="wb me">Got it, I'll go through it today<i>10:05 am</i></div></div>`;
+    case 'chat': return sb() + waH('Motor driver Rev B', 'Ali, Sara, You') + msgsA(false);
+    case 'menu': return sb() + waH('Motor driver Rev B', 'Ali, Sara, You', '') + msgsA(false) + `<div class="menu"><div>Group info</div><div>Group media</div><div>Search</div><div>Mute notifications</div><div>Disappearing messages</div><div>Wallpaper</div><div class="${H('more')}">More ▸</div></div>`;
+    case 'more': return sb() + waH('Motor driver Rev B', 'Ali, Sara, You', '') + msgsA(false) + `<div class="menu"><div>Report</div><div>Exit group</div><div>Clear chat</div><div class="${H('export')}">Export chat</div><div>Add shortcut</div></div>`;
+    case 'media': return sb() + waH('Motor driver Rev B', 'Ali, Sara, You', '') + msgsA(false) + `<div class="dim"></div><div class="dlg"><b>Export chat</b>Including media will make the export larger.<div class="ba"><span>WITHOUT MEDIA</span><span class="${H('incl')}" style="padding:2px 6px">INCLUDE MEDIA</span></div></div>`;
+    case 'share': return sb() + (S.flow === 1 ? waH('Motor driver Rev B', 'Ali, Sara, You', '') + msgsA(false) : waH(S.flow === 2 ? 'Acme · inbox' : 'Motor driver Rev B', 'You', '') + msgsA(false)) + shareSheet(S.flow === 1 ? 'Gerber_review_notes.pdf' : 'WhatsApp Chat with Motor driver Rev B.zip');
+    case 'chatdoc': return sb() + waH('Motor driver Rev B', 'Ali, Sara, You', '') + `<div class="wa-b"><div class="wb">Ali: Review notes from our side<i>10:02 am</i></div><div class="wb ${H('doc')}"><div class="doc"><span>PDF</span><div><b>Gerber_review_notes.pdf</b><br><small>2 pages · 84 KB</small></div></div><i>10:03 am</i></div><div class="wb me">Got it, I'll go through it today<i>10:05 am</i></div></div>`;
     case 'selbar': return sb() + `<div class="wa-h"><span>←</span><b style="flex:1">1 selected</b><button class="dots tb ${H('shareic')}">Share</button></div><div class="wa-b"><div class="wb">Ali: Review notes from our side<i>10:02 am</i></div><div class="wb sel"><div class="doc"><span>PDF</span><div><b>Gerber_review_notes.pdf</b><br><small>2 pages · 84 KB</small></div></div><i>10:03 am</i></div></div>`;
     case 'select': return sb() + `<div class="wa-h"><span>←</span><b style="flex:1">3 selected</b><button class="dots tb ${H('copy')}">Copy</button><button class="dots tb ${H('fwd')}">Forward</button></div>` + msgsA(true);
-    case 'pick': return sb() + `<div class="wa-h"><span>←</span><b>Forward to…</b></div><div class="chatlist" style="background:#fff;flex:1"><div class="${H('inbox')}"><span class="av">AI</span><span><b>Acme · inbox</b><br><small>You</small></span></div><div><span class="av">NM</span><span><b>Nova Medical</b><br><small>Dr. Hina, You</small></span></div><div><span class="av">SK</span><span><b>Sara Khan</b><br><small>Mechanical, Acme</small></span></div><div><span class="av">NI</span><span><b>Nova · inbox</b><br><small>You</small></span></div></div>`;
+    case 'pick': return sb() + `<div class="wa-h"><span>←</span><b>Forward to…</b></div><div class="chatlist" style="background:#fff;flex:1"><div class="${H('inbox')}"><span class="av">AI</span><span><b>Acme · inbox</b><br><small>You</small></span></div><div><span class="av">EP</span><span><b>ECG patch</b><br><small>Dr. Hina, You</small></span></div><div><span class="av">SK</span><span><b>Sara Khan</b><br><small>Mechanical, Acme</small></span></div><div><span class="av">NI</span><span><b>Nova · inbox</b><br><small>You</small></span></div></div>`;
     case 'inboxchat': return sb() + waH('Acme · inbox', 'You') + `<div class="wa-b"><div class="wb me">Forwarded<br>Enclosure is 120 × 80 mm, mounting holes at the corners, M3<i>9:55 pm</i></div><div class="wb me">Forwarded<br>Can we move the CAN connector to the left edge?<i>9:55 pm</i></div><div class="wb me"><div class="doc"><span>PDF</span><div><b>Gerber_review_notes.pdf</b></div></div><i>10:06 am</i></div></div>`;
     case 'paste': return sb() + `<div class="app-h">${logo()}<b>Client Vault</b></div><div class="app-b"><div class="bx"><b>Add to the vault</b><p style="color:#5d6a63;font-size:.76rem;margin-top:.25rem">Share from any app, or use these.</p></div><button class="pbtn ${H('pastebtn')}">Paste copied text</button><button class="pbtn alt">Pick files</button><button class="pbtn alt">Add a link</button></div>`;
     case 'app': return sb() + `<div class="app-h">${logo()}<b>Add to Client Vault</b></div><div class="app-b">${appShare(H)}</div>`;
@@ -1786,20 +1790,20 @@ function phoneScreen(s, hk) {
 }
 function appShare(H) {
   const kind = S.flow === 0 ? 'zip' : S.flow === 1 ? 'file' : 'text';
-  const info = kind === 'zip' ? (SAMPLE.acme ? (() => { const p = SAMPLE.acme.p; const n = p.msgs.filter(m => !m.system).length; const att = p.msgs.filter(m => m.attach).length; return `<b>WhatsApp Chat with Acme Robotics.zip</b><br><small style="color:#5d6a63">${plural(n, 'message')} · ${plural(att, 'file')} · ${plural(p.people.length, 'person', 'people')}</small>`; })() : 'Reading…')
+  const info = kind === 'zip' ? (SAMPLE.acme ? (() => { const p = SAMPLE.acme.p; const n = p.msgs.filter(m => !m.system).length; const att = p.msgs.filter(m => m.attach).length; return `<b>WhatsApp Chat with Motor driver Rev B.zip</b><br><small style="color:#5d6a63">${plural(n, 'message')} · ${plural(att, 'file')} · ${plural(p.people.length, 'person', 'people')}</small>`; })() : 'Reading…')
     : kind === 'file' ? `<b>Gerber_review_notes.pdf</b><br><small style="color:#5d6a63">PDF · 2 pages</small>` : `<b>3 copied messages</b><br><small style="color:#5d6a63">Ali Raza, Me · 18 Dec</small>`;
-  const t = S.phoneTarget || (S.phoneTarget = { client: (S.clients.find(c => c.name === 'Acme Robotics') || {}).id || '__new', newClient: 'Acme Robotics', proj: 'Motor driver Rev B' });
+  const t = S.phoneTarget || (S.phoneTarget = { client: (S.clients.find(c => c.name === 'Ali Raza') || {}).id || '__new', newClient: 'Ali Raza', proj: 'Motor driver Rev B' });
   return `<div class="bx">${info}</div>
     <label>Client<select data-ch="pclient">${S.clients.map(c => `<option value="${c.id}" ${t.client === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new" ${t.client === '__new' ? 'selected' : ''}>New client: ${esc(t.newClient)}</option></select></label>
     <label>Project<input data-in="pproj" value="${esc(t.proj)}"></label>
-    ${kind === 'zip' ? `<div class="bx" style="font-size:.76rem;color:#46524b">You are <b>Me</b> in this chat. Suggested from last time: Acme Robotics.</div>` : ''}
+    ${kind === 'zip' ? `<div class="bx" style="font-size:.76rem;color:#46524b">You are <b>Me</b> in this chat. The client is taken from the chat: Ali Raza.</div>` : ''}
     <button class="pbtn ${H('add')}" style="margin-top:auto">Add to vault</button>`;
 }
 async function phoneAdd() {
   const t = S.phoneTarget; const cname = t.client === '__new' ? t.newClient : S.clients.find(c => c.id === t.client)?.name;
   const c = ensureClient(cname), p = ensureProject(c, t.proj || 'General');
   const it = { client: c.id, project: p.id, newClient: '', newProject: '' };
-  if (S.flow === 0) { await samplesReady; Object.assign(it, { kind: 'chat', name: 'Acme Robotics', p: SAMPLE.acme.p, media: SAMPLE.acme.media, me: ['Me'], id: uid() }); }
+  if (S.flow === 0) { await samplesReady; Object.assign(it, { kind: 'chat', name: 'Motor driver Rev B', p: SAMPLE.acme.p, media: SAMPLE.acme.media, me: ['Me'], id: uid() }); }
   else if (S.flow === 1) Object.assign(it, { kind: 'file', name: 'Gerber_review_notes.pdf', blob: pdfBlob('Gerber review notes', ['Acme Robotics · Motor driver Rev B', '1. Increase annular ring on J3 to 0.15 mm', '2. Add fiducials near U4 and U7', '3. Panel with 5 mm rails, V-score']), size: 0, fkind: 'doc', caption: 'Review notes from Ali', id: uid() });
   else Object.assign(it, { kind: 'copied', name: 'Copied WhatsApp messages', p: parseChat(COPIED, 'dmy'), me: ['Me'], id: uid() });
   fileItem(it, true); S.inbox.unshift(it);
@@ -1847,8 +1851,8 @@ const TITLE_RE = /^(?:Dr|Mr|Mrs|Ms|Miss|Engr|Eng|Prof|Sir|Madam)\.?\s+/i;
 const TITLES = '(?:(?:Dr|Mr|Mrs|Ms|Miss|Engr|Eng|Prof|Sir|Madam)\\.?\\s+)?';
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const B0 = '(?<![A-Za-z0-9])', B1 = '(?![A-Za-z0-9])';
-const KIND_NAMES = { person: 'Names', client: 'Company names', name: 'Names in messages', link: 'Web links', email: 'Email addresses', phone: 'Phone numbers', id: 'ID, card and bank numbers', amount: 'Money amounts', word: 'Your own words' };
-const KIND_ONE = { person: ['name', 'names'], client: ['company name', 'company names'], name: ['name in a message', 'names in messages'], link: ['web link', 'web links'], email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], id: ['ID, card or bank number', 'ID, card or bank numbers'], amount: ['money amount', 'money amounts'], word: ['word you added', 'words you added'] };
+const KIND_NAMES = { person: 'Names', client: 'Company names', name: 'Names in messages', group: 'Names of groups', link: 'Web links', email: 'Email addresses', phone: 'Phone numbers', id: 'ID, card and bank numbers', amount: 'Money amounts', word: 'Your own words' };
+const KIND_ONE = { person: ['name', 'names'], client: ['company name', 'company names'], name: ['name in a message', 'names in messages'], group: ['group name', 'group names'], link: ['web link', 'web links'], email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], id: ['ID, card or bank number', 'ID, card or bank numbers'], amount: ['money amount', 'money amounts'], word: ['word you added', 'words you added'] };
 const kindWord = (name, k) => {
   if (k === 'image') return 'a photo'; if (k === 'audio') return 'a voice note'; if (k === 'video') return 'a video'; if (k === 'contact') return 'a contact card';
   const e = (name.split('.').pop() || 'file').toUpperCase();
@@ -1856,11 +1860,12 @@ const kindWord = (name, k) => {
   return `${an ? 'an' : 'a'} ${e} file`;
 };
 
-const vaultSrc = () => S.clients.map(c => ({ name: c.name, projects: c.projects.map(p => ({ id: p.id, name: p.name, st: S.store[p.id] })) }));
+const vaultSrc = () => S.clients.map(c => ({ name: c.name, projects: c.projects.map(p => ({ id: p.id, name: p.name, chats: chatsOf(c, p).slice(0, -1), st: S.store[p.id] })) }));
 function dcPeople(src) {
-  const D = dc(), people = new Map(), clients = [];
-  [...src].sort((a, b) => a.name.localeCompare(b.name)).forEach((c, i) => {
-    const def = 'Client ' + (i < 26 ? String.fromCharCode(65 + i) : i + 1);
+  // A client that the user knows as "Client B" is Client B in the clean copy too.
+  const D = dc(), people = new Map(), clients = [], taken = src.map(c => c.name);
+  [...src].sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+    const def = CLIENT_NO.test(c.name) ? c.name : freeClient(taken); taken.push(def);
     clients.push({ c, def, alias: (D.aliases[c.name] || '').trim() || def });
     const cnt = {}, mine = new Set();
     for (const p of c.projects) for (const m of p.st.msgs.values()) { if (m.system || !m.sender) continue; if (m.me) mine.add(m.sender); else cnt[m.sender] = (cnt[m.sender] || 0) + 1; }
@@ -1869,7 +1874,7 @@ function dcPeople(src) {
     Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).forEach((n, j) => { if (!people.has(n)) people.set(n, { name: n, me: false, def: j ? `Client contact ${j + 1}` : 'Client', client: c.name }); });
   });
   for (const p of people.values()) p.label = p.me ? 'I' : ((D.labels[p.name] || '').trim() || p.def);
-  return { people, clients, heard: heardIn(src) };
+  return { people, clients, groups: groupsIn(clients, people), heard: heardIn(src) };
 }
 
 // Names of well-known tools and products. In a chat they nearly always mean the
@@ -1947,12 +1952,152 @@ function mayIn(t) {
   for (const re of [MAY_HI, MAY_SAY]) for (const m of t.matchAll(re)) l.push(m[1]); for (const [w] of t.matchAll(MAY_LOW)) if (FIRST_NAMES.has(w)) l.push(w);
   if (MAYS.size > 1e5) MAYS.clear(); MAYS.set(t, l); return l;
 }
-function maybeNames(texts) {
+// also: words from the names of groups that the app does not know.
+function maybeNames(texts, also = []) {
   const n = new Map(), keep = new Set(dc().keep), add = w => { const k = w.toLowerCase(); if (!plainWord(k) && !keep.has('name|' + k)) { const x = n.get(k) || { w, n: 0 }; x.n++; n.set(k, x); } };
   for (const t of texts) mayIn(t).forEach(add);
+  if (also.length) { const re = new RegExp(B0 + '(?:' + also.map(reEsc).join('|') + ')' + B1, 'g'); for (const t of texts) (t.match(re) || []).forEach(add); }
   return [...n.values()].sort((a, b) => b.n - a.n).map(x => x.w);
 }
 const mayBar = l => l.length ? `<div class="own-hint may" data-key="may"><span class="small">Is this a name? Tap to take it out.</span>${l.slice(0, 6).map(w => `<button class="chip" data-act="mayOut" data-n="${esc(w)}">${esc(w)}</button>`).join('')}<button class="btn sm ghost" data-act="mayOk" data-l="${esc(l.join('|'))}">${l.length > 1 ? 'None of them' : 'No'}</button></div>` : '';
+
+/* ---------- the names that filing starts from ---------- */
+// The name of a group is the name of the project. The client is who the chat
+// shows it is, and otherwise "Client A", "Client B", … These are only filled in
+// for the user to change. No AI: it goes by clear signs, and when they are
+// missing it doesn't guess.
+const CLIENT_NO = /^client ([a-z]|\d+)$/i;
+function freeClient(names = S.clients.map(c => c.name)) {
+  const used = new Set(names.map(n => n.toLowerCase())); let i = 0, n;
+  do { n = 'Client ' + (i < 26 ? String.fromCharCode(65 + i) : i + 1); i++; } while (used.has(n.toLowerCase())); return n;
+}
+const GROUP_LINE = /\b(?:created (?:this |the )?(?:group|community)|added|joined|left|removed|group(?:'s)? (?:name|icon|description|settings)|(?:changed|to) (?:the )?(?:subject|group)|an? admin)\b/i;
+const isPerson = (it, n) => it.p.people.some(x => sameName(nameKey(x), nameKey(n)));
+const theOthers = it => it.p.people.filter(n => !it.me.includes(n));
+function isGroup(it) {
+  if (it.kind !== 'chat') return false;
+  if (it.p.msgs.some(m => m.system && GROUP_LINE.test(m.text))) return true;
+  // A chat with one person is called after them.
+  return isPerson(it, it.name) ? it.p.people.length > 2 : theOthers(it).length > 0;
+}
+const CLIENT_W = /(?<![\p{L}\p{N}])(?:clients?|customer)(?![\p{L}\p{N}])/iu;
+// "Omar (client)" in the phone's contacts is Omar. A tool's name is nobody's.
+function saidName(n) {
+  const x = String(n).replace(DIRS, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '').replace(new RegExp(CLIENT_W, 'giu'), ' ').replace(/[()[\]{}]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s~\-_|,.:/]+|[\s\-_|,:/]+$/g, ''), w = x.toLowerCase().split(' ')[0];
+  return /\p{L}{2}/u.test(x) && !(TOOLS.has(w) && !toolPerson(x)) ? clean(x) : '';
+}
+const NAMED = `(?:${TITLED})?(${CAPS3})${EDGE}`;
+const CLIENT_IS = [new RegExp(`(?<![\\p{L}\\p{N}])[Cc]lient(?:(?:['\u2019]?s)? (?:full )?name(?: is|:)?| ka na+m(?: hai)?| is called) +${NAMED}`, 'gu'), new RegExp(`(?<![\\p{L}\\p{N}])(${CAPS3}) is (?:our|my|the) (?:new )?client(?![\\p{L}\\p{N}])`, 'gu'), new RegExp(`(?<![\\p{L}\\p{N}])(${CAPS3}) \\([Cc]lient\\)`, 'gu')];
+const CLIENT_MAY = new RegExp(`(?<![\\p{L}\\p{N}])[Cc]lient,? ${NAMED}`, 'gu');
+const TO_WHOM = /(?<![\p{L}\p{N}])(?:hi+|hell?o|hey|dear|(?:as+)?alaa?m|aoa|(?:a|wa)laikum|good (?:morning|afternoon|evening)|thanks|thank you|shukriya?),? +(?:mr|mrs|ms|miss|dr|engr|prof)?\.? *(\p{L}[\p{L}\p{M}'\u2019-]{2,})/giu;
+const CLIENTS = new WeakMap(); // a long chat is looked through once
+function clientOf(it) {
+  const key = [it.name, it.me.join('|'), OWNV, it.p.msgs.length].join('#'), was = CLIENTS.get(it.p); if (was?.key === key) return was.n;
+  const n = findClient(it); CLIENTS.set(it.p, { key, n }); return n;
+}
+function findClient(it) {
+  const msgs = it.p.msgs.filter(m => !m.system), others = theOthers(it), group = isGroup(it), said = new Map(); for (const m of msgs) said.set(m.sender, (said.get(m.sender) || 0) + 1);
+  others.sort((a, b) => (said.get(b) || 0) - (said.get(a) || 0));
+  const words = n => nameKey(n).split(' '), mine = [...setNames().map(x => x.n), ...it.me].flatMap(words);
+  // the person in this chat that a word stands for
+  const who = n => { const w = words(n); return others.find(p => { const x = words(p); return w.every(y => x.includes(y)); }); };
+  const votes = new Map(), vote = n => { if (n) votes.set(n, (votes.get(n) || 0) + 1); }, top = () => [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+  // 1. someone saved as the client, or said to be the client
+  const tagged = others.find(n => CLIENT_W.test(n)); if (tagged && saidName(tagged)) return saidName(tagged);
+  for (const m of msgs) {
+    const t = String(m.text || ''), add = (n, sure) => { n = upTo(n); if (n.length < 3 || words(n).some(w => mine.includes(w))) return; const p = who(n); if (sure || p || words(n).some(w => FIRST_NAMES.has(w))) vote(saidName(p || n)); };
+    if (!CLIENT_W.test(t)) continue;
+    for (const re of CLIENT_IS) for (const x of t.matchAll(re)) add(x[1], true); for (const x of t.matchAll(CLIENT_MAY)) add(x[1]);
+  }
+  if (votes.size) return top();
+  // 2. a chat with one person, unless they pass on what a client writes
+  const relayed = msgs.some(m => !isMine(m, it.me) && CL_HDR.test(firstLine(m)));
+  if (it.kind === 'chat' && !group && !relayed && saidName(it.name)) return saidName(it.name);
+  // Where people talk about "the client", none of them has to be it.
+  if (relayed || (group && msgs.some(m => CLIENT_W.test(m.text || '')))) return '';
+  // 3. who the user writes to by name
+  const numbers = others.some(n => !/\p{L}/u.test(n));
+  for (const m of msgs) if (isMine(m, it.me)) {
+    for (const x of String(m.text || '').matchAll(TO_WHOM)) { const n = x[1].replace(/['\u2019]s$/, ''), k = nameKey(n); if (!k || plainWord(k) || mine.includes(k)) continue; const p = who(n); if (p) vote(saidName(p)); else if (numbers && (FIRST_NAMES.has(k) || /^\p{Lu}/u.test(n))) vote(saidName(n[0].toUpperCase() + n.slice(1))); }
+    for (const n of m.names || []) if (who(n)) vote(saidName(who(n)));
+  }
+  // 4. the only other person
+  return top() || (it.me.length && others.length === 1 ? saidName(others[0]) : '');
+}
+const projectOf = it => it.p && isGroup(it) && !isPerson(it, it.name) && !/^whatsapp chat$/i.test(it.name) ? clean(it.name) : 'General';
+function suggestFor(it) {
+  const byName = (l, n) => l.find(x => x.name.toLowerCase() === n.toLowerCase()), project = projectOf(it), r = it.kind === 'chat' && SET.rules[it.name];
+  const at = (c, name) => { const p = byName(c.projects, name) || (project === 'General' && !r && c.projects[0]); return { client: c.id, project: p ? p.id : '__new', newClient: '', newProject: name }; };
+  if (r) { const c = byName(S.clients, r.client); return c ? at(c, r.project) : { client: '__new', project: '__new', newClient: r.client, newProject: r.project }; }
+  // From before groups were projects: the client carries the chat's name.
+  const old = it.kind === 'chat' && byName(S.clients, clean(it.name)); if (old) return { ...at(old, 'General'), project: old.projects[0]?.id || '__new' };
+  const n = clientOf(it), c = n && S.clients.find(x => nameKey(x.name) === nameKey(n));
+  return c ? at(c, project) : { client: '__new', project: '__new', newClient: n || freeClient(), newProject: project };
+}
+// Which of the two names nobody touched yet: 1 the client, 2 the project. They
+// are worked out anew each time, so a "Client A" that was given away meanwhile
+// becomes "Client B".
+function autoOf(it) {
+  const s = it.sug;
+  if (s) return (s.c === it.client && s.nc === it.newClient ? 1 : 0) | (s.p === it.project && s.np === it.newProject ? 2 : 0);
+  return it.au ?? (it.kind === 'chat' && it.client === '__new' && it.newClient === it.name && it.newProject === 'General' ? 3 : 0);
+}
+function freshen(it) {
+  if (!it.p || it.done) return it;
+  // The app's own "Client A" stays a new client after the project was changed by hand.
+  if (it.pre && it.client === '__new' && it.newClient === it.pre && S.clients.some(c => c.name === it.pre)) it.newClient = freeClient();
+  const a = autoOf(it); if (!a) return it;
+  const t = suggestFor(it);
+  if (a & 1) { it.client = t.client; it.newClient = t.newClient; if (t.client === '__new' && CLIENT_NO.test(t.newClient)) it.pre = t.newClient; }
+  if (a & 2) { if (a & 1) { it.project = t.project; it.newProject = t.newProject; } else projectIn(it); }
+  it.sug = { c: a & 1 ? it.client : null, nc: it.newClient, p: a & 2 ? it.project : null, np: it.newProject }; return it;
+}
+// The project that goes with a client picked by hand: the group's own, or the client's first one.
+function projectIn(it) {
+  const c = S.clients.find(x => x.id === it.client), name = projectOf(it), p = c && (c.projects.find(x => x.name.toLowerCase() === name.toLowerCase()) || (name === 'General' && c.projects[0]));
+  it.project = p ? p.id : '__new'; it.newProject = name;
+}
+function pickClient(it, id) {
+  const typed = it.p && !(autoOf(it) & 2) && it.project === '__new' && it.newProject; it.client = id;
+  if (it.p && id === '__new' && !it.newClient) { it.newClient = clientOf(it) || freeClient(); if (CLIENT_NO.test(it.newClient)) it.pre = it.newClient; }
+  if (typed) return; projectIn(it); if (it.p) it.sug = { c: null, nc: '', p: it.project, np: it.newProject };
+}
+// A new name for a client or a project counts for the chats filed there too, so
+// the next export of the same chat still finds its place.
+function renameClient(c, n) { for (const r of Object.values(SET.rules)) if (r.client === c.name && c.projects.some(p => p.name === r.project)) r.client = n; c.name = n; saveSet(); }
+function renameProject(c, p, n) { for (const r of Object.values(SET.rules)) if (r.client === c.name && r.project === p.name) r.project = n; p.name = n; saveSet(); }
+// Two devices can each make a "Client A" before they meet. The later one moves on.
+function apartClients() {
+  const seen = new Set();
+  for (const c of [...S.clients].sort((a, b) => a.created - b.created || (a.id < b.id ? -1 : 1))) {
+    const k = c.name.toLowerCase(); if (CLIENT_NO.test(c.name) && seen.has(k)) {
+      const first = S.clients.find(x => x !== c && x.name.toLowerCase() === k), n = freeClient();
+      for (const r of Object.values(SET.rules)) if (r.client === c.name && c.projects.some(p => p.name === r.project) && !first.projects.some(p => p.name === r.project)) r.client = n;
+      c.name = n;
+    }
+    seen.add(c.name.toLowerCase());
+  }
+}
+
+/* names of groups in a clean copy */
+// Ordinary words of engineering work, which say nothing about who it is for.
+const WORK_WORDS = new Set('ac adapter adc alarm amp amplifier analyzer antenna app arm assembly audio automatic automation automotive backplane backup balancer bank bare bench ble bldc bluetooth bms boost breakout brushless buck buffer button buzzer cable can carrier case cell chip clock cnc coil compact compressor connector console converter copper core cover cpu crystal custom dac dashboard data dc debug detector development device dimmer diode dip diy dock door dual ecg electric electrode emc emi enclosure encoder energy engine esc esd ethernet expansion fan fast filter flash flasher flex fpga frame frequency front fuse gas gate gateway generator gps grid gsm guard hall handheld hat heat heater heatsink high hmi hub humidity humanoid hybrid igbt ignition imu industrial infrared inductor infotainment integrated interface inverter iot ir isolated isolator joystick junction kit laser layer lcd led lens level lid lipo lithium load lock logger logic logo lora low machine magnetic matrix mcu measurement mechanical mechanism memory meter mic microcontroller mini mirror mixer mobile modem module monitor monitoring mosfet mount mouse mppt multi multilayer nano network node oled opamp optical oscillator outdoor output oxygen pack pad panel patch pcba pd phase phone plug pocket poe portable power-supply pressure printer probe product profile programmer protection protector pump pwm radar radio receiver rectifier redesign regulator relay remote replacement reset rf rfid rgb rigid robotic rotary router rs232 rs485 safety scale scanner screen selector sensing separator serial servo shield signal single siren slave slim smd smt socket solar solder solenoid speaker speed spi stage stand starter station stepper sticker strip switch switching system tag telemetry temperature terminal tester thermal thermostat timer tiny tool torch touch toy tracker tracking transceiver transformer transmitter trigger triple tube tv type uart ups usb user utility uv vacuum valve vehicle vending ventilator version vibration wall watch water wearable weather weight welder welding wheel wifi winding wire wireless wiring zigbee'.split(' '));
+const knownWord = w => { const x = lowW(w); return !x || (/\d/.test(x) ? x.replace(/[^\p{L}]/gu, '').length < 5 && x.replace(/\D/g, '').length < 6 : x.length < 2 || !FIRST_NAMES.has(x) && (WORK_WORDS.has(x) || PLAIN.has(x) || TITLE_WORDS.has(x) || (plainWord(x) && !WORD_NAMES.has(x)))); };
+const JOINTS = /^(?:for|of|by|and|with|from|to|the|a|an|at|in|on|x)$/i;
+// "Bright Pump motor driver" becomes "motor driver": a word the app does not
+// know may be a company or a person, so it doesn't stay by itself.
+function cutTitle(n) {
+  const w = String(n).split(/[\s\-_\/|,.:()&+[\]]+/).filter(x => /[\p{L}\p{N}]/u.test(x)), keep = w.filter(knownWord); if (keep.length === w.length) return { title: String(n).trim(), cut: [] };
+  while (keep.length && JOINTS.test(keep[0])) keep.shift(); while (keep.length && JOINTS.test(keep.at(-1))) keep.pop();
+  return { title: keep.join(' '), cut: w.filter(x => !knownWord(x) && x.length > 2 && /^\p{Lu}/u.test(x)) };
+}
+// The groups that a project was filled from. A chat called after a person goes
+// by the rule for that person.
+function groupsIn(clients, people) {
+  const out = [], names = new Set([...people.keys()].map(nameKey));
+  for (const { c, alias } of clients) for (const p of c.projects) for (const n of p.chats || []) if (nameKey(n) !== nameKey(c.name) && !names.has(nameKey(n))) out.push({ n, pid: p.id, key: 'group|' + n.toLowerCase(), alias, ...cutTitle(n) });
+  return out;
+}
 
 // "20K" is a price in one message and a resistor in the next, so what stands around it decides.
 const MONEY = /\b(?:price|prices|cost|costs|budget|quote|quoted|quotation|rate|rates|charge|charges|fees?|pay|paid|payment|advance|total|deal|final|offer|discount|amount|invoice|balance|remaining|rupees?|rs|pkr|usd|paisa|paise|paisay|pese|salary|kitn[aei]|per (?:board|unit|piece|hour|day|month)|\d+\s*-?\s*(?:days?|din|weeks?|hafte|months?|mahine|hours?))\b/i;
@@ -1976,7 +2121,8 @@ function dcRules(P) {
     if (!D.keep.includes(key)) v.forEach(x => { const t = flatS(x); if (t.length >= 4) linkToks.push(t); });
     R.push({ kind, re: new RegExp(B0 + TITLES + '(?:' + v.map(reEsc).join('|') + ')' + B1, 'gi'), key: () => key, rep });
   };
-  for (const { c, alias } of P.clients) { const n = c.name.trim(); nameRule('client', 'client|' + n.toLowerCase(), [n, ...clientParts(n), ...(c.also || [])], () => alias); }
+  for (const { c, alias } of P.clients) { const n = c.name.trim(); if (n !== alias) nameRule('client', 'client|' + n.toLowerCase(), [n, ...clientParts(n)], () => alias); }
+  for (const g of P.groups) { nameRule('group', g.key, [g.n], () => g.title || g.alias); nameRule('group', g.key, clientParts(g.n), () => g.alias); }
   for (const p of P.people.values()) { const n = p.name.replace(TITLE_RE, '').trim(); nameRule('person', 'person|' + p.name.toLowerCase(), nameWords(n), () => p.me ? (meOut() === 'I' ? '[my name]' : meOut()) : p.label); }
   // The user's own names count even where they wrote nothing themselves.
   for (const w of setNames()) if (![...P.people.keys()].some(n => sameName(nameKey(n), w.k))) nameRule('person', 'person|' + w.n.toLowerCase(), nameWords(w.n), () => meOut() === 'I' ? '[my name]' : meOut());
@@ -2001,7 +2147,7 @@ function dcRules(P) {
 // names the user added, and the clients and people of the other chats. A name
 // that is also an ordinary word counts only with a capital.
 function dropKnown(R, P) {
-  const here = new Set([...P.people.keys(), ...P.clients.map(x => x.c.name), ...P.clients.flatMap(x => x.c.also || [])].map(nameKey)), mine = myNames(), done = new Set(), out = [];
+  const here = new Set([...P.people.keys(), ...P.clients.map(x => x.c.name), ...P.clients.flatMap(x => x.c.projects.flatMap(p => p.chats || []))].map(nameKey)), mine = myNames(), done = new Set(), out = [];
   const add = (key, n, words, rep) => {
     const v = [...new Set(words)].filter(w => w.length >= 3 && /\p{L}/u.test(w) && (w === n && /\s/.test(w) || !plainWord(w) || key.startsWith('person|') && WORD_NAMES.has(w.toLowerCase()))).sort((a, b) => b.length - a.length); if (!v.length) return;
     const full = flatS(n); if (full.length >= 6 && !dc().keep.includes(key)) linkToks.push(full);
@@ -2011,7 +2157,7 @@ function dropKnown(R, P) {
   for (const n of dc().names || []) person('name|', n);
   for (const n of P.heard || []) person('name|', n);
   const K = P.known ??= knownNames();
-  for (const n of K.clients) { const w = n.trim(); if (w && !here.has(nameKey(w))) add('client|' + w.toLowerCase(), w, [w, ...clientParts(w)], '[company]'); }
+  for (const n of K.clients) { const w = n.trim(); if (w && !CLIENT_NO.test(w) && !here.has(nameKey(w))) add('client|' + w.toLowerCase(), w, [w, ...clientParts(w)], '[company]'); }
   for (const n of K.people) person('person|', n);
   return out;
 }
@@ -2043,7 +2189,7 @@ function aiExport(src = vaultSrc(), bad = new Set()) {
   const sc = t => { const x = scrub(t, rules, found); left.push(x.segs.map(s => s.o === undefined ? s.t : '\u2026').join('')); return x.text; };
   const keep = new Set(D.keep), drop = new Set(D.drop), wants = inRules();
   const ME = meOut(); const who = m => { if (m.me) return ME; const p = P.people.get(m.sender); if (!p) return 'Client'; return keep.has('person|' + p.name.toLowerCase()) ? p.name : p.label; };
-  const files = [], graph = [], S2 = [];
+  const files = [], graph = [], S2 = [], names = new Map();
   const add = (path, text, blob) => files.push({ path, text, blob });
   const link = (from, to) => graph.push([from, to]);
   const relFrom = (fromDir, path) => { const a = fromDir ? fromDir.split('/') : [], b = path.split('/'); let i = 0; while (i < a.length && a[i] === b[i]) i++; return [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/'); };
@@ -2054,9 +2200,12 @@ function aiExport(src = vaultSrc(), bad = new Set()) {
     const cdir = `Clients/${fileSafe(alias)}`, cnote = `${cdir}/${fileSafe(alias)}.md`;
     const CL = [`# ${alias}`, '', 'A client company. Its real name was removed.', '', '## Projects'];
     S2.push(`## ${alias}`, '', `Client note: ${mdl(alias + '.md', '', cnote)}`, '');
+    const used = new Set();
     for (const pr of c.projects) {
-      const st = pr.st;
-      const pname = fileSafe(D.projects === 'keep' ? pr.name : sc(pr.name));
+      const st = pr.st, g = P.groups.find(x => x.pid === pr.id && nameKey(clean(x.n)) === nameKey(pr.name));
+      if (g && !found.has(g.key)) found.set(g.key, { kind: 'group', o: g.n, rep: g.title || 'Project', n: 1, kept: keep.has(g.key) });
+      const pn = fileSafe(D.projects === 'keep' || (g && keep.has(g.key)) ? pr.name : g ? sc(g.title).trim() || 'Project' : sc(pr.name));
+      let pname = pn; for (let k = 2; used.has(pname.toLowerCase()); k++) pname = `${pn} ${k}`; used.add(pname.toLowerCase()); names.set(pr.id, pname);
       const pdir = `${cdir}/${pname}`, pnote = `${pdir}/${pname}.md`;
       link(cnote, pnote);
       const atts = [...st.atts.values()].sort((a, b) => a.ts - b.ts), info = new Map();
@@ -2129,8 +2278,8 @@ function aiExport(src = vaultSrc(), bad = new Set()) {
     '## Folder tree', '', '```', ...tree, '```', '',
     '## How the notes link', '', ...graph.map(([a, b]) => `- ${a} → ${b}`), '',
     '## Everything, client by client', '', ...S2];
-  const kept = [...found.values()].filter(f => f.kept && /^(?:person|client|name)$/.test(f.kind) && !TOOLS.has(f.o.toLowerCase())).length;
-  return { files, structure: ST.join('\n'), found, P, rules, may: maybeNames(left), stats: { kept, nMsg, nDrop, nFileIn, nFileOut, nKind, nFull: [...found.values()].filter(f => f.kind === 'link' && f.kept).length, nHid: [...found.values()].filter(f => f.hid).length } };
+  const kept = [...found.values()].filter(f => f.kept && /^(?:person|client|name|group)$/.test(f.kind) && !TOOLS.has(f.o.toLowerCase())).length;
+  return { files, structure: ST.join('\n'), found, P, rules, names, may: maybeNames(left, [...new Set(P.groups.flatMap(g => g.cut))]), stats: { kept, nMsg, nDrop, nFileIn, nFileOut, nKind, nFull: [...found.values()].filter(f => f.kind === 'link' && f.kept).length, nHid: [...found.values()].filter(f => f.hid).length } };
 }
 
 function segHtml(segs) {
@@ -2151,13 +2300,13 @@ function vAI() {
   const row = (real, side, input, k, kept) => `<div class="dcrow"><div><b>${esc(real)}</b><small>${side}</small></div>${input}${k ? `<label class="chk"><input type="checkbox" data-dckeepchk="${esc(k)}" ${kept ? 'checked' : ''}>Keep the real name</label>` : ''}</div>`;
   const peopleRows = [...X.P.people.values()].map(p => { const k = 'person|' + p.name.toLowerCase(), kept = keep.has(k); return p.me ? row(p.name, 'You', '<span class="me">shown as I</span>') : row(p.name, esc((X.P.clients.find(x => x.c.name === p.client) || {}).alias || ''), `<input data-dclabel="${esc(p.name)}" value="${esc(p.label)}" aria-label="Label for ${esc(p.name)}" ${kept ? 'disabled' : ''}>`, k, kept); }).join('');
   const clientRows = X.P.clients.map(({ c, alias }) => { const k = 'client|' + c.name.toLowerCase(), kept = keep.has(k); return row(c.name, 'Company', `<input data-dcalias="${esc(c.name)}" value="${esc(alias)}" aria-label="Label for ${esc(c.name)}" ${kept ? 'disabled' : ''}>`, k, kept); }).join('');
-  const other = ['name', 'link', 'email', 'phone', 'id', 'amount', 'word'].filter(k => groups[k]).map(k => `<div class="dcgrp"><h3>${KIND_NAMES[k]}<span class="count">${groups[k].length}</span></h3><div class="chips">${groups[k].map(([key, f]) => `<button class="chip ${f.kept ? '' : 'on'}" data-act="dckeep" data-k="${esc(key)}" title="${f.kept ? 'Kept. Tap to remove it.' : 'Removed. Tap to keep it.'}">${f.kept ? esc(f.o) + ' · kept' : `<s>${esc(f.o)}</s> ${esc(f.rep)}`}</button>`).join('')}</div></div>`).join('');
+  const other = ['group', 'name', 'link', 'email', 'phone', 'id', 'amount', 'word'].filter(k => groups[k]).map(k => `<div class="dcgrp"><h3>${KIND_NAMES[k]}<span class="count">${groups[k].length}</span></h3><div class="chips">${groups[k].map(([key, f]) => `<button class="chip ${f.kept ? '' : 'on'}" data-act="dckeep" data-k="${esc(key)}" title="${f.kept ? 'Kept. Tap to remove it.' : 'Removed. Tap to keep it.'}">${f.kept ? esc(f.o) + ' · kept' : `<s>${esc(f.o)}</s> ${esc(f.rep)}`}</button>`).join('')}</div></div>`).join('');
   const allAtts = []; for (const { c, alias } of X.P.clients) for (const p of c.projects) for (const a of p.st.atts.values()) allAtts.push({ a, p, alias, key: p.id + '|' + a.name });
   const inc = inRules();
   const fileRows = allAtts.map(({ a, p, alias, key }) => `<label class="chk dcf"><input type="checkbox" data-dcfile="${esc(key)}" data-pid="${p.id}" data-n="${esc(a.name)}" ${a.blob && inc(p.id, a.name, a.kind) ? 'checked' : ''} ${a.blob ? '' : 'disabled'}><span>${segHtml(scrub(a.name, X.rules).segs)} <small class="muted">· ${esc(alias)} · ${a.blob ? size(a.blob.size) : 'not in the export'}</small></span></label>`).join('');
   if (!S.dcp || !findProj(S.dcp)) S.dcp = S.clients.find(c => c.projects.length)?.projects[0]?.id;
   const t = findProj(S.dcp), drop = new Set(D.drop);
-  const projChips = X.P.clients.map(({ c, alias }) => c.projects.map(p => `<button class="chip ${p.id === S.dcp ? 'on' : ''}" data-act="dcproj" data-p="${p.id}">${esc(alias)} · ${segHtml(scrub(p.name, X.rules).segs)}</button>`).join('')).join('');
+  const projChips = X.P.clients.map(({ c, alias }) => c.projects.map(p => `<button class="chip ${p.id === S.dcp ? 'on' : ''}" data-act="dcproj" data-p="${p.id}">${esc(alias)} · ${esc(X.names.get(p.id))}</button>`).join('')).join('');
   let msgs = '';
   if (t) {
     const st = S.store[t.p.id];
@@ -2225,19 +2374,19 @@ function insideNote(X) {
 async function stripImg(blob) {
   try { const bm = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0); bm.close(); return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); } catch (e) { return null; }
 }
-// The file's name, from the pattern in Settings. The project's name is cleaned
+// The file's name, from the pattern in Settings. A date is always [29-12-26]. The project's name is cleaned
 // like the text, or the file name would give away what the file hides.
-const AI_NAMES = ['CV_{project}_[{date}]', '{project}_{date}', '{date}_{project}', '{client}_{project}_{date}'], AI_FMTS = { zip: 'Zip, with photos and files', txt: 'Text file, only the words', md: 'Markdown file, only the words' };
+const AI_NAMES = ['CV_{project}_[{date}]', '{project}_[{date}]', '[{date}]_{project}', '{client}_{project}_[{date}]'], AI_FMTS = { zip: 'Zip, with photos and files', txt: 'Text file, only the words', md: 'Markdown file, only the words' };
 const nameBit = (s, d) => String(s).replace(/[\[\]{}()]/g, '').replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').trim().replace(/\s+/g, '-').slice(0, 60) || d;
 function aiNameWith({ project, client, date }, pat = SET.aiName) {
-  const out = String(pat || '').replace(/\{(project|client|date)\}/gi, (_, k) => ({ project, client, date })[k.toLowerCase()]).replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 120);
+  const out = String(pat || '').replace(/\[?\{date\}\]?/gi, '[{date}]').replace(/\{(project|client|date)\}/gi, (_, k) => ({ project, client, date })[k.toLowerCase()]).replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 120);
   return out || `CV_${project}_[${date}]`;
 }
 function aiNameOf(src, X) {
-  const D = dc(), sc = t => scrub(t, X.rules).text, ps = src.flatMap(c => c.projects), cs = X.P.clients, one = ps.length === 1, called = x => D.keep.includes('client|' + x.c.name.toLowerCase()) ? x.c.name : x.alias;
+  const D = dc(), ps = src.flatMap(c => c.projects), cs = X.P.clients, one = ps.length === 1, called = x => D.keep.includes('client|' + x.c.name.toLowerCase()) ? x.c.name : x.alias;
   const client = nameBit(cs.length === 1 ? called(cs[0]) : 'All-clients', 'Client');
-  const project = one ? ps[0].loose ? client : nameBit(D.projects === 'keep' ? ps[0].name : sc(ps[0].name), 'Project') : S.view === 'start' ? `${ps.length}-chats` : 'All-projects';
-  return aiNameWith({ project, client, date: ymd(new Date()) });
+  const project = one ? ps[0].loose ? client : nameBit(X.names.get(ps[0].id), 'Project') : S.view === 'start' ? `${ps.length}-chats` : 'All-projects';
+  return aiNameWith({ project, client, date: dmy(new Date()) });
 }
 // Only the words, in one file: nothing in it points at files that aren't there.
 function soloText(X) {
@@ -2272,9 +2421,9 @@ async function dcDownload() {
   let made; try { made = await buildAi(vaultSrc(), `${clean(SET.vault)} (AI-safe)`, (i, n) => { if (lab) lab.textContent = `Adding ${i} of ${n}`; }); } catch (e) { toast('The zip could not be made. Leave some files out and try again.'); return; } finally { if (btn) btn.disabled = false; if (lab) lab.textContent = was; }
   const { blob, skipped } = made;
   try {
-    await DL.save({ filename: made.name, data: blob });
+    await saveOut(made.name, blob);
     toast(skipped ? `Saved. ${plural(skipped, 'file')} could not be added and ${skipped === 1 ? 'is' : 'are'} listed as left out.` : 'AI-safe zip saved.');
-  } catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a desktop browser.' : 'The zip could not be saved here.'); }
+  } catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a desktop browser.' : saveErr(e, 'The zip could not be saved here.')); }
 }
 const dcToggle = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); saveSet(); };
 
@@ -2415,22 +2564,30 @@ function vChats() {
     <button class="x only-ph" data-act="cvFind" aria-label="Search this chat" aria-expanded="${!!S.cvFind}">${icon('search')}</button>
     <div class="find ${S.cvFind || S.cvq ? 'on' : ''}">${icon('search', 's')}<input id="cvq" placeholder="Search this chat" value="${esc(S.cvq || '')}" aria-label="Search this chat"></div>
     <button class="btn sm ${S.sel ? 'on' : ''}" data-act="${S.sel ? 'selDone' : 'selStart'}" title="Pick messages to mark as yours or the client's" aria-label="${S.sel ? 'Done' : 'Select messages'}">${icon('select', 's')}<span class="w">${S.sel ? 'Done' : 'Select'}</span></button>
-    ${cv.item ? `<button class="btn sm pri" data-act="cvFile"><span class="w">File</span></button>` : `<button class="btn sm" data-act="openProj" data-p="${cv.pid}" aria-label="Client page">${icon('users', 's')}<span class="w">Client</span></button><button class="btn sm only-pc" data-act="openVault" data-p="${cv.pid}" aria-label="See in vault">${icon('vault', 's')}<span class="w">Vault</span></button>`}<button class="x" data-act="chatMenu" data-id="${esc(cv.id)}" title="Archive, free up space or delete" aria-label="Archive, free up space or delete">${icon('dots')}</button></div>
+    <div class="cv-do"><button class="btn sm red dec" data-act="cvDec" title="Take out names and private details, and make an AI-safe file of this chat">${icon('shield', 's')}<span class="w">Declutter</span></button>${cv.item ? `<button class="btn sm pri" data-act="cvFile"><span class="w">File</span></button>` : `<button class="btn sm" data-act="openProj" data-p="${cv.pid}" aria-label="Client page">${icon('users', 's')}<span class="w">Client</span></button><button class="btn sm only-pc" data-act="openVault" data-p="${cv.pid}" aria-label="See in vault">${icon('vault', 's')}<span class="w">Vault</span></button>`}</div><button class="x" data-act="chatMenu" data-id="${esc(cv.id)}" title="Archive, free up space or delete" aria-label="Archive, free up space or delete">${icon('dots')}</button></div>
     ${cv.item && (S.cvAssign || !cv.item.me.length || S.whoAsk?.id === cv.item.id) ? `<div class="cv-assign">${S.whoAsk?.id === cv.item.id && !S.cvAssign ? '' : `<div class="chips"><span class="small muted">Who are you?</span>${meChips(cv.item)}</div>`}${cv.item.me.length ? '' : `<p class="small who-tip">${whoTip()}</p>`}${whoBar(cv.item)}${S.cvAssign ? chatNotes(cv.item) + assignHtml(cv.item) : ''}</div>` : !cv.item && (S.sel || S.whoAsk?.id === cv.id) ? (w => `<div class="cv-assign"><div class="chips"><span class="small muted">Who are you?</span>${meChips(w, w.people)}</div>${whoBar(w)}</div>`)(whoChat(cv.id)) : ''}`;
   return `<div class="cv ${S.cvMobile ? 'open' : ''}">${listHtml}
     <div class="cv-pane" data-key="${esc(cv.id)}">${head}<div class="cv-body" id="cvBody">${cvBody(cv)}</div>${ownBar(cv.id, cv.msgs, cv.isMe)}${S.sel ? '' : composer(cv.id)}</div></div>`;
 }
 
 /* ---------- guided flow: upload, extract, declutter, AI-safe file ---------- */
-S.wf = { files: [], items: [], sel: null, uploading: false, extracting: false, extracted: false, dec: false, flash: false, building: false, built: null, ask: null, later: [], other: 0, toBottom: false };
+S.wf = { files: [], items: [], sel: null, uploading: false, extracting: false, extracted: false, dec: false, flash: false, building: false, built: null, ask: null, later: [], other: 0, toBottom: false, from: '', sent: false };
 const WFST = new Map();
 function wfStore(it) {
+  if (it.pid) return S.store[it.pid];
   const k = it.me.join('|') + '#' + OWNV; const c = WFST.get(it.id); if (c && c.k === k) return c.st;
   const st = { msgs: new Map(), atts: new Map(), links: [], notes: [] }, sys = SET.system;
   SET.system = true; addMsgs(st, it.p.msgs, it.me, it.media || new Map(), 'WhatsApp'); addRest(st, it); SET.system = sys;
   WFST.set(it.id, { k, st }); return st;
 }
-const wfItems = () => S.wf.items.map(item).filter(Boolean);
+// A chat as this screen sees it: one that is not filed yet, or a filed project.
+function wfItem(id) {
+  const it = id?.startsWith('p:') ? null : item(id); if (it && (it.p || !it.done)) return it;
+  const t = id && findProj(it ? it.done.pid : id.slice(2)), st = t && S.store[t.p.id]; if (!st?.msgs.size) return;
+  const msgs = [...st.msgs.values()], said = msgs.filter(m => !m.system && m.sender), who = l => [...new Set(l.map(m => m.sender))];
+  return { id: 'p:' + t.p.id, pid: t.p.id, kind: 'chat', name: t.p.name, chats: chatsOf(t.c, t.p).slice(0, -1), done: { c: t.c.name, p: t.p.name, pid: t.p.id }, p: { msgs, people: who(said) }, me: who(said.filter(m => m.me)) };
+}
+const wfItems = () => S.wf.items.map(wfItem).filter(Boolean), wfPid = it => it.pid || 'wf:' + it.id;
 // A chat that was filed from here goes by its client and project. Its own name
 // (often a group's) still comes out of the text.
 const wfName = it => it.done ? it.done.c : it.name;
@@ -2438,13 +2595,14 @@ function wfSrc() {
   if (S.qd?.open) return quickSrc(S.qd);
   const out = new Map();
   for (const it of wfItems()) {
-    const n = wfName(it), c = out.get(n) || { name: n, also: [], projects: [] }, p = it.done ? it.done.p : 'WhatsApp chat', k = c.projects.filter(x => x.base === p).length;
-    if (it.name !== n) c.also.push(it.name); c.projects.push({ id: 'wf:' + it.id, base: p, name: k ? `${p} ${k + 1}` : p, st: wfStore(it), loose: !it.done }); out.set(n, c);
+    const n = wfName(it), c = out.get(n) || { name: n, projects: [] }, p = it.done ? it.done.p : 'WhatsApp chat', k = c.projects.filter(x => x.base === p).length;
+    c.projects.push({ id: wfPid(it), base: p, name: k ? `${p} ${k + 1}` : p, chats: it.chats || (it.done && it.kind === 'chat' ? [it.name] : []), st: wfStore(it), loose: !it.done }); out.set(n, c);
   }
   return [...out.values()];
 }
-const wfSig = () => JSON.stringify([dc(), setNames().map(x => x.k), wfItems().map(i => [i.me, i.done && i.done.pid]), OWNV, SET.aiName, SET.aiFmt, SET.work]);
-function wfReset() { S.wf = { files: [], items: [], sel: null, uploading: false, extracting: false, extracted: false, dec: false, flash: false, building: false, built: null, ask: null, later: [], other: 0, toBottom: false }; }
+const wfSig = () => JSON.stringify([dc(), setNames().map(x => x.k), wfItems().map(i => [i.me, i.done && i.done.pid, i.p.msgs.length]), OWNV, SET.aiName, SET.aiFmt, SET.work]);
+const wfLeave = () => S.wf.from ? 'Back to the chat' : 'Start over';
+function wfReset() { S.wf = { files: [], items: [], sel: null, uploading: false, extracting: false, extracted: false, dec: false, flash: false, building: false, built: null, ask: null, later: [], other: 0, toBottom: false, from: '', sent: false }; }
 async function wfUpload(list) {
   const W = S.wf; W.extracted = false; W.dec = false; W.built = null; if (S.qd) S.qd.open = false;
   const entries = list.map(f => ({ id: uid(), name: f.name, size: f.size, done: false }));
@@ -2483,7 +2641,7 @@ function wfBubble(k, m, st, it, ctx, cont) {
     const a = st.atts.get(m.attach), b = a?.blob, kd = kindOf(m.attach);
     if (!dec) att = kd === 'image' && isImg(b) ? `<img src="${objUrl(b)}" alt="${esc(m.attach)}">` : `<div class="cv-file">${icon(KICON[kd] || 'file', 's')}<span><b>${esc(m.attach)}</b><small>${b ? size(b.size) : 'not in this export'}</small></span></div>`;
     else {
-      const inc = !!b && ctx.files('wf:' + it.id, m.attach, kd);
+      const inc = !!b && ctx.files(wfPid(it), m.attach, kd);
       att = `<div class="cv-file ${inc ? 'in' : 'ex'}" ${b ? `data-act="wfInc" data-id="${it.id}" data-n="${esc(m.attach)}" title="Tap to ${inc ? 'exclude' : 'include'} this file"` : ''}>${kd === 'image' && isImg(b) ? `<img class="th" src="${objUrl(b)}" alt="">` : icon(KICON[kd] || 'file', 's')}<span><b>${wfSegs(scrub(m.attach, ctx.rules).segs)}</b><small>${inc ? 'Included in the AI-safe file' : b ? 'Excluded from the AI-safe file' : 'Not in this export'}</small></span>${b ? `<span class="badge ${inc ? 'in' : 'ex'}">${inc ? 'Included' : 'Excluded'}</span>` : ''}</div>`;
     }
   }
@@ -2497,7 +2655,7 @@ function vStart() {
   if (W.built && W.built.sig !== wfSig()) W.built = null;
   const its = wfItems(), work = W.extracted && its.length;
   const stage = W.built ? 4 : W.dec ? 3 : W.extracted ? 2 : W.files.length && !W.uploading ? 1 : 0;
-  top('Start', work ? '' : 'From a WhatsApp chat to a file any AI can read, without the private details.', W.files.length ? `<button class="btn" data-act="wfReset" aria-label="Start over">${icon('back', 's')}<span class="w">Start over</span></button>` : '');
+  top(W.from ? 'Declutter' : 'Start', work ? '' : 'From a WhatsApp chat to a file any AI can read, without the private details.', W.files.length ? `<button class="btn" data-act="wfReset" aria-label="${wfLeave()}">${icon('back', 's')}<span class="w">${wfLeave()}</span></button>` : '');
   const steps = [['Upload', 'The chat zip you exported from WhatsApp'], ['Read', 'Every message, photo and file in order'], ['Declutter', 'Names, numbers and amounts are replaced'], ['Create', 'One clean zip, ready to share']];
   const stepsHtml = `<ol class="wf-steps">${steps.map(([x, d], i) => `<li class="${i < stage ? 'd' : i === stage ? 'c' : ''}"><span>${i < stage ? icon('check', 's') : i + 1}</span><b>${x}</b><small>${d}</small></li>`).join('')}</ol>`;
   if (!W.files.length) return `<section class="gold wf-home"><div class="drop wf-drop" data-act="pick" tabindex="0" role="button" aria-label="Upload your chat export">${lockArt('snap')}<h2>Drop in a chat</h2><p>Export it from WhatsApp with media, then open the zip here. ${signedIn() ? 'It is locked before it syncs.' : 'It never leaves this device.'}</p><div class="row"><button class="btn pri lg" data-act="pick">Choose file</button><button class="btn lg" data-act="qdPaste">Paste messages</button>${S.qd ? '<button class="btn lg ghost" data-act="qdOpen">Open your draft</button>' : '<button class="btn lg ghost" data-act="wfSample">Try a sample</button>'}</div></div><div class="wf-more">${stepsHtml}${tourSeen() ? '' : `<div class="tour-c" data-key="tourc">${icon('play')}<span class="sp"><b>See how it works</b><small>Six short steps</small></span><button class="btn sm" data-act="tour">Show me</button><button class="x" data-act="tourSkip" aria-label="No, thanks">${icon('x', 's')}</button></div>`}</div></section>`;
@@ -2506,7 +2664,7 @@ function vStart() {
     ${W.uploading ? '' : `<div class="wf-go">${its.length ? `<button class="btn pri lg" data-act="wfExtract" ${W.extracting ? 'disabled' : ''}>${icon('chat', 's')}${W.extracting ? 'Opening…' : `Read ${plural(its.reduce((n, i) => n + i.p.msgs.filter(m => !m.system).length, 0), 'message')}`}</button>` : ''}<button class="btn lg ghost" data-act="pick">Add another file</button></div>`}</div>${stepsHtml}</section>`;
   S.fill = true; S.deep = 'deep';
   if (!its.find(i => i.id === W.sel)) W.sel = its[0].id;
-  const it = item(W.sel), st = wfStore(it), D = dc();
+  const it = wfItem(W.sel), st = wfStore(it), D = dc();
   const P = dcPeople(wfSrc()), rules = dcRules(P), ctx = { P, rules, keep: new Set(D.keep), drop: new Set(D.drop), files: inRules() };
   const alias = P.clients.find(x => x.c.name === wfName(it))?.alias || 'Client', cKey = 'client|' + wfName(it).toLowerCase();
   const people = it.p.people.map(n => W.dec ? (it.me.includes(n) ? (dc().meLabel || 'Me') : ctx.keep.has('person|' + n.toLowerCase()) ? n : P.people.get(n)?.label || 'Client') : n);
@@ -2521,20 +2679,20 @@ function vStart() {
   let kinds = '', inside = [], may = '';
   let facts = [[nMsg, nMsg === 1 ? 'message' : 'messages'], [nAtt, nAtt === 1 ? 'file' : 'files'], [it.p.people.length, it.p.people.length === 1 ? 'person' : 'people']];
   if (W.dec) {
-    const found = new Map(), X = aiExport(wfSrc()); kinds = kindBar([{ id: 'wf:' + it.id, st }], X); inside = insideNote(X); may = mayBar(X.may); for (const [k, f] of X.found) if (!f.kept) found.set(f.kind, (found.get(f.kind) || 0) + 1);
-    const fIn = [...st.atts.values()].filter(a => a.blob && ctx.files('wf:' + it.id, a.name, a.kind)).length;
+    const found = new Map(), X = aiExport(wfSrc()); kinds = kindBar([{ id: wfPid(it), st }], X); inside = insideNote(X); may = mayBar(X.may); for (const [k, f] of X.found) if (!f.kept) found.set(f.kind, (found.get(f.kind) || 0) + 1);
+    const fIn = [...st.atts.values()].filter(a => a.blob && ctx.files(wfPid(it), a.name, a.kind)).length;
     facts = [...[...found].map(([k, n]) => [n, KIND_ONE[k][n === 1 ? 0 : 1] + ' replaced']), [`${fIn}/${nAtt}`, 'files included'], [X.stats.nDrop, X.stats.nDrop === 1 ? 'message left out' : 'messages left out']];
   }
   const flash = W.flash; W.flash = false;
   const how = `<ul><li>Tap a name to rename it.</li><li>Tap a message or file to leave it out or bring it back.</li><li>Tap a link to keep all of it, only its site, or nothing.</li></ul>`;
   const chat = `<section class="wf-chat ${flash ? 'flash' : ''} ${W.dec ? 'dec' : ''}" id="wfChat">
     ${its.length > 1 ? `<div class="chips wf-tabs">${its.map(x => `<button class="chip ${x.id === W.sel ? 'on' : ''}" data-act="wfSel" data-id="${x.id}">${esc(W.dec ? (P.clients.find(c => c.c.name === wfName(x))?.alias || 'Client') : x.name)}</button>`).join('')}</div>` : ''}
-    <div class="cv-h"><button class="x cv-back" data-act="wfReset" aria-label="Start over">${icon('back')}</button>${avatar(title)}<div class="it"><b class="${W.dec && title !== it.name ? 'rep' : ''}" ${W.dec ? `data-act="wfName" data-who="${esc(cKey)}" title="Tap to rename"` : ''}>${esc(title)}</b><small>${esc(people.join(', '))}</small></div>
+    <div class="cv-h"><button class="x cv-back" data-act="wfReset" aria-label="${wfLeave()}">${icon('back')}</button>${avatar(title)}<div class="it"><b class="${W.dec && title !== it.name ? 'rep' : ''}" ${W.dec ? `data-act="wfName" data-who="${esc(cKey)}" title="Tap to rename"` : ''}>${esc(title)}</b><small>${esc(people.join(', '))}</small></div>
       ${W.dec ? '' : `<button class="btn sm ${S.sel ? 'on' : ''}" data-act="${S.sel ? 'selDone' : 'selStart'}" title="Pick messages to mark as yours or the client's" aria-label="${S.sel ? 'Done' : 'Select messages'}">${icon('select', 's')}<span class="w">${S.sel ? 'Done' : 'Select'}</span></button>`}
       ${W.dec ? (kinds ? `<div class="chips wf-me"><span class="small muted">In the file</span>${kinds}</div>` : '') : `<div class="chips wf-me"><span class="small muted">You are</span>${meChips(it)}</div>`}</div>
     <div class="wf-sum">${facts.map(([n, l]) => `<span>${n} ${l}</span>`).join('')}</div>
     ${W.dec ? `<details class="wf-hint only-ph"><summary>How to edit</summary>${how}</details>` : !it.me.length ? `<div class="wf-hint warn">${whoTip()}</div>` : whoBar(it)}
-    ${may}<div class="cv-body wf-body" id="wfBody">${body}</div>${W.dec ? '' : ownBar('wf:' + it.id, [...st.msgs.values()], m => m.me)}${S.sel ? '' : composer('i:' + it.id)}</section>`;
+    ${may}<div class="cv-body wf-body" id="wfBody">${body}</div>${W.dec ? '' : ownBar('wf:' + it.id, [...st.msgs.values()], m => m.me)}${S.sel ? '' : composer(it.pid ? it.id : 'i:' + it.id)}</section>`;
   let side = stepsHtml + `<div class="wf-facts ${facts.length % 3 ? 'two' : ''}">${facts.map(([n, l]) => `<div data-key="${esc(l)}"><b data-count="${n}">${n}</b><small>${l}</small></div>`).join('')}</div>${W.dec ? `<div class="wf-hint fadein">${how}</div>` : ''}`;
   const insideHtml = a => a.length ? `<div class="note inside">${icon('info')}<span>${a.map(esc).join(' ')}</span></div>` : '';
   if (W.dec && !W.built) side += `<div class="only-pc">${insideHtml(inside)}</div>`;
@@ -2612,16 +2770,38 @@ async function wfHand(k) {
       let F = B; const a = k && APPS?.[k];
       // An app that takes no zip still gets every word.
       if (a && B.fmt === 'zip' && !a.zip && a.text) { F = await buildAi(B.src(), B.root, null, 'txt'); toast(`${SEND[k][0]} takes no zip here, so it gets the text without the photos and files.`); }
-      await window.CVShare.send({ name: F.name, data: F.blob, to: k || '' }); return;
+      await window.CVShare.send({ name: F.name, data: F.blob, to: k || '' }); S.wf.sent = true; wfKeep(); return;
     }
     if (!DL) { toast('Saving files is not available in this view.'); return; }
-    const path = await DL.save({ filename: B.name, data: B.blob }); toast(`Saved. Drop the file on ${SEND[k][0]}.`); await window.CVOpen(path, SEND[k][1]);
-  } catch (e) { toast(e?.code === 'declined' ? 'Cancelled' : 'It could not be sent from here. Save the file instead.'); }
+    const path = await saveOut(B.name, B.blob); S.wf.sent = true; wfKeep(); toast(`Saved. Drop the file on ${SEND[k][0]}.`); await window.CVOpen(path, SEND[k][1]);
+  } catch (e) { toast(e?.code === 'declined' ? 'Cancelled' : saveErr(e, 'It could not be sent from here. Save the file instead.')); }
 }
 // After the clean-up: file each chat now or later, then make the file.
 function wfNext() {
-  const W = S.wf, it = wfItems().find(i => !i.done && !W.later.includes(i.id)); W.askForm = false; W.ask = it ? it.id : null;
+  const W = S.wf, it = !W.from && wfItems().find(i => !i.done && !W.later.includes(i.id)); W.askForm = false; W.ask = it ? it.id : null;
   if (it) { render(); if (!isPhone()) $('#wfAsk')?.scrollIntoView?.({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' }); } else wfCreate();
+}
+// Declutter from the Chats tab: one chat, filed or not, on the same screen. The
+// way back leads to the chat.
+function wfOpen(id) {
+  const it = wfItem(id.replace(/^i:/, '')); if (!it) return;
+  if (!(S.wf.extracted && S.wf.items.length === 1 && wfItem(S.wf.items[0])?.id === it.id)) { wfReset(); Object.assign(S.wf, { files: [{ id: uid(), name: it.name, size: 0, done: true, chats: 1 }], items: [it.id], sel: it.id, extracted: true }); }
+  // Without knowing who the user is, that question comes first.
+  Object.assign(S.wf, { from: id, dec: !!it.me.length, flash: !!it.me.length, toBottom: true }); if (S.qd) S.qd.open = false; S.sel = S.whoAsk = null; S.cvq = ''; S.cvFind = false; S.view = 'start'; render(); countUp($('.wf-side'));
+}
+// The app starts again after it locked, after an update, or when Android closed
+// it. The clean-up that was open is there again then, for a day. Only which chat
+// and which step is kept, on this device, locked like the rest.
+let wfSaid = null;
+function wfKeep() {
+  if (wfSaid === null || !desk.shelf) return;
+  const W = S.wf, v = W.extracted && W.items.length && !W.sent ? { items: W.items, sel: W.sel, dec: W.dec, later: W.later, ask: W.ask, askForm: !!W.askForm, from: W.from } : null, j = JSON.stringify(v);
+  if (j !== wfSaid) { wfSaid = j; desk.shelf.place(v && { ...v, at: Date.now() }).catch(() => {}); }
+}
+async function wfBack() {
+  let v = null; try { v = await desk.shelf.place(); } catch (e) { /* then Start is empty */ }
+  if (v && Date.now() - v.at < 864e5 && !S.wf.files.length && v.items.every(id => wfItem(id)?.p)) { const { at, ...x } = v; Object.assign(S.wf, x, { files: v.items.map(id => ({ id: uid(), name: wfItem(id).name, size: 0, done: true, chats: 1 })), extracted: true, toBottom: true }); }
+  wfSaid = '';
 }
 async function wfCreate() {
   const W = S.wf; W.ask = null; W.building = true; W.built = null; W.shut = false; render();
@@ -2676,7 +2856,7 @@ function quickSrc(q) {
 // ordinary word that is also a name counts only with a capital.
 const WORD_NAMES = new Set('will may mark bill art rich grace hope faith joy rose jack frank grant chase sunny dawn april june august summer young long king price field west hill stone wood black white green brown gray grey baker cook page rice day best good star gold sky ray max pat dean drew miles wade reed'.split(' '));
 function knownNames() {
-  const people = new Set(), clients = new Set(S.clients.map(c => c.name));
+  const people = new Set(), clients = new Set([...S.clients.map(c => c.name), ...Object.keys(SET.rules).filter(n => cutTitle(n).cut.length)]);
   for (const st of Object.values(S.store)) for (const m of st.msgs.values()) if (m.sender && !m.system && !m.me) people.add(m.sender);
   for (const it of S.inbox) if (it.p && !it.done) { if (it.kind === 'chat') clients.add(it.name); for (const n of it.p.people) if (!it.me.includes(n)) people.add(n); }
   return { people: [...people], clients: [...clients] };
@@ -2716,10 +2896,10 @@ function quickKeep(q) {
   const msgs = q.p.msgs.filter(m => !m.loose), loose = q.p.msgs.filter(m => m.loose).map(m => m.text); let it = S.inbox.find(x => x.id === q.kept && !x.done);
   if (msgs.length) {
     const p = { format: 'android', order: SET.order, copied: false, msgs, people: q.p.people, warn: [] };
-    if (it) { it.p = p; it.me = q.me; } else { it = { id: uid(), kind: 'copied', name: 'Copied WhatsApp messages', p, me: q.me, ...defaultTarget('') }; S.inbox.unshift(it); q.kept = it.id; }
+    if (it) { it.p = p; it.me = q.me; } else { it = copiedItem(p, q.me); S.inbox.unshift(it); q.kept = it.id; }
   }
   for (const w of ['me', 'them']) { const k = msgs.map(mkey).filter(x => q.marks[x] === w); if (k.length) setOwner(k, w); }
-  const have = new Set(S.inbox.filter(x => x.kind === 'text').map(x => x.text)); for (const t of loose) if (!have.has(t)) S.inbox.unshift({ id: uid(), kind: 'text', name: 'Note', text: t, ...defaultTarget('') });
+  const have = new Set(S.inbox.filter(x => x.kind === 'text').map(x => x.text)); for (const t of loose) if (!have.has(t)) S.inbox.unshift({ id: uid(), kind: 'text', name: 'Note', text: t, ...defaultTarget() });
   return it || null;
 }
 // In a draft the marks stay with the draft, until the messages are kept.
@@ -2777,7 +2957,7 @@ function quickTake(text, fresh) {
 // is in the vault), store (this device), sync (the service), account and desk.
 const APP = { S, SET: () => SET, OWN: () => OWN, DEF, DCDEF, mkey,
   late: list => { for (const { pid, me, msgs } of list) addMsgs(S.store[pid], msgs, me, new Map(), 'Pasted'); },
-  drawn: () => { WFST.clear(); S.cvKeep = true; if (!typing()) render(); else S.stale = true; } };
+  auto: autoOf, drawn: () => { apartClients(); WFST.clear(); S.cvKeep = true; if (!typing()) render(); else S.stale = true; } };
 const desk = new CVDesk.Desk(APP);
 const phoneApp = /Android/i.test(navigator.userAgent);
 const cloudBase = String(window.CV_UPDATE_URL || '');
@@ -2801,7 +2981,7 @@ desk.onSaved = () => sync?.kick(1200);
 
 // Empties the page, ready for another vault.
 function clearPage(keepSettings) {
-  S.clients = []; S.store = {}; S.inbox = []; S.cur = S.last = S.sel = S.cvSel = S.vsel = null; WFST.clear(); wfReset(); S.qd = null;
+  S.clients = []; S.store = {}; S.inbox = []; S.cur = S.last = S.sel = S.cvSel = S.vsel = null; WFST.clear(); wfReset(); wfSaid = null; S.qd = null;
   if (keepSettings) return;
   const own = Object.fromEntries(ONDEVICE.map(k => [k, SET[k]])); SET = { ...DEF, ...own, rules: {}, who: {}, whoIn: {}, dc: newDc() }; OWN = {}; OWNV++;
 }
@@ -2813,13 +2993,14 @@ async function useLocal(first) {
   await desk.open(await acct.local(), { old });
   // Settings from before the app saved its vault are in there now.
   saveSet(); try { localStorage.removeItem('cv.owner'); } catch (e) {}
+  await wfBack();
 }
 // The first start after an update: who they picked in earlier chats counts everywhere.
 function greetPast() { const n = learnPast(); if (n) toast(`${n} is you in every chat now, as you picked before. Settings has the list.`); }
 async function useAccount() {
   sync?.stop(); desk.close(); clearPage();
   const { bad } = await desk.open(acct.shelf); if (bad.length) toast('Part of the vault on this device could not be read. Syncing brings back what the cloud has.');
-  greetPast(); saveSet(); safeKeys = await acct.protects();
+  greetPast(); saveSet(); safeKeys = await acct.protects(); await wfBack();
   sync = new CVSync.Sync({ api: acct.api, shelf: acct.shelf, token: acct.token, host: {
     merge: ops => desk.merge(ops), files: () => desk.files(), source: (...a) => MV ? MV.source(...a) : Promise.reject(CVCore.fail('no_source')), settled: async () => { const was = MV?.st.phase; if (acct.own && MV) await MV.settled(desk, sync).catch(e => { if (e.code !== 'offline') console.error(e); }); else if (!acct.own) setTimeout(followCheck, 0); if (Date.now() - meAt > 30000 || S.view === 'account' || MV?.st.phase !== was) loadMe(); return desk.fold(); },
     // A PC keeps every file. A phone fetches big ones when they are needed.
@@ -2963,7 +3144,7 @@ function leaveHas(text) {
   const src = vaultSrc(), n = {}; let found = new Map(), files = 0;
   if (text === undefined) { const X = aiExport(src); found = X.found; for (const p of X.P.people.values()) if (!p.me) found.set('person|' + p.name.toLowerCase(), { kind: 'person' }); for (const { c } of X.P.clients) found.set('client|' + c.name.toLowerCase(), { kind: 'client' }); for (const c of src) for (const p of c.projects) for (const a of p.st.atts.values()) if (a.blob) files++; }
   else scrub(text, dcRules(dcPeople(src)), found);
-  for (const [k, f] of found) if (!k.startsWith('tool|') && f.kind !== 'link') { const g = /^(?:person|client|name)$/.test(f.kind) ? 'who' : f.kind; n[g] = (n[g] || 0) + 1; }
+  for (const [k, f] of found) if (!k.startsWith('tool|') && f.kind !== 'link') { const g = /^(?:person|client|name|group)$/.test(f.kind) ? 'who' : f.kind; n[g] = (n[g] || 0) + 1; }
   const L = { ...KIND_ONE, who: ['name of a person or company', 'names of people and companies'] };
   return [...['who', 'phone', 'email', 'id', 'amount', 'word'].filter(k => n[k]).map(k => plural(n[k], L[k][0], L[k][1])), ...(files ? [plural(files, 'photo or file', 'photos and files')] : [])];
 }
@@ -3378,7 +3559,7 @@ function vSettings() {
     <div class="card"><label>What you do (optional)<input data-set="work" value="${esc(SET.work || '')}" placeholder="e.g. PCB design engineer" autocomplete="off"></label><p class="small muted">The AI-safe file tells the AI this, so it knows who is working for the clients. Your name stays out.</p></div>`;
   const ai = () => `<div class="card">${sw('image', D.inImage, 'Photos')}${sw('doc', D.inDoc, 'Documents')}${sw('web', linkDef() === 'full', 'Full links')}${sw('video', D.inVideo, 'Videos')}${sw('audio', D.inAudio, 'Voice messages')}
     <p class="small muted">This is what goes into the clean file you give to an AI. You can still change it for one chat. The app itself always keeps everything.</p></div>`;
-  const eg = p => aiNameWith({ project: 'Motor-driver', client: 'Client-A', date: ymd(new Date()) }, p), ownName = S.nameOwn || !AI_NAMES.includes(SET.aiName);
+  const eg = p => aiNameWith({ project: 'Motor-driver', client: 'Client-A', date: dmy(new Date()) }, p), ownName = S.nameOwn || !AI_NAMES.includes(SET.aiName);
   const file = () => `<div class="card">
     <label>File name<select data-ai-name>${AI_NAMES.map(p => `<option value="${esc(p)}" ${!ownName && p === SET.aiName ? 'selected' : ''}>${esc(eg(p))}</option>`).join('')}<option value="" ${ownName ? 'selected' : ''}>Make my own</option></select></label>
     ${ownName ? `<label>Your own name<input id="aiOwn" data-set="aiName" value="${esc(SET.aiName)}" autocomplete="off"></label><div class="chips"><span class="small muted">Add</span>${[['project', 'Project'], ['client', 'Client'], ['date', 'Date']].map(([k, l]) => `<button class="chip" data-act="nameBit" data-k="${k}">${icon('plus', 's')}${l}</button>`).join('')}</div>
@@ -3459,10 +3640,12 @@ function render() {
   const wb = $('#wfBody'); if (wb) { if (S.wf.toBottom) { toEnd(wb); S.wf.toBottom = false; } else if (wbs !== null) wb.scrollTop = wbs; }
   const conv = $('#conv'); if (conv) conv.scrollTop = conv.scrollHeight;
   const cb = $('#cvBody'); if (cb && !S.cvKeep) { if (S.cvq) cb.scrollTop = 0; else toEnd(cb); } S.cvKeep = false;
-  placeInd(); syncBack(); desk.touch();
+  placeInd(); syncBack(); desk.touch(); wfKeep();
 }
 // to the newest message, and again once late pictures have their size
 function toEnd(b) { const go = () => { b.scrollTop = b.scrollHeight; }; go(); for (const i of b.querySelectorAll('img')) if (!i.complete) i.addEventListener('load', go, { once: true }); }
+// A line that stays while something runs.
+function busyToast(t) { const d = document.createElement('div'); d.className = 'toast run'; d.setAttribute('role', 'status'); const say = x => { d.textContent = x; }; say(t); $('#toasts').append(d); return { say, end: () => { d.classList.add('bye'); setTimeout(() => d.remove(), 260); } }; }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; $('#toasts').append(d); const ms = Math.max(3200, String(t).length * 60); setTimeout(() => d.classList.add('bye'), ms); setTimeout(() => d.remove(), ms + 260); }
 const item = id => S.inbox.find(x => x.id === id);
 function whoAdded(n, chat) { const c = knowMe(n, 1, chat); S.cvKeep = true; render(); toast(`${n} is you in every chat.${c ? ` ${plural(c, 'chat')} updated.` : ''}`); }
@@ -3628,7 +3811,7 @@ const ACT = {
   qdKeep: () => { const it = quickKeep(S.qd); S.view = 'chats'; S.sel = null; S.cvSel = it ? 'i:' + it.id : 'more'; S.cvMobile = true; S.cvAssign = !!it; S.addFirst = false; render(); toast('Kept in Chats. File them when you are ready.'); },
   wfSample: async () => { await samplesReady; const [a] = await sampleZips(); wfUpload([a]); },
   wfExtract: () => { S.wf.extracting = true; render(); setTimeout(() => { S.wf.extracting = false; S.wf.extracted = true; S.wf.toBottom = true; render(); countUp($('.wf-side')); }, 377); },
-  wfDec: () => { S.sel = null; S.wf.dec = !S.wf.dec; S.wf.flash = S.wf.dec; S.wf.built = null; render(); countUp($('.wf-side')); },
+  wfDec: () => { S.sel = null; S.wf.sent = false; S.wf.dec = !S.wf.dec; S.wf.flash = S.wf.dec; S.wf.built = null; render(); countUp($('.wf-side')); },
   wfCreate: () => wfCreate(),
   wfNext: () => wfNext(),
   wfFileNow: () => { S.wf.askForm = true; render(); },
@@ -3636,10 +3819,10 @@ const ACT = {
   wfAskNo: () => { S.wf.ask = null; render(); },
   wfShare: () => wfHand(''),
   wfSend: a => wfHand(a.dataset.k),
-  wfExport: async () => { const B = S.wf.built; if (!B) return; if (!DL) { toast('Saving files is not available in this view. Use Copy structure.md instead.'); return; } try { await DL.save({ filename: B.name, data: B.blob }); toast('AI-safe file saved'); } catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Export cancelled' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a desktop browser.' : 'The file could not be saved here.'); } },
+  wfExport: async () => { const B = S.wf.built; if (!B) return; if (!DL) { toast('Saving files is not available in this view. Use Copy structure.md instead.'); return; } try { await saveOut(B.name, B.blob); S.wf.sent = true; wfKeep(); toast('AI-safe file saved'); } catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Export cancelled' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a desktop browser.' : saveErr(e, 'The file could not be saved here.')); } },
   wfCopy: async () => { try { await navigator.clipboard.writeText(S.wf.built.text || S.wf.built.X.structure); toast('Copied'); } catch (e) { toast('Copying is blocked here. Open "Show the text" and select it.'); } },
   wfSel: a => { S.sel = null; S.wf.sel = a.dataset.id; S.wf.toBottom = true; render(); },
-  wfInc: a => { const pid = 'wf:' + a.dataset.id, n = a.dataset.n, k = kindOf(n); setIn(pid, n, k, !inRules()(pid, n, k)); saveSet(); render(); },
+  wfInc: a => { const pid = wfPid(wfItem(a.dataset.id)), n = a.dataset.n, k = kindOf(n); setIn(pid, n, k, !inRules()(pid, n, k)); saveSet(); render(); },
   kindSet: a => {
     const k = a.dataset.k, on = a.dataset.on === '1', wf = S.view === 'start';
     if (k === 'link') {
@@ -3647,14 +3830,15 @@ const ACT = {
       let n = 0; for (const [key, f] of aiExport(wf ? wfSrc() : vaultSrc()).found) if (f.kind === 'link' && f.kept !== on && !(on && linkHides(f.o))) { setLink(key, on ? 'full' : 'domain'); n++; }
       if (!n) toast('These links hold a name or a private key. Tap one in the chat to keep it whole.');
     }
-    else for (const id of wf ? ['wf:' + S.wf.sel] : Object.keys(S.store)) setKind(id, k, on);
+    else for (const id of wf ? [wfPid(wfItem(S.wf.sel))] : Object.keys(S.store)) setKind(id, k, on);
     saveSet(); render();
   },
   wfName: a => startEdit(a),
   wfLink: a => linkMenu(a),
   wfLinkSet: a => { setLink(a.dataset.k, a.dataset.m); saveSet(); closePop(); render(); },
   wfDrop: a => { dcToggle(dc().drop, a.dataset.k); render(); },
-  wfReset: () => { wfReset(); render(); },
+  wfReset: () => { const f = S.wf.from, it = f && wfItem(S.wf.items[0]); wfReset(); if (f) { S.view = 'chats'; S.cvSel = it?.done ? 'p:' + it.done.pid : f; S.cvMobile = true; } render(); },
+  cvDec: () => wfOpen(S.cvSel),
   nameBit: a => { SET.aiName = (SET.aiName || '') + `{${a.dataset.k}}`; S.nameOwn = true; saveSet(); render(); },
   strayGo: () => { const ids = S.strays?.ids || [], n = S.inbox.filter(i => ids.includes(i.id) && !i.done).length; toss(ids.filter(id => !item(id)?.done)); S.strays = null; render(); toast(`${plural(n, 'copy', 'copies')} removed. The zip is still in its chat.`); },
   delRule: a => { delete SET.rules[a.dataset.k]; saveSet(); render(); },
@@ -3666,7 +3850,7 @@ const ACT = {
   chatDel: async () => { if (G.busy) return; if (!G.sure) { G.sure = true; return drawGate(); } G.busy = 1; drawGate(); try { const n = await wipeChat(G.id); closeGate(); render(); toast(`Deleted${n >= 1e5 ? `. That frees ${gbs(n)}` : ''}`); sync?.kick(); if (acct.own && CLOUDV && CLOUDV < 5) toast('To free the space in your Cloud storage too, open Account, then What takes up space.'); } catch (e) { G.busy = 0; G.err = 'It could not be deleted. Try again.'; drawGate(); } },
   chatFree: async () => { if (G.busy) return; const id = G.id, refs = chatRefs(id); G.busy = 'Checking your Cloud storage…'; G.err = ''; drawGate(); try { const { bytes, kept } = await sync.freeUp(refs); const k = new Set(kept.map(r => r.h)); for (const r of refs) if (!k.has(r.h)) desk.freed.add(r.h); letGo(id, k); if (G?.step === 'chat') closeGate(); render(); toast(`${gbs(bytes)} freed on this ${here()}.${kept.length ? ` ${plural(kept.length, 'file')} stayed, because ${kept.length === 1 ? 'it is' : 'they are'} not in your Cloud storage yet.` : ''}`); } catch (e) { if (G?.step === 'chat') { G.busy = 0; G.err = e.code === 'offline' ? `You are offline. Nothing was removed from this ${here()}.` : sayErr(e); drawGate(); } } },
   chatKeep: async () => { for (const r of chatRefs(G.id)) { await desk.shelf.unfree(r); desk.freed.delete(r.h); } closeGate(); render(); sync?.kick(); toast('Fetching its files. Big ones come when you open them.'); },
-  getFile: async a => { const cv = convList().find(x => x.id === S.cvSel), b = cv?.media(a.dataset.n), n = a.dataset.n; if (!b) return; if (a.classList.contains('away')) a.classList.add('busy'); try { const f = await fileOf(b); if (kindOf(n) === 'image' && isImg(b)) { urlCache.set(b, URL.createObjectURL(f)); return keepRender(); } if (!DL) return toast('Saving files is not available in this view.'); await DL.save({ filename: n, data: f }); toast('Saved as it is. It can hold names and private details.'); } catch (e) { a.classList.remove('busy'); if (e?.code !== 'declined') toast(e?.code === 'offline' || e?.code === 'missing' ? 'This file is in your Cloud storage. Connect to the internet to open it.' : 'The file could not be opened.'); } },
+  getFile: async a => { const cv = convList().find(x => x.id === S.cvSel), b = cv?.media(a.dataset.n), n = a.dataset.n; if (!b) return; if (a.classList.contains('away')) a.classList.add('busy'); try { const f = await fileOf(b); if (kindOf(n) === 'image' && isImg(b)) { urlCache.set(b, URL.createObjectURL(f)); return keepRender(); } if (!DL) return toast('Saving files is not available in this view.'); await saveOut(n, f); toast('Saved as it is. It can hold names and private details.'); } catch (e) { a.classList.remove('busy'); if (e?.code !== 'declined') toast(e?.code === 'offline' || e?.code === 'missing' ? 'This file is in your Cloud storage. Connect to the internet to open it.' : 'The file could not be opened.'); } },
   spTab: a => { S.spTab = a.dataset.t; S.spMore = 0; render(); },
   spKind: a => { S.spKind = a.dataset.k; S.spMore = 0; render(); },
   spMore: () => { S.spMore = (S.spMore || 25) + 50; render(); },
@@ -3725,7 +3909,7 @@ const ACT = {
   gPin: a => { if (G.busy) return; const n = a.dataset.n; G.err = ''; if (n === 'del') G.pin = G.pin.slice(0, -1); else if (G.pin.length < 12) G.pin += n; drawGate(); },
   gPinNo: async () => { if (acct.own) return gate('ownpw', { from: 'how' }); await acct.setMethod('password'); closeGate(); },
   gKeyCopy: async () => { try { await navigator.clipboard.writeText(G.key); toast('Copied. Paste it somewhere safe.'); } catch (e) { toast('Copying is blocked here. Write the key down.'); } },
-  gKeySave: async () => { if (!DL) { toast('Saving files is not available here. Write the key down.'); return; } try { await DL.save({ filename: 'Client Vault recovery key.txt', data: `Client Vault recovery key\n\n${acct.own ? 'Address: ' + acct.address : 'Account: ' + acct.rec.login}\nKey: ${G.key}\nMade: ${nice(new Date())}\n\nThis key and your ${acct.own ? 'address' : 'username'} open your vault. Keep it private.\n` }); toast('Recovery key saved'); } catch (e) { if (e?.code !== 'declined') toast('The file could not be saved. Write the key down.'); } },
+  gKeySave: async () => { if (!DL) { toast('Saving files is not available here. Write the key down.'); return; } try { await saveOut('Client Vault recovery key.txt', `Client Vault recovery key\n\n${acct.own ? 'Address: ' + acct.address : 'Account: ' + acct.rec.login}\nKey: ${G.key}\nMade: ${nice(new Date())}\n\nThis key and your ${acct.own ? 'address' : 'username'} open your vault. Keep it private.\n`); toast('Recovery key saved'); } catch (e) { if (e?.code !== 'declined') toast('The file could not be saved. Write the key down.'); } },
   gOther: async () => { if (!G.sure) { G.sure = true; drawGate(); clearTimeout(sureT); sureT = setTimeout(() => { if (G) { G.sure = false; drawGate(); } }, 6000); return; } await acct.forget(); noTests(); location.reload(); },
   lockNow: () => lockNow(),
   setMode: a => { const m = a.dataset.m; if (m === acct.rec.mode && acct.asks !== 'recovery') return; if (acct.own) return prove(async () => { if (m === 'pin') return gate('pin'); if (m === 'password') return gate('ownpw'); await acct.setMethod(m); closeGate(); toast('Saved for this device'); }); askPw('Is it you?', 'Enter your password to change how this device opens.', 'Continue', async pw => { await acct.check(pw); if (m === 'pin') return gate('pin'); await acct.setMethod(m); closeGate(); toast('Saved for this device'); }); },
@@ -3745,8 +3929,8 @@ document.addEventListener('change', e => {
   if (t.id === 'testOn') testSet(t.checked);
   else if (t.id === 'gSaved') { G.saved = t.checked; drawGate(); }
   else if (t.dataset.own) { const k = t.dataset.own; ownerSet({ [k]: k === 'capMb' ? +t.value : t.checked }); }
-  else if (t.dataset.ch === 'client') { const it = item(t.dataset.id); it.client = t.value; const c = S.clients.find(x => x.id === t.value); it.project = c?.projects[0]?.id || '__new'; if (!it.newProject) it.newProject = 'General'; render(); }
-  else if (t.dataset.ch === 'project') { item(t.dataset.id).project = t.value; render(); }
+  else if (t.dataset.ch === 'client') { pickClient(item(t.dataset.id), t.value); render(); }
+  else if (t.dataset.ch === 'project') { const it = item(t.dataset.id); it.project = t.value; if (!it.newProject) it.newProject = projectOf(it); render(); }
   else if (t.dataset.ch === 'pclient') { S.phoneTarget.client = t.value; }
   else if (t.dataset.dclabel !== undefined) { dc().labels[t.dataset.dclabel] = t.value.trim(); saveSet(); render(); }
   else if (t.dataset.dcalias !== undefined) { dc().aliases[t.dataset.dcalias] = t.value.trim(); saveSet(); render(); }
@@ -3770,7 +3954,7 @@ document.addEventListener('input', e => {
   if (t.id === 'cvl') { S.cvl = t.value; $('#cvItems').innerHTML = cvItems(convList()); return; }
   if (t.dataset.in === 'pproj') S.phoneTarget.proj = t.value;
   else if (t.dataset.in) { const it = item(t.dataset.id); if (it) it[t.dataset.in] = t.value; }
-  else if (t.dataset.set && t.type !== 'checkbox' && t.tagName === 'INPUT') { SET[t.dataset.set] = t.value; saveSet(); const eg = t.id === 'aiOwn' && $('#aiEg'); if (eg) eg.textContent = `${aiNameWith({ project: 'Motor-driver', client: 'Client-A', date: ymd(new Date()) })}.${SET.aiFmt}`; }
+  else if (t.dataset.set && t.type !== 'checkbox' && t.tagName === 'INPUT') { SET[t.dataset.set] = t.value; saveSet(); const eg = t.id === 'aiOwn' && $('#aiEg'); if (eg) eg.textContent = `${aiNameWith({ project: 'Motor-driver', client: 'Client-A', date: dmy(new Date()) })}.${SET.aiFmt}`; }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
@@ -3790,7 +3974,7 @@ document.addEventListener('submit', e => {
   }
   else if (f.id === 'renF') {
     const v = $('#renI').value.trim(); const t = findProj(S.cur);
-    if (v && t) { if (S.renaming === 'client') { t.c.name = clean(v); } else t.p.name = clean(v); }
+    if (v && t) { S.renaming === 'client' ? renameClient(t.c, clean(v)) : renameProject(t.c, t.p, clean(v)); }
     S.renaming = false; render();
   }
 });
@@ -3813,7 +3997,15 @@ addEventListener('paste', e => {
 });
 
 /* ---------- download ---------- */
-let DL = null;
+let DL = null, savingNow = false;
+// Saves a file where the user picks. It says so while it runs, and it only comes
+// back without an error once the whole file is there.
+async function saveOut(filename, data) {
+  if (savingNow) throw Object.assign(new Error('busy'), { code: 'busy' });
+  savingNow = true; const t = busyToast('Getting the file ready…');
+  try { return await DL.save({ filename, data, step: (what, done) => t.say(what === 'write' ? 'Saving, keep the app open…' : what === 'pick' ? 'Choose where to save it' : `Getting the file ready… ${Math.round(done * 100)}%`) }); } finally { savingNow = false; t.end(); }
+}
+const saveErr = (e, other) => e?.code === 'busy' ? 'The last file is still being saved. Wait a moment.' : e?.code === 'unfinished' ? 'The file was not saved whole, so nothing was kept. Check the free space on this device and try again.' : other;
 async function downloadVault() {
   if (!window.JSZip) { toast('The zip writer did not load. Reload the page.'); return; }
   if (!DL) { toast('Saving files is not available in this view.'); S.dl = false; render(); return; }
@@ -3823,7 +4015,7 @@ async function downloadVault() {
     let away = 0;
     for (const f of vaultFiles()) { if (!f.blob) { z.file(f.path, f.text); continue; } try { z.file(f.path, await fileOf(f.blob)); } catch (e) { away++; } }
     const blob = await z.generateAsync({ type: 'blob' });
-    await DL.save({ filename: `${clean(SET.vault)}.zip`, data: blob });
+    await saveOut(`${clean(SET.vault)}.zip`, blob);
     toast(away ? `Vault saved without ${plural(away, 'file')} not on this device yet. Sync, then download again.` : 'Vault saved. Unzip it and open the folder in Obsidian as a vault.');
   } catch (e) {
     const c = e && e.code;
@@ -3834,7 +4026,6 @@ async function downloadVault() {
 
 /* ---------- sample data ---------- */
 const SAMPLE = {};
-const SAMPLE_PROJ = { 'Acme Robotics': 'Motor driver Rev B', 'Nova Medical': 'ECG patch' };
 const COPIED = `[18/12, 9:41 pm] Ali Raza: Can we move the CAN connector to the left edge?
 [18/12, 9:42 pm] Ali Raza: Enclosure team says the right side is blocked by the heatsink
 [18/12, 9:50 pm] Me: Yes, I’ll update the placement tonight and send a new 3D view`;
@@ -3878,7 +4069,7 @@ function drawImg(kind) {
 const AND = (d, t, s, x) => { const [D, M, Y] = d.split('/'); let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; const h12 = h % 12 || 12; return `${D}/${M}/${Y}, ${h12}:${pad(m)}\u202f${ap} - ${s ? s + ': ' : ''}${x}`; };
 const ACME = [
   ['28/11/2026', '10:02', '', 'Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.'],
-  ['28/11/2026', '10:02', '', 'Ali Raza created group "Acme Robotics"'],
+  ['28/11/2026', '10:02', '', 'Ali Raza created group "Motor driver Rev B"'],
   ['28/11/2026', '10:03', '', 'Ali Raza added you'],
   ['28/11/2026', '10:05', 'Ali Raza', 'Hi! Starting the motor driver board here so Sara and you are in the same thread'],
   ['28/11/2026', '10:06', 'Ali Raza', 'Motor_Driver_Requirements_v2.pdf (file attached)\nRequirements v2, please check section 3 for the current limits'],
@@ -3906,7 +4097,7 @@ const ACME = [
 ];
 const IOS = (d, t, s, x) => `[${d}, ${t}] ${s}: ${x}`;
 const NOVA = [
-  ['05/12/2026', '14:02:11', 'Nova Medical', '\u200eMessages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them.'],
+  ['05/12/2026', '14:02:11', 'ECG patch', '\u200eMessages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them.'],
   ['05/12/2026', '14:02:11', 'Dr. Hina Qureshi', 'Hello, we spoke at the meetup. We need a small ECG patch board, two electrodes, BLE'],
   ['05/12/2026', '14:05:33', 'Dr. Hina Qureshi', '\u200e<attached: 00000003-PHOTO-2026-12-05-14-05-33.jpg>'],
   ['05/12/2026', '14:06:02', 'Dr. Hina Qureshi', 'Sensor patch outline.pdf \u2022 1 page \u200e<attached: 00000004-Sensor patch outline.pdf>'],
@@ -3934,10 +4125,10 @@ async function buildSamples() {
   SAMPLE.nova = { txt: novaTxt, media: novaMedia };
 }
 async function sampleZips() {
-  const z1 = new JSZip(); z1.file('WhatsApp Chat with Acme Robotics.txt', SAMPLE.acme.txt); for (const [n, b] of SAMPLE.acme.media) z1.file(n, b);
+  const z1 = new JSZip(); z1.file('WhatsApp Chat with Motor driver Rev B.txt', SAMPLE.acme.txt); for (const [n, b] of SAMPLE.acme.media) z1.file(n, b);
   const z2 = new JSZip(); z2.file('_chat.txt', SAMPLE.nova.txt); for (const [n, b] of SAMPLE.nova.media) z2.file(n, b);
   const [a, b] = await Promise.all([z1.generateAsync({ type: 'blob' }), z2.generateAsync({ type: 'blob' })]);
-  return [new File([a], 'WhatsApp Chat with Acme Robotics.zip'), new File([b], 'WhatsApp Chat - Nova Medical.zip')];
+  return [new File([a], 'WhatsApp Chat with Motor driver Rev B.zip'), new File([b], 'WhatsApp Chat - ECG patch.zip')];
 }
 
 /* ---------- start ---------- */

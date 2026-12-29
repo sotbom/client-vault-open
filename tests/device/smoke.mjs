@@ -63,19 +63,19 @@ if (shot?.result?.data) { mkdirSync('shots', { recursive: true }); writeFileSync
 // whole, a small one and one the size of a chat with photos.
 if (phase === 'first' && await run(() => /Android/.test(navigator.userAgent))) {
   const adb = (...a) => { try { return execFileSync('adb', ['shell', ...a], { encoding: 'utf8' }); } catch (e) { return String(e.stdout || ''); } };
-  for (const [name, size] of [['made-up-small.zip', 200000], ['made-up-large.zip', 30000000]]) {
+  for (const [name, size] of [['CV_Made-up-small_[29-12-26].zip', 200000], ['CV_Made-up-chat_[29-12-26].zip', 1740000], ['CV_Made-up-large_[29-12-26].zip', 30000000]]) {
     await run((n, z) => { window.saving = 'waiting'; const u = new Uint8Array(z); for (let i = 0; i < z; i++) u[i] = i * 31 >> 3; const t = performance.now(); window.cvHost.use('downloads').then((d) => d.save({ filename: n, data: new Blob([u], { type: 'application/zip' }) })).then((p) => { window.saving = `saved in ${Math.round(performance.now() - t)} ms to ${p}`; }, (e) => { window.saving = 'failed: ' + (e.code || '') + ' ' + (e.message || e); }); }, name, size);
     doing = 'saving ' + name; let tapped = false; for (let i = 0; i < 25 && !tapped; i++) { await wait(1200); const xml = adb('uiautomator dump /sdcard/ui.xml >/dev/null; cat /sdcard/ui.xml'), b = /<node [^>]*text="save"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i.exec(xml); if (b) { adb('input', 'tap', String((+b[1] + +b[3]) / 2), String((+b[2] + +b[4]) / 2)); tapped = true; } }
     let said = ''; for (let i = 0; i < 60; i++) { await wait(1000); said = await Promise.race([run(() => window.saving), wait(4000).then(() => 'the page does not answer')]); if (/^(?:saved|failed)/.test(said)) break; }
-    const there = adb(`find /sdcard/Download /sdcard/Documents -name '${name.replace('.zip', '*')}' -exec stat -c '%s %n' {} ';'`).trim();
-    check(tapped && said.startsWith('saved') && there.split(' ')[0] === String(size), `${name} is saved whole (${size} bytes; there: ${there || 'nothing'}; the app: ${said}; save window ${tapped ? 'used' : 'not seen'})`);
+    const there = adb(`find /sdcard/Download /sdcard/Documents -name '${name.slice(0, 13)}*' -exec stat -c '%s %n' {} ';'`).trim();
+    check(tapped && said.startsWith('saved') && there === `${size} ${there.split(' ')[1]?.replace(/[^/]*$/, '')}${name}`, `${name} is saved whole (${size} bytes; there: ${there || 'nothing'}; the app: ${said}; save window ${tapped ? 'used' : 'not seen'})`);
   }
   adb('am', 'start', '-n', 'com.sotbom.clientvault/.MainActivity'); await wait(1500);
 }
 // last, because the share sheet covers the app
 if (phase === 'first') {
   if (await run(() => /Android/.test(navigator.userAgent))) {
-    const s = await run(async () => { const o = { apps: null, err: '' }; try { o.apps = await window.CVShare.apps(); await window.CVShare.send({ name: 'CV_Motor-driver_[2026-12-26].zip', data: new Blob([new Uint8Array(3200000).fill(7)], { type: 'application/zip' }) }); } catch (e) { o.err = String(e.message || e); } return o; });
+    const s = await run(async () => { const o = { apps: null, err: '' }; try { o.apps = await window.CVShare.apps(); await window.CVShare.send({ name: 'CV_Motor-driver_[26-12-26].zip', data: new Blob([new Uint8Array(3200000).fill(7)], { type: 'application/zip' }) }); } catch (e) { o.err = String(e.message || e); } return o; });
     const icons = Object.entries(s.apps || {}).map(([k, a]) => [k, a.icon || '']);
     check(icons.every(([, b]) => Buffer.from(b, 'base64').subarray(1, 4).toString() === 'PNG'), `and each app comes with its own icon (${icons.map(([k, b]) => `${k}: ${b.length}`).join(', ') || 'no such app here'})`);
     mkdirSync('shots', { recursive: true }); for (const [k, b] of icons) writeFileSync(`shots/icon-${k}.png`, Buffer.from(b, 'base64'));

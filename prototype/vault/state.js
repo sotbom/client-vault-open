@@ -88,6 +88,10 @@
         it.at ??= Date.now() - i; const key = 'i:' + it.id;
         if (it.done) { put(key, { k: it.kind, n: it.name, a: it.at, done: it.done, me: it.me || [] }); return; }
         const v = { k: it.kind, n: it.name, a: it.at, cl: it.client, pr: it.project, nc: it.newClient || '', np: it.newProject || '' };
+        // Names that the app suggests are worked out on each device. au says which
+        // are still untouched (1 client, 2 project), beside what older apps show.
+        const au = it.p && this.app.auto ? this.app.auto(it) : undefined; if (au !== undefined) v.au = au;
+        if (au & 1) { v.cl = '__new'; v.nc = it.kind === 'chat' ? it.name : ''; } if (au & 2) { v.pr = '__new'; v.np = 'General'; }
         const hold = () => { held.add(key); for (const k of this.base.keys()) if (k.startsWith(`j:${it.id}:`)) held.add(k); };
         if (it.kind === 'chat' || it.kind === 'copied') {
           if (!it._pay) return hold();
@@ -231,7 +235,7 @@
       const chat = v.k === 'chat' || v.k === 'copied', stored = v.pay ? need.payload(v.pay) : null;
       if (v.pay && stored === undefined) { this.waiting.add(key); return; } // its content is still on the way
       const fresh = !it; if (fresh) it = { id };
-      Object.assign(it, { kind: v.k, name: v.n, at: v.a, client: v.cl, project: v.pr, newClient: v.nc, newProject: v.np, done: undefined });
+      Object.assign(it, { kind: v.k, name: v.n, at: v.a, client: v.cl, project: v.pr, newClient: v.nc, newProject: v.np, done: undefined, au: v.au, sug: undefined });
       if (chat) {
         const extra = []; for (const [k, e] of this.ents) if (k.startsWith(`j:${id}:`) && e.j) extra.push(msgIn(JSON.parse(e.j)));
         const have = new Set(), msgs = []; for (const m of [...(it.p && (!v.pay || it._pay?.h === v.pay.h) ? it.p.msgs : stored.map(msgIn)), ...extra]) { const k = mkey(m); if (m.pasted && have.has(k)) continue; have.add(k); msgs.push(m); }
