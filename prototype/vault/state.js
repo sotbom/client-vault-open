@@ -29,17 +29,17 @@
   const LOOSE = new Set(['i', 'j', 'o', 'r', 'd', 'w', 'x', 'h']);  // may be removed by leaving them out
   const kindOfKey = (k) => k.slice(0, k.indexOf(':'));
   const SHARED = ['vault', 'order', 'me', 'system', 'typeFolders', 'work', 'aiName', 'aiFmt', 'sendTo', 'cloud', 'login'];
-  const DCMAP = { l: 'labels', a: 'aliases', m: 'linkMode', t: 'kindOn', u: 'tools' }, DCSET = { k: 'keep', w: 'words', o: 'drop', f: 'files', x: 'noFiles' }, DCONE = ['meLabel', 'links', 'web', 'inImage', 'inDoc', 'inVideo', 'inAudio', 'amounts', 'projects'];
+  const DCMAP = { l: 'labels', a: 'aliases', m: 'linkMode', t: 'kindOn', u: 'tools' }, DCSET = { k: 'keep', w: 'words', n: 'names', o: 'drop', f: 'files', x: 'noFiles' }, DCONE = ['meLabel', 'links', 'web', 'inImage', 'inDoc', 'inVideo', 'inAudio', 'amounts', 'projects'];
 
   /* ---------- one message, small ---------- */
   function msgOut(m, att) {
     const v = { t: m.ts.getTime() };
     if (m.sender) v.f = m.sender; if (m.text) v.x = m.text; if (m.system) v.s = 1;
     if (m.attach) { v.a = att ? att.n0 || att.name : m.attach; if (att || m._ak) v.k = att ? att._k : m._ak; }
-    if (m.omitted) v.o = m.omitted; if (m.deleted) v.d = 1; if (m.edited) v.e = 1; if (m.noYear) v.y = 1; if (m.me) v.me = 1; if (m.pasted) v.p = m.pasted;
+    if (m.omitted) v.o = m.omitted; if (m.deleted) v.d = 1; if (m.edited) v.e = 1; if (m.noYear) v.y = 1; if (m.me) v.me = 1; if (m.pasted) v.p = m.pasted; if (m.names?.length) v.n = m.names;
     return v;
   }
-  const msgIn = (v) => ({ ts: new Date(v.t), sender: v.f || '', text: v.x || '', system: !!v.s, attach: v.a || null, omitted: v.o || null, deleted: !!v.d, edited: !!v.e, noYear: !!v.y, ...(v.p ? { pasted: v.p } : {}) });
+  const msgIn = (v) => ({ ts: new Date(v.t), sender: v.f || '', text: v.x || '', system: !!v.s, attach: v.a || null, omitted: v.o || null, deleted: !!v.d, edited: !!v.e, noYear: !!v.y, ...(v.p ? { pasted: v.p } : {}), ...(v.n ? { names: v.n } : {}) });
   const attKey = (ref, name) => (ref ? 'h' : 'x') + id2((ref ? ref.h : '') + '|' + name);
 
   // Two different files can share a name when they were added on two devices.

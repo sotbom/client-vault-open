@@ -18,6 +18,12 @@ The import looks at what a file is, not at its name. It reads Android and iPhone
 
 Names, phone numbers, emails, amounts and links that give someone away are replaced on the device. Photos, documents and full links go in unless you take them out, and the app says which files go in as they are, because only text is cleaned. The vault always keeps every file. The words `Claude`, `Altium` and other tool names stay, unless someone in the chat has that name. The file is a zip, or one text file for apps that take no zip.
 
+People who are only mentioned come out as `[name]`: an @mention, a name after a greeting or a title, a common first name with its surname, who WhatsApp says made the group or was added, and people from the other chats. There is no AI in the app, so some words can't be told from a name. Those are offered as chips under **Is this a name?**, and one tap takes them out. `20K` is a price or a resistor, so what stands around it decides (`isPrice`). The app always says that it can miss something. The word lists are `COMMON` and `FIRST_NAMES` in the page.
+
+## Before something leaves without Declutter
+
+**Download vault** and **Copy** on a note hold real names, so the app stops first, counts what is in it and offers the clean copy (`leave()`). A note without private details is copied at once. Saving one original file from a chat only says so afterwards. When you add another way out of the app, send it through `leave()` or through the AI-safe copy.
+
 ## A quick draft
 
 **Paste messages** on Start turns a few messages copied in WhatsApp into a short text for an AI: a question, one line on what it is, then the messages. It is cleaned like the AI-safe copy, and names that the app knows from other chats come out too. It reads copies from Android, iPhone and the computer, where the time comes before the date. A message copied alone has no name or time, and goes in as it is. **Mark mine** says which messages are the person's own, for chats where one account posts for both sides. For a question about the price, amounts can be shown in that draft alone. The text goes to the clipboard or to another app only on a tap, and nothing is saved unless the person keeps the messages. The code is under "a quick draft from copied messages" in the page.
@@ -45,6 +51,8 @@ It stays inside Cloudflare's free plan: about 950 MB of files, 950 file pieces a
 **Whose Cloudflare account it is.** During setup, and whenever a key is used later, the app asks Cloudflare who is in the account (`Setup.who()`) and shows the email under Account > My Cloud storage. With several people in one account it can't tell which of them made the key, so it says that and shows the account's name. Storage set up with 0.2.9 or older, or a setup where Cloudflare didn't answer, gets a button there that asks for one more key, which can only read. Once the email is known, the button is gone. The email, and the name of an older sign-in, are items in the vault: locked, on every linked device, and never in the AI-safe copy.
 
 **Another device** joins with a code that is good for ten minutes, or with the recovery key.
+
+**A phone scans it.** Add a device shows a QR code with the storage address and that same code, and nothing more. The phone app films it with its own scanner (`prototype/vault/scan.js`), so nothing is typed. The pictures are read on the phone, in a worker, and never kept. The camera runs only while the scanner is on screen, and Android asks for it the first time. Typing works everywhere, also without a camera. The code is drawn with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) and read with [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0).
 
 **Moving a vault** into it is a copy, made on the device. The old one is only read, the app compares everything at the end, and it can go on after a stop.
 

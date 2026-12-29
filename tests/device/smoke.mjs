@@ -45,6 +45,12 @@ if (phase === 'first') {
   check(await run(() => window.CVCloudSend({ method: 'GET', url: 'https://example.com/' }).then(() => false, () => true)), 'and the app asks nobody else that way');
   check(await run(async () => { await window.CVClip.clear(); const t = await window.CVClip.read().catch(() => ''); return !t; }), 'the clipboard can be read and emptied');
   check(await run(async () => { await window.CVClip.write('Client: a made-up draft'); const t = await window.CVClip.read(); await window.CVClip.clear(); return t === 'Client: a made-up draft'; }), 'and a draft can be copied to it');
+  // adding a phone by scanning: the picture is drawn, and on a phone the camera's pictures reach the page
+  check(await run(async () => /<svg class="qr"/.test(await CVScan.draw(CVScan.text('vault-k3m9x2p4qr', CVCore.newCode())))), 'the QR code to add a phone is drawn');
+  if (await run(() => /Android/.test(navigator.userAgent))) {
+    const cam = await run(async () => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; document.body.append(v); try { const c = await CVScan.watch(v, () => {}), t = v.srcObject.getVideoTracks()[0]; await new Promise((r) => setTimeout(r, 1500)); const o = { w: v.videoWidth, h: v.videoHeight, at: v.currentTime, face: t.getSettings().facingMode }; c.stop(); o.off = t.readyState === 'ended'; return o; } catch (e) { return { err: e.name + ': ' + e.message }; } finally { v.remove(); } });
+    check(cam.w > 0 && cam.at > 0 && cam.off, `the camera films for the scanner, and stops after it (${JSON.stringify(cam)})`);
+  }
   check(await run(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => false, () => true)), 'and nothing else on the web');
 } else {
   check(await run(async () => { const db = await CVStore.openIdb('smoke'), k = await db.get('meta', 'k'), a = await db.get('meta', 'a'); return !!k && CVCore.b64u(await CVKeys.open(a)) === k; }), 'after closing the app, the saved key still opens');
