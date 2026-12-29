@@ -112,7 +112,7 @@ test("a company in the group's name stays out of the text, the folders and the f
 });
 
 test('ordinary words in a group\'s name stay, and are left alone in the text', async () => {
-  for (const n of ['Sensor board Revision two PCB', 'HV relay Timer switch PCB', 'BLDC motor controller V1.2', '48V battery charger', 'Claude setup']) assert.deepEqual(new Device(new Cloud()).P.cutTitle(n), { title: n, cut: [] }, n);
+  for (const n of ['Sensor board Revision two PCB', 'HV relay Timer switch PCB', 'BLDC motor controller V1.2', '48V battery charger', 'UAV gimbal PCB', 'Lamp board', 'Claude setup']) assert.deepEqual(new Device(new Cloud()).P.cutTitle(n), { title: n, cut: [] }, n);
   const d = await filed('HV relay Timer switch PCB', [['Omar Siddiqui', 'the Timer and the relay of HV relay Timer switch PCB'], ['Tamsin Vale', 'ok'], ['Me', 'ok']]); assert.match(d.P.aiExport().structure, /the Timer and the relay of HV relay Timer switch PCB/); assert.equal(zipName(d), `CV_HV-relay-Timer-switch-PCB_[${day}]`);
   const cut = (n) => new Device(new Cloud()).P.cutTitle(n).title; assert.equal(cut('PCB for Zorbal Robotics'), 'PCB for Robotics'); assert.equal(cut('Ahmed pcb'), 'pcb'); assert.equal(cut('Motor driver for Zorbal'), 'Motor driver'); assert.equal(cut('Zorbal'), '');
 });

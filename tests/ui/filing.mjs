@@ -51,8 +51,8 @@ async function walk(size, opts, theme) {
   // from Chats: Declutter on a chat that is not filed, and the way back to it
   await go('chats'); if (ph && await page.locator('.cv-back[data-act=cvBack]').isVisible()) await page.click('.cv-back[data-act=cvBack]');
   await page.setInputFiles('#fileIn', await zip('Fan board Rev 2', 'Hi Tamsin')); await page.waitForSelector('.cv-pane .cv-b'); await has('.cv-pane [data-act=cvDec]', 'Declutter'); await shot('chat-not-filed');
-  await page.click('.cv-pane [data-act=cvDec]'); await page.waitForSelector('.wf-chat.dec'); await shot('declutter-not-filed', 1800); await page.click('[data-act=wfNext]'); await page.waitForSelector('#wfRes'); if (await page.locator('#wfAsk').count()) fail('it asks to file again'); await page.click('[data-act=wfExport]'); await page.waitForFunction(() => window.saved.length === 2); if (ph) await page.goBack(); else await page.click('#wfRes [data-act=wfShut]');
-  if (ph) { await page.waitForSelector('#wfRes.shut'); await page.waitForTimeout(400); await page.goBack(); } else await page.click('#top [data-act=wfReset]'); await page.waitForSelector('.cv-pane [data-act=cvFile]');
+  await page.click('.cv-pane [data-act=cvDec]'); await page.waitForSelector('.wf-chat.dec'); await shot('declutter-not-filed', 1800); await page.click('[data-act=wfNext]'); await page.waitForSelector('#wfRes'); if (await page.locator('#wfAsk').count()) fail('it asks to file again'); await page.click('[data-act=wfExport]'); await page.waitForFunction(() => window.saved.length === 2); if (ph) await page.goBack();
+  if (ph) { await page.waitForSelector('#wfRes.shut', { state: 'attached' }); await page.waitForTimeout(400); await page.goBack(); } else await page.click('#top [data-act=wfReset]'); await page.waitForSelector('.cv-pane [data-act=cvFile]');
   // filing it there: the client is who she writes to by name; another client can be picked, and the project stays
   await page.click('[data-act=cvFile]'); await page.waitForSelector('.cv-assign .assign'); same(await names('.cv-assign'), 'Tamsin Vale / Fan board Rev 2', 'a group with a name in it'); await shot('form-in-chats', 500);
   await page.selectOption('.cv-assign [data-ch=client]', { label: 'Client A' }); same(await names('.cv-assign'), 'Client A / Fan board Rev 2', 'a second project'); await page.click('.cv-assign [data-act=file]'); await page.waitForSelector('.cv-pane [data-act=openProj]'); await shot('chat-filed');
@@ -64,6 +64,7 @@ async function walk(size, opts, theme) {
   // the next group: Client A is taken
   await page.setInputFiles('#fileIn', await zip('Lamp board')); await page.click('[data-act=wfExtract]'); await page.waitForSelector('#wfBody .cv-b'); await page.click('[data-act=wfDec]'); await page.click('[data-act=wfNext]'); await page.click('[data-act=wfFileNow]'); same(await names('#wfAsk'), 'Client B / Lamp board', 'the next group'); await shot('next-group');
   await page.click('#wfAsk [data-act=file]'); await page.waitForSelector('#wfRes'); if (ph) await page.click('#wfRes [data-act=wfShut]'); await go('ai'); await page.waitForSelector('.dcsum'); if (ph) await page.click('.dctabs [data-t=details]'); await has('.dcgrp', 'Names of groups', 'Zorbal motor driver'); await shot('declutter-tab');
+  if (/Fan board|Lamp board/.test(await page.locator('.dcgrp').first().innerText())) fail('ordinary words count as a group name');
   await ctx.close();
 }
 const SIZES = { phone: { viewport: { width: 360, height: 730 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, desktop: { viewport: { width: 1280, height: 780 } } };
