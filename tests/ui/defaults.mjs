@@ -64,7 +64,7 @@ async function walk(size, opts, theme) {
   await shot('decluttered', 1400);
   await page.click('[data-act=wfNext]'); await text('File this chat now?', '#wfAsk'); await shot('ask', 900); await page.click('[data-act=wfLater]'); await page.waitForSelector('#wfRes'); await text('not hidden', '#wfRes'); await shot('file', 1500);
   await page.click('[data-act=wfExport]'); await page.waitForFunction(() => window.saved); let z = await unzip();
-  const day = new Date().toLocaleDateString('sv'), named = async (w) => { const n = await page.evaluate(() => window.saved.filename); if (n !== w) fail(`the file is called ${n}, not ${w}`); }; await named(`CV_Client-A_[${day}].zip`);
+  const now = new Date(), p2 = (n) => String(n).padStart(2, '0'), day = `${p2(now.getDate())}-${p2(now.getMonth() + 1)}-${p2(now.getFullYear() % 100)}`, named = async (w) => { const n = await page.evaluate(() => window.saved.filename); if (n !== w) fail(`the file is called ${n}, not ${w}`); }; await named(`CV_Client-A_[${day}].zip`);
   if (z.files !== 'Enclosure drawing.pdf,IMG-20261216-WA0001.jpg') fail('the zip holds ' + z.files);
   if (!z.t.includes('https://www.example.com/parts/drv8323?tab=specs')) fail('the full link is not in the zip');
   if (!/VID-20261216-WA0002\.mp4 \(file not included/.test(z.t) || !/PTT-20261216-WA0003\.opus \(file not included/.test(z.t)) fail('what was left out is not listed');
@@ -100,7 +100,7 @@ async function walk(size, opts, theme) {
   // a filed chat can be put right too
   if (ph) await page.click('[data-act=cvBack]'); await go('chats'); await page.click('[data-act=fileAll]'); await go('chats'); if (ph) await page.click('.cv-it');
   await page.click('.cv-h [data-act=selStart]'); await page.waitForSelector('.cv-assign .chip.on'); await shot('filed-chat-who', 500);
-  if (ph) await page.click('[data-act=cvBack]').catch(() => {}); await go('settings'); await shot('settings'); await sub('name'); await text('Learned from Bright Pump'); await shot('settings-name'); await sub('file'); await shot('settings-file', 500); await page.selectOption('[data-ai-name]', ''); await page.fill('#aiOwn', 'Job {project}'); await page.click('[data-act=nameBit][data-k=date]'); await text(`Job Motor-driver${day}.zip`, '.hub-r'); await page.selectOption('[data-set=aiFmt]', 'txt'); await shot('settings-file-own', 500); await sub('ai'); await shot('settings-defaults', 500);
+  if (ph) await page.click('[data-act=cvBack]').catch(() => {}); await go('settings'); await shot('settings'); await sub('name'); await text('Learned from Bright Pump'); await shot('settings-name'); await sub('file'); await shot('settings-file', 500); await page.selectOption('[data-ai-name]', ''); await page.fill('#aiOwn', 'Job {project}'); await page.click('[data-act=nameBit][data-k=date]'); await text(`Job Motor-driver[${day}].zip`, '.hub-r'); await page.selectOption('[data-set=aiFmt]', 'txt'); await shot('settings-file-own', 500); await sub('ai'); await shot('settings-defaults', 500);
   await page.uncheck('[data-in-rule=image]'); await page.check('[data-in-rule=video]'); await sub('name'); await page.fill('#whoN', 'Lena M'); await page.click('#whoF .btn'); await text('Lena M is you in every chat', '.toast'); await page.waitForTimeout(1500);
   // and it is all there after the app was closed
   await page.reload(); await page.waitForSelector('.wf-drop'); await go('settings'); await sub('name'); await page.waitForSelector('.who .row');

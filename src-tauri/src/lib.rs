@@ -18,6 +18,7 @@ pub fn run() {
             cloud::cloud_send,
             share::share_apps,
             share::share_put,
+            share::share_save,
             share::share_send,
             icons::app_icons
         ]);

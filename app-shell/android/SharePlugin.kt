@@ -12,6 +12,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.Uri
+import android.provider.DocumentsContract
 import android.util.Base64
 import androidx.core.content.FileProvider
 import app.tauri.annotation.Command
@@ -20,9 +22,11 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import android.webkit.WebView
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 
 @InvokeArg
 class ShareArgs {
@@ -45,6 +49,9 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
     "chatgpt" to listOf("com.openai.chatgpt")
   )
   private val dir get() = File(activity.cacheDir, "share")
+
+  // A file that was waiting to be saved when the app was closed doesn't stay.
+  override fun load(webView: WebView) { super.load(webView); File(dir, "save.tmp").delete() }
 
   private fun file(name: String): File {
     require(name.isNotBlank() && name == File(name).name && name != "." && name != "..") { "name" }
@@ -70,6 +77,30 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
       FileOutputStream(file(a.name), !a.first).use { it.write(Base64.decode(a.data, Base64.NO_WRAP)) }
       invoke.resolve(JSObject())
     } catch (e: Exception) { invoke.reject("The file could not be prepared: " + e.javaClass.simpleName) }
+  }
+
+  // Writes the kept file to the place the person picked in Android's save window
+  // and says how many bytes are really there. Nothing half-written is left behind.
+  @Command
+  fun save(invoke: Invoke) {
+    val a = invoke.parseArgs(ShareArgs::class.java)
+    Thread {
+      val cr = activity.contentResolver; val place = Uri.parse(a.to); var opened = false; var from: File? = null
+      try {
+        val f = file(a.name); from = f; require(place.scheme == "content" && f.isFile) { "place" }
+        val out = cr.openOutputStream(place, "wt") ?: throw IOException("closed"); opened = true
+        val n = out.use { o -> f.inputStream().use { it.copyTo(o, 1 shl 16) } }
+        // On the phone's own storage the size can be read back. An online drive is
+        // still sending it, so there the count has to do.
+        val near = (place.authority ?: "").startsWith("com.android.")
+        val there = if (near) cr.openFileDescriptor(place, "r")?.use { it.statSize } ?: -1L else n
+        if (n != f.length() || there != n) throw IOException("short")
+        val r = JSObject(); r.put("size", n); invoke.resolve(r)
+      } catch (e: Exception) {
+        if (opened) try { DocumentsContract.deleteDocument(cr, place) } catch (x: Exception) { /* it stays, and the app says so */ }
+        invoke.reject("The file could not be saved: " + e.javaClass.simpleName)
+      } finally { from?.delete() }
+    }.start()
   }
 
   @Command

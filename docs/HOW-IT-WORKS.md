@@ -20,9 +20,19 @@ Names, phone numbers, emails, amounts and links that give someone away are repla
 
 People who are only mentioned come out as `[name]`: an @mention, a name after a greeting or a title, a common first name with its surname, who WhatsApp says made the group or was added, and people from the other chats. There is no AI in the app, so some words can't be told from a name. Those are offered as chips under **Is this a name?**, and one tap takes them out. `20K` is a price or a resistor, so what stands around it decides (`isPrice`). The app always says that it can miss something. The word lists are `COMMON` and `FIRST_NAMES` in the page.
 
+A label that stands alone on a message's first line, "My reply" or "Client reply", goes too, once the app shows the same speaker (`unlabel`). The chat itself keeps it.
+
+**Declutter** in a chat's header opens the same clean-up for that chat alone, filed or not (`wfOpen`). Which chat was open there, and which step, is kept on the device for a day, locked like the rest, so a lock, an update or Android closing the app loses nothing (`wfKeep`, `wfBack`).
+
+## The names that filing starts from
+
+A group's name is the project. The client is who the chat shows it is: a contact saved as the client, "the client's name is …", the person the user greets, or the only other person. Where someone passes on what "the client" says, nobody in the chat is taken for it. Without a clear sign it is "Client A", and "Client B" when that is taken (`clientOf`, `suggestFor`). A chat with one person has that person as the client. The names are worked out again each time the form shows, until someone types over them (`autoOf`).
+
+A group's name can hold a company's name, so the clean copy keeps only the words of it that the app knows as ordinary ones (`cutTitle`, `WORK_WORDS`), in the text, the folders and the file's name. One tap puts the whole name back.
+
 ## Before something leaves without Declutter
 
-**Download vault** and **Copy** on a note hold real names, so the app stops first, counts what is in it and offers the clean copy (`leave()`). A note without private details is copied at once. Saving one original file from a chat only says so afterwards. When you add another way out of the app, send it through `leave()` or through the AI-safe copy.
+**Download vault** and **Copy** on a note hold real names, so the app stops first, counts what is in it and offers the clean copy (`leave()`). A note without private details is copied at once. Saving one original file from a chat only says so afterwards. On Android the file goes to the phone's side in pieces before the save window opens, is then written in one go and counted, and a file that isn't whole is removed (`SharePlugin.save`). When you add another way out of the app, send it through `leave()` or through the AI-safe copy.
 
 ## A quick draft
 

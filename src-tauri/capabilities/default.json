@@ -18,6 +18,7 @@
     "allow-cloud-send",
     "allow-share-apps",
     "allow-share-put",
+    "allow-share-save",
     "allow-share-send",
     "allow-app-icons",
     "clipboard-manager:allow-read-text",

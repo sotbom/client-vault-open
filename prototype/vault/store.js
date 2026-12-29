@@ -82,6 +82,11 @@
       await this.db.write([...rows.map((r) => ['put', 'chg', r.id, { sent: 1, body: r.body }]), ['put', 'meta', 'cursor', cursor]]);
       this.sent += rows.length; this.cursor = cursor;
     }
+    // Which chat was being cleaned up: read without a value, null forgets it.
+    async place(v) {
+      if (v === undefined) { const r = await this.db.get('meta', 'place'); return r ? (this.box ? await this.box.openLocal('place', r) : r) : null; }
+      await this.db.write([v ? ['put', 'meta', 'place', this.box ? await this.box.sealLocal('place', v) : v] : ['del', 'meta', 'place']]);
+    }
     async unsent() { return (await this.db.entries('chg')).filter(([, r]) => !r.sent).map(([id, r]) => ({ id, body: r.body })); }
     async markSent(ids) { const rows = []; for (const id of ids) { const r = await this.db.get('chg', id); if (r && !r.sent) rows.push(['put', 'chg', id, { ...r, sent: 1 }]); } await this.db.write(rows); this.sent += rows.length; }
     // Folds sent changes into one picture. all() must hold everything saved so far.

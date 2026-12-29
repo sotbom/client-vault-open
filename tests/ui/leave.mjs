@@ -62,7 +62,7 @@ async function walk(size, opts, theme) {
   // the other way leads to the clean copy
   await page.click('[data-act=copy]'); await page.click('[data-act=leaveClean]'); await page.waitForSelector('.dcsum'); await page.waitForSelector('#gate', { state: 'hidden' }); await shot('declutter-tab', 900);
   // one original file: saved at once, and the message says what it is
-  await go('chats'); if (ph) await page.click('.cv-it'); await page.click('[data-act=getFile]'); await page.waitForFunction(() => window.saved.length === 3); await has('.toast:last-child', 'It can hold names and private details'); await shot('one-file', 300);
+  await go('chats'); if (ph) await page.click('.cv-it'); await page.click('[data-act=getFile]'); await page.waitForFunction(() => window.saved.length === 3); await page.waitForFunction(() => /It can hold names and private details/.test(document.querySelector('#toasts').textContent)).catch(() => fail('one file is saved without a word')); await shot('one-file', 300);
   // pasted messages get the same question
   if (ph) await page.click('[data-act=cvBack]'); await go('start'); if (await page.locator('[data-act=wfReset]:visible').count()) await page.locator('[data-act=wfReset]:visible').first().click(); await page.evaluate(() => { window.CVClip.read = async () => '[16/12, 9:38 pm] Omar Siddiqui: hello zorbal, the price is 20K'; }); await page.click('[data-act=qdPaste]'); await has('#qd .may', 'zorbal'); await shot('draft', 900);
   await ctx.close();

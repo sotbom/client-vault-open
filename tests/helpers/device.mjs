@@ -10,7 +10,7 @@ for (const f of ['core', 'state', 'store', 'sync', 'account', 'own', 'cloud', 'm
 const { CVCore, CVStore, CVSync, CVAccount, CVDesk, CVOwn, CVCloud, CVMove } = globalThis;
 const html = readFileSync(new URL('prototype/index.html', root), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + a); return html.slice(i, j); };
-const code = [cut('/* ---------- helpers', '/* ---------- vault builder'), cut('/* ---------- vault builder', '/* ---------- markdown reading view'), cut('// web: what', 'function segHtml'), cut('function planPaste', 'function pastePreview'), cut("// The file's name, from the pattern", 'async function dcDownload'), cut('/* ---------- a quick draft', '// In a draft the marks'), cut('const LEAVE = {', 'function leave('), "const item = id => S.inbox.find(x => x.id === id);", 'return { S, vaultFiles, importFiles, DEF, DCDEF, newDc, mkey, addMsgs, fileItem, addChatItem, addTextItem, addLinkItem, addFileItem, parseChat, ensureClient, ensureProject, doPaste, setOwner, nameKey, meIn, knowMe, tapMe, myNames, setNames, pastMe, learnPast, aiExport, vaultSrc, buildAi, aiNameWith, soloText, restOf, setIn, setKind, setLink, linkState, linkHides, inRules, leaveHas, quickNew, quickRead, quickAdd, quickDraft, quickKeep, QD_ASK, getSET: () => SET, setSET: v => { SET = v; }, getOWN: () => OWN, setOWN: v => { OWN = v; } };'].join('\n');
+const code = [cut('/* ---------- helpers', '/* ---------- vault builder'), cut('/* ---------- vault builder', '/* ---------- markdown reading view'), cut('// web: what', 'function segHtml'), cut('function planPaste', 'function pastePreview'), cut("// The file's name, from the pattern", 'async function dcDownload'), cut('/* ---------- a quick draft', '// In a draft the marks'), cut('const LEAVE = {', 'function leave('), cut('function wfStore', 'const wfSig'), "const item = id => S.inbox.find(x => x.id === id);", 'return { S, vaultFiles, importFiles, DEF, DCDEF, newDc, mkey, addMsgs, fileItem, addChatItem, addTextItem, addLinkItem, addFileItem, parseChat, ensureClient, ensureProject, doPaste, setOwner, nameKey, meIn, knowMe, tapMe, myNames, setNames, pastMe, learnPast, aiExport, vaultSrc, buildAi, aiNameWith, soloText, restOf, setIn, setKind, setLink, linkState, linkHides, inRules, leaveHas, assignHtml: freshen, pickClient, clientOf, isGroup, freeClient, renameClient, renameProject, apartClients, cutTitle, autoOf, wfItem, wfSrc, aiNameOf, quickNew, quickRead, quickAdd, quickDraft, quickKeep, QD_ASK, getSET: () => SET, setSET: v => { SET = v; }, getOWN: () => OWN, setOWN: v => { OWN = v; } };'].join('\n');
 
 // Tests that aren't about Argon2 use a quick stand-in; vault.test.mjs checks the real one on CI.
 export const quickKdf = async (pw, salt, ops) => new Uint8Array(scryptSync(pw, salt, 32, { N: 256, r: 8, p: ops }));
@@ -39,10 +39,10 @@ export class Device {
   constructor(cloud, { ip = '1.1.1.1', keys = keyStore(), kdf = quickKdf, disk = CVStore.memory(), name = 'Phone' } = {}) { Object.assign(this, { cloud, ip, keys, kdf, disk, name }); this.start(); }
   // like opening the app: memory is empty, only the disk is left
   start() {
-    const stub = { documentElement: { dataset: {} } }, store = new Map(), P = this.P = new Function('document', 'localStorage', 'CVState', 'CVStore', 'toast', 'desk', 'WFST', 'SAMPLE_PROJ', 'render', code)(stub, { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, globalThis.CVState, CVStore, () => {}, { shelf: 1, touch() {} }, new Map(), {}, () => {});
+    const stub = { documentElement: { dataset: {} } }, store = new Map(), P = this.P = new Function('document', 'localStorage', 'CVState', 'CVStore', 'toast', 'desk', 'WFST', 'render', code)(stub, { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, globalThis.CVState, CVStore, () => {}, { shelf: 1, touch() {} }, new Map(), () => {});
     this.api = CVSync.makeApi('https://cloud.test', this.cloud.fetcher(this.ip));
     this.acct = new CVAccount.Accounts({ api: this.api, stores: { open: this.disk.open, drop: this.disk.drop }, kdf: this.kdf, keys: this.keys, device: this.name });
-    this.desk = new CVDesk.Desk({ S: P.S, SET: P.getSET, OWN: P.getOWN, DEF: P.DEF, DCDEF: P.DCDEF, mkey: P.mkey, late: (l) => { for (const { pid, me, msgs } of l) P.addMsgs(P.S.store[pid], msgs, me, new Map(), 'Pasted'); }, drawn() {} });
+    this.desk = new CVDesk.Desk({ S: P.S, SET: P.getSET, OWN: P.getOWN, DEF: P.DEF, DCDEF: P.DCDEF, mkey: P.mkey, late: (l) => { for (const { pid, me, msgs } of l) P.addMsgs(P.S.store[pid], msgs, me, new Map(), 'Pasted'); }, auto: P.autoOf, drawn: () => P.apartClients() });
     this.sync = null; this.out = [];
     return this;
   }
@@ -84,6 +84,11 @@ export const CHAT = `18/12/2026, 9:41 pm - Ali Raza: Can we move the CAN connect
 18/12/2026, 9:42 pm - Ali Raza: IMG-1.jpg (file attached)
 Enclosure photo
 18/12/2026, 9:50 pm - Me: Yes, tonight`;
-export function importChat(dev, name = 'Acme Robotics', text = CHAT, media = [['IMG-1.jpg', new Blob([new Uint8Array(5000).fill(7)], { type: 'image/jpeg' })]]) {
+// A chat as the app opens it, with the names it suggests …
+export function openChat(dev, name, text = CHAT, media = [['IMG-1.jpg', new Blob([new Uint8Array(5000).fill(7)], { type: 'image/jpeg' })]]) {
   dev.P.addChatItem(`WhatsApp Chat with ${name}.txt`, dev.P.parseChat(text, 'dmy'), new Map(media), name); return dev.S.inbox[0];
+}
+// … and with names typed over them, for the tests that aren't about names.
+export function importChat(dev, name = 'Acme Robotics', text, media) {
+  const it = openChat(dev, name, text, media); if (it.client === '__new') { it.newClient = name; it.newProject = 'General'; } return it;
 }

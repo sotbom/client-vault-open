@@ -86,9 +86,9 @@ test('messages marked by hand: mine or the client\'s, whoever sent them', async 
   const a = day(1), { d, q } = await draft(`[${dm(a)}, 9:38 pm] Bilal Ahmed: Client reply\nPlease add a fan\n[${dm(a)}, 9:39 pm] Bilal Ahmed: My reply\nSure, by Friday`, 'Loose words'), P = d.P;
   const k = () => P.quickDraft(q).msgs.map((m) => m._k), whose = () => lines(P.quickDraft(q)).filter((l) => /^(Client|Me|Loose)/.test(l) && !/reply$/.test(l.replace(/^(Client|Me): /, 'x'))), ks = k();
   assert.match(P.quickDraft(q).text, /Client: My reply/); q.marks[ks[1]] = 'me'; q.marks[ks[2]] = 'them';
-  const x = P.quickDraft(q); assert.match(x.text, /Client: Client reply\nPlease add a fan\nMe: My reply\nSure, by Friday\nClient: Loose words$/); assert.match(x.about, /"Me" is me, and "Client" is on/); assert.equal(whose().length, 1);
+  const x = P.quickDraft(q); assert.match(x.text, /\nClient: Please add a fan\nMe: Sure, by Friday\nClient: Loose words$/); assert.match(x.about, /"Me" is me, and "Client" is on/); assert.equal(whose().length, 3);
   // adding more doesn't move a mark, and marks are saved only with the messages
-  P.quickAdd(q, `[${dm(a)}, 9:30 pm] Bilal Ahmed: Earlier`); assert.match(P.quickDraft(q).text, /Client: Earlier\n[\s\S]*\nMe: My reply/); assert.deepEqual(P.getOWN(), {});
+  P.quickAdd(q, `[${dm(a)}, 9:30 pm] Bilal Ahmed: Earlier`); assert.match(P.quickDraft(q).text, /Client: Earlier\n[\s\S]*\nMe: Sure/); assert.deepEqual(P.getOWN(), {});
   const it = P.quickKeep(q); assert.deepEqual(Object.values(P.getOWN()), ['me']); it.newClient = 'Fan'; P.fileItem(it, true); assert.deepEqual([...Object.values(d.S.store)][0].msgs.size, 3); assert.deepEqual([...[...Object.values(d.S.store)][0].msgs.values()].filter((m) => m.me).map((m) => m.text.split('\n')[0]), ['My reply']);
 });
 

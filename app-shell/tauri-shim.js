@@ -24,11 +24,18 @@
   // Handing a finished file on. A phone has its own way to share (SharePlugin.kt);
   // a computer shows the file in its folder and opens the site to drop it on.
   var phone = /Android/i.test(navigator.userAgent), PIECE = 1500000;
+  // The file goes to the phone's side in pieces, and stays there until the next one.
+  async function hand(name, data, step) {
+    for (var i = 0; i === 0 || i < data.size; i += PIECE) {
+      await T.core.invoke('share_put', { piece: { name: name, first: i === 0, data: b64(new Uint8Array(await data.slice(i, i + PIECE).arrayBuffer())) } });
+      if (step) step('ready', Math.min(1, (i + PIECE) / (data.size || 1)));
+    }
+  }
   if (T.core && phone) window.CVShare = {
     apps: function () { return T.core.invoke('share_apps').then(function (r) { return (r && r.apps) || {}; }); },
     send: async function (o) {
       var type = (o.data.type || 'application/zip').split(';')[0]; if (type === 'text/markdown') type = 'text/plain';
-      for (var i = 0; i === 0 || i < o.data.size; i += PIECE) await T.core.invoke('share_put', { piece: { name: o.name, first: i === 0, data: b64(new Uint8Array(await o.data.slice(i, i + PIECE).arrayBuffer())) } });
+      await hand(o.name, o.data);
       await T.core.invoke('share_send', { piece: { name: o.name, type: type, to: o.to || '' } });
     },
     // words instead of a file: they land in the other app's own text box
@@ -70,16 +77,22 @@
     if (!T.dialog || !T.fs) return Promise.resolve(null);
     return Promise.resolve({
       save: async function (opts) {
-        var filename = opts.filename, data = opts.data;
+        var filename = opts.filename, data = opts.data instanceof Blob ? opts.data : new Blob([opts.data]), step = opts.step || function () {};
+        // Android makes an empty file as soon as a place is picked. So on a phone
+        // everything is ready before that, the phone's side writes it in one go,
+        // and it counts as saved only when all of it is there.
+        var held = 'save.tmp'; if (phone) await hand(held, data, step);
+        step('pick', 0);
         var ext = (filename.split('.').pop() || '').toLowerCase();
         var path = await T.dialog.save({
           defaultPath: filename,
           filters: ext ? [{ name: ext.toUpperCase() + ' file', extensions: [ext] }] : undefined
         });
-        if (!path) throw fail('declined', 'Save cancelled');
-        var bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer())
-          : typeof data === 'string' ? new TextEncoder().encode(data) : new Uint8Array(data);
-        await T.fs.writeFile(path, bytes);
+        if (!path) { if (phone) await hand(held, new Blob([])).catch(function () {}); throw fail('declined', 'Save cancelled'); }
+        step('write', 0);
+        if (!phone) { await T.fs.writeFile(path, new Uint8Array(await data.arrayBuffer())); return path; }
+        var r = null; try { r = await T.core.invoke('share_save', { piece: { name: held, to: path } }); } catch (e) { throw fail('unfinished', String(e)); }
+        if (!r || r.size !== data.size) throw fail('unfinished', 'wrong size');
         return path;
       }
     });
