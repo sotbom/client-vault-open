@@ -55,3 +55,15 @@ test('the file says nothing about the user\'s work unless they said it', async (
   const d = await made('Acme Robotics', ['Ali Raza', 'Hello'], ['Me', 'ok']), line = () => d.P.aiExport().structure.split('\n').find((x) => /owner of the vault/.test(x));
   assert.match(line(), /is the owner of the vault, working for these clients\.$/); d.P.getSET().work = 'interior designer.'; assert.match(line(), /owner of the vault, an interior designer, working/);
 });
+
+test('"My reply" and "Client reply" alone on the first line go, once the app shows the same speaker', async () => {
+  const at = (i) => `18/12/2026, 9:${10 + i} pm - `, l = ['Omar Siddiqui: Client reply\nPlease make it smaller', 'Omar Siddiqui: My reply \n\n\nHi, that is fine', 'Omar Siddiqui: *Client reply:*\n\nGood https://example.com/a', 'Omar Siddiqui: My reply is on the way\nsoon', 'Omar Siddiqui: Client reply', 'Omar Siddiqui: Send my reply\nto him', 'Omar Siddiqui: Client reply \u0679\u06be\u06cc\u06a9 \u06c1\u06d2\nok', 'Omar Siddiqui: a.pdf (file attached)\nClient reply\nthe drawing', 'Me: ok'].map((x, i) => at(i) + x).join('\n');
+  const d = await local(), it = importChat(d, 'Omar Siddiqui', l, []), { P } = d; P.fileItem(it, true);
+  const said = () => P.aiExport().structure.split('\n').filter((x) => / (?:said|shared a)/.test(x) && /^- \d/.test(x)).map((x) => x.replace(/^.*? \u00b7 /, ''));
+  // before the user says whose it is, "My reply" stays, because it says more than the app knows
+  assert.equal(said()[1], 'Client said: "My reply / Hi, that is fine"');
+  const st = Object.values(d.S.store)[0], k = [...st.msgs].find(([, m]) => /^My reply \n/.test(m.text))[0]; P.setOwner([k], 'me');
+  const out = said(); assert.deepEqual(out.slice(0, 7), ['Client said: "Please make it smaller"', 'I said: "Hi, that is fine"', 'Client said: "Good https://example.com/a"', 'Client said: "My reply is on the way / soon"', 'Client said: "Client reply"', 'Client said: "Send my reply / to him"', 'Client said: "Client reply \u0679\u06be\u06cc\u06a9 \u06c1\u06d2 / ok"']); assert.match(out[7], /with the note "the drawing"/);
+  const t = P.aiExport().files.map((f) => f.text || '').join('\n'); assert.match(t, /context "Good https/); assert.match(t, /note "the drawing"/);
+  assert.match([...st.msgs.values()][0].text, /^Client reply\n/, 'the chat itself keeps it');
+});

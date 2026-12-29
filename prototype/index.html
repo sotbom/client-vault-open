@@ -1294,6 +1294,15 @@ function setOwner(keys, who) {
   const stores = [...Object.values(S.store), ...[...WFST.values()].map(x => x.st)];
   for (const st of stores) for (const k of keys) { const m = st.msgs.get(k); if (m && who) m.me = who === 'me'; }
 }
+// The clean copy says who spoke, so a label that stands alone on the first line
+// ("My reply", "Client reply") goes there. Only when it says the same as the app:
+// a message still shown as the wrong side's keeps it, and so does one that holds
+// nothing else. The chat itself is never changed.
+const LONE = (who) => new RegExp(`^\\s*[^\\p{L}\\p{N}\\n]*(?:${who})\\s+(?:reply|response|answer|message|msg)[^\\p{L}\\p{N}\\n]*(?:\\n\\s*|$)`, 'iu'), LONE_ME = LONE('my|our'), LONE_CL = LONE("client(?:['\u2019]?s)?");
+function unlabel(m) {
+  const t = String(m.text || ''); if (m.loose && !m.whose) return t;
+  const x = t.replace(m.me ? LONE_ME : LONE_CL, ''); return x.trim() || m.attach ? x : t;
+}
 // Messages whose first line says whose they are, but which are shown as someone else's.
 function ownHints(msgs, mine) {
   const toMe = [], toThem = [];
@@ -2221,11 +2230,13 @@ function aiExport(src = vaultSrc(), bad = new Set()) {
       const line = (m, fromDir, from) => {
         const sp = who(m); legend.add(sp);
         if (m.deleted) return `${sp} deleted a message.`;
-        const note = m.text ? sc(m.text).replace(/\s*\n+\s*/g, ' / ') : '';
+        const text = unlabel(m), note = text ? sc(text).replace(/\s*\n+\s*/g, ' / ') : '';
         if (m.attach && info.has(m.attach)) { const i = info.get(m.attach); if (i.inc && from) link(from, i.path); return `${sp} shared ${kindWord(i.a.name, i.a.kind)}: ${fref(i, fromDir)}${note ? ` with the note "${note}"` : ''}${m.edited ? ' (edited)' : ''}`; }
         if (m.omitted) return `${sp} shared ${m.omitted === 'image' ? 'a photo' : 'a ' + m.omitted} that is not in the export.${note ? ` Note: "${note}"` : ''}`;
         return `${sp} said: "${note}"${m.edited ? ' (edited)' : ''}`;
       };
+      // A file's note and a link's context repeat a message, without its label too.
+      const plain = new Map([...st.msgs.values()].filter(m => m.text && !m.system).map(m => [m.text, unlabel(m)])), bare = t => plain.get(t) ?? t;
       const msgs = [...st.msgs.entries()].filter(([k, m]) => !m.system && (drop.has(k) ? (nDrop++, false) : true)).map(([, m]) => m).sort((a, b) => a.ts - b.ts);
       nMsg += msgs.length;
       const days = new Map(); for (const m of msgs) { const d = ymd(m.ts); if (!days.has(d)) days.set(d, []); days.get(d).push(m); }
@@ -2242,11 +2253,11 @@ function aiExport(src = vaultSrc(), bad = new Set()) {
       }
       if (!days.size) { PN.push('*No messages.*'); S2.push('*No messages.*', ''); }
       const FL = [`# Files · ${pname}`, ''], SF = ['#### Files', ''];
-      for (const i of info.values()) { const by = who({ me: !!(i.a.sender && P.people.get(i.a.sender)?.me) || !P.people.has(i.a.sender), sender: i.a.sender }); const kw = kindWord(i.a.name, i.a.kind).replace(/^an? /, ''); const row = `${kw[0].toUpperCase() + kw.slice(1)}: %L · ${nice(i.a.ts)}${i.a.sender ? ` · shared by ${by === 'I' ? 'me' : by}` : ''}${i.a.caption ? ` · note "${sc(i.a.caption).replace(/\s*\n+\s*/g, ' / ')}"` : ''}`; FL.push('- ' + row.replace('%L', fref(i, pdir))); SF.push('- ' + row.replace('%L', fref(i, ''))); if (i.inc) link(`${pdir}/Files.md`, i.path); }
+      for (const i of info.values()) { const by = who({ me: !!(i.a.sender && P.people.get(i.a.sender)?.me) || !P.people.has(i.a.sender), sender: i.a.sender }); const kw = kindWord(i.a.name, i.a.kind).replace(/^an? /, ''); const row = `${kw[0].toUpperCase() + kw.slice(1)}: %L · ${nice(i.a.ts)}${i.a.sender ? ` · shared by ${by === 'I' ? 'me' : by}` : ''}${bare(i.a.caption) ? ` · note "${sc(bare(i.a.caption)).replace(/\s*\n+\s*/g, ' / ')}"` : ''}`; FL.push('- ' + row.replace('%L', fref(i, pdir))); SF.push('- ' + row.replace('%L', fref(i, ''))); if (i.inc) link(`${pdir}/Files.md`, i.path); }
       if (!info.size) { FL.push('*No files.*'); SF.push('*No files.*'); }
       add(`${pdir}/Files.md`, FL.join('\n')); link(pnote, `${pdir}/Files.md`);
       const LK = [`# Links · ${pname}`, ''];
-      for (const l of st.links) { const by = l.src === 'Added by hand' ? ME : who({ me: P.people.get(l.sender)?.me, sender: l.sender }); LK.push(`- ${sc(l.url)} · ${nice(l.ts)} · shared by ${by === 'I' ? 'me' : by}${l.context && l.context.trim() !== l.url ? ` · context "${sc(l.context).replace(/\s*\n+\s*/g, ' / ').slice(0, 220)}"` : ''}`); }
+      for (const l of st.links) { const by = l.src === 'Added by hand' ? ME : who({ me: P.people.get(l.sender)?.me, sender: l.sender }); LK.push(`- ${sc(l.url)} · ${nice(l.ts)} · shared by ${by === 'I' ? 'me' : by}${l.context && l.context.trim() !== l.url ? ` · context "${sc(bare(l.context)).replace(/\s*\n+\s*/g, ' / ').slice(0, 220)}"` : ''}`); }
       if (!st.links.length) LK.push('*No links.*');
       add(`${pdir}/Links.md`, LK.join('\n')); link(pnote, `${pdir}/Links.md`);
       const NT = [`# Notes · ${pname}`, ''];
@@ -2317,9 +2328,9 @@ function vAI() {
       const p = X.P.people.get(m.sender), sp = m.me ? 'I' : keep.has('person|' + (m.sender || '').toLowerCase()) ? m.sender : (p?.label || 'Client');
       const a = m.attach && st.atts.get(m.attach);
       let body = m.deleted ? '<i>deleted a message</i>' : '';
-      if (a) body += `shared ${kindWord(a.name, a.kind)}: ${segHtml(scrub(a.name, X.rules).segs)}${a.blob && inc(t.p.id, a.name, a.kind) ? '' : ' <small class="muted">(not included)</small>'}${m.text ? ' with the note "' + segHtml(scrub(m.text, X.rules).segs) + '"' : ''}`;
+      if (a) body += `shared ${kindWord(a.name, a.kind)}: ${segHtml(scrub(a.name, X.rules).segs)}${a.blob && inc(t.p.id, a.name, a.kind) ? '' : ' <small class="muted">(not included)</small>'}${unlabel(m) ? ' with the note "' + segHtml(scrub(unlabel(m), X.rules).segs) + '"' : ''}`;
       else if (m.omitted) body += `shared ${m.omitted === 'image' ? 'a photo' : 'a ' + esc(m.omitted)} that is not in the export`;
-      else if (!m.deleted) body += `said: "${segHtml(scrub(m.text, X.rules).segs)}"`;
+      else if (!m.deleted) body += `said: "${segHtml(scrub(unlabel(m), X.rules).segs)}"`;
       const out = drop.has(k);
       msgs += `<div class="dcm ${out ? 'out' : ''}"><span class="t">${hm(m.ts)}</span><span class="b"><b>${esc(sp)}</b> ${body}</span><label class="chk"><input type="checkbox" data-dcdrop="${esc(k)}" ${out ? 'checked' : ''}>Leave out</label></div>`;
     }
@@ -2646,7 +2657,7 @@ function wfBubble(k, m, st, it, ctx, cont) {
     }
   }
   if (m.omitted) att = `<div class="cv-file ex">${icon('image', 's')}<span>${esc(m.omitted)} not in this export</span></div>`;
-  const txt = m.deleted ? '<i class="muted">This message was deleted</i>' : !m.text ? '' : dec ? wfSegs(scrub(m.text, ctx.rules).segs) : richText(m.text, '');
+  const txt = m.deleted ? '<i class="muted">This message was deleted</i>' : !m.text ? '' : dec ? wfSegs(scrub(unlabel(m), ctx.rules).segs) : richText(m.text, '');
   return `<div class="cv-b ${m.me ? 'me' : ''}${cont ? ' cont' : ''}${dec ? '' : selCls(k)} ${out ? 'out' : ''} ${m.pasted && Date.now() - m.pasted < 4000 ? 'flashnew' : ''}" ${dec ? `data-act="wfDrop" data-k="${esc(k)}" title="Tap to ${out ? 'include' : 'exclude'} this message"` : selAttr(k)}>${nameHtml}${att}${txt ? `<div class="cv-t">${txt}</div>` : ''}<span class="cv-tm">${out ? 'excluded · ' : ''}${m.pasted ? '<span class="pz">pasted</span> · ' : ''}${hm(m.ts)}${m.edited ? ' · edited' : ''}</span></div>`;
 }
 function vStart() {
@@ -2874,7 +2885,7 @@ function quickDraft(q) {
     const who = m.loose ? (m.me ? ME : m.whose ? 'Client' : '') : m.me ? ME : real ? p.name : p?.label || 'Client';
     const d = m.loose ? '' : nice(m.ts); if (!day || (d && day.d !== d)) { if (day && !day.d) day.d = d; else days.push(day = { d, rows: [] }); }
     const sent = m.omitted ? `(sent ${m.omitted === 'image' ? 'a photo' : m.omitted === 'media' ? 'a photo or file' : 'a ' + m.omitted})` : '';
-    const segs = [...(sent ? [{ t: sent + (m.text ? ' ' : '') }] : []), ...(m.attach ? [{ t: '(sent ' }, ...cut(m.attach), { t: ')' + (m.text ? ' ' : '') }] : []), ...(out ? scrub(m.text, rules).segs : cut(m.text))];
+    const text = unlabel(m), segs = [...(sent ? [{ t: sent + (text ? ' ' : '') }] : []), ...(m.attach ? [{ t: '(sent ' }, ...cut(m.attach), { t: ')' + (text ? ' ' : '') }] : []), ...(out ? scrub(text, rules).segs : cut(text))];
     day.rows.push({ k, who, me: !!m.me, name: m.sender, segs, out });
     if (out) continue; n++; if (who) { if (m.me) mine = true; else theirs.add(who); }
     if (d) { first ??= m.ts; last = m.ts; }
